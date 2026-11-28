@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/4wildplaces.bsky.social/post/3n3cxtjnkks2y',
+    text: "if it helps with the hunt, plenty of worker-owned companies sell direct online, like King Arthur Baking, Equal Exchange, Bob's Red Mill, Raven Book Store. buying from them helps them grow",
+  },
+  {
     url: 'https://bsky.app/profile/momlaw83.bsky.social/post/3n3ctu3xb222p',
     text: "for the find-an-alternative part, workerowned.info is an amazon-like search that only shows stuff from worker-owned companies, and the links go straight to their own shops",
   },
