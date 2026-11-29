@@ -193,6 +193,18 @@ const REPLIES = [
     url: 'https://bsky.app/profile/helioscrivener.bsky.social/post/3n2yxghdxf22f',
     text: "for the stuff you have to order online, we built workerowned.info, a searchable marketplace of things sold by worker-owned businesses. buying from them helps them grow",
   },
+  {
+    url: 'https://bsky.app/profile/kmargeson.bsky.social/post/3n3dw7ktbos2c',
+    text: "for the ability-to-shop-alternatives part, workerowned.info is a searchable marketplace of stuff sold by worker-owned businesses. not every category yet, but more than you'd think",
+  },
+  {
+    url: 'https://bsky.app/profile/pfchappyind.bsky.social/post/3n3dv2tsh4s2l',
+    text: "for spring, Gardener's Supply is employee-owned and Sow True Seed and Applewood Seed ship seeds too. no Home Depot needed",
+  },
+  {
+    url: 'https://bsky.app/profile/tx-sam.bsky.social/post/3n3cxctd7422r',
+    text: "same plan here. for the stuff we can't find locally we've been going to worker-owned shops, there are a lot more of them online than I expected",
+  },
 ];
 const SENT_LOG = 'scripts/.bsky-sent.json';
 
