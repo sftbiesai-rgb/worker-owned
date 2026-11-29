@@ -204,6 +204,9 @@ const REPLIES = [
   {
     url: 'https://bsky.app/profile/tx-sam.bsky.social/post/3n3cxctd7422r',
     text: "same plan here. for the stuff we can't find locally we've been going to worker-owned shops, there are a lot more of them online than I expected",
+  },  {
+    url: 'https://bsky.app/profile/dhlovelife.bsky.social/post/3n2uxyw5nc22u',
+    text: "thank you so much for sharing this! it sent us a ton of new visitors. means a lot",
   },
 ];
 const SENT_LOG = 'scripts/.bsky-sent.json';
