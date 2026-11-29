@@ -2,43 +2,50 @@ import MiniSearch from 'minisearch'
 
 // Normalize compound terms so multi-word concepts become single tokens.
 // Applied to both product text (at index time) and queries (at search time).
+// All compounds run as one combined regex: one pass instead of ~30 per string.
+const COMPOUNDS = [
+  [/t[-\s]shirts?\b/, 'tshirt'],
+  [/long[-\s]sleev\w*/, 'longsleeve'],
+  [/short[-\s]sleev\w*/, 'shortsleeve'],
+  [/v[-\s]neck/, 'vneck'],
+  [/crew[-\s]neck/, 'crewneck'],
+  [/button[-\s]down/, 'buttondown'],
+  [/button[-\s]up/, 'buttonup'],
+  [/polo\s+shirt/, 'poloshirt'],
+  [/dress\s+shirt/, 'dressshirt'],
+  [/hot\s+sauce/, 'hotsauce'],
+  [/nut\s+butter/, 'nutbutter'],
+  [/peanut\s+butter/, 'peanutbutter'],
+  [/olive\s+oil/, 'oliveoil'],
+  [/ice\s+cream/, 'icecream'],
+  [/maple\s+syrup/, 'maplesyrup'],
+  [/board\s+games?\b/, 'boardgame'],
+  [/card\s+games?\b/, 'cardgame'],
+  [/video\s+games?\b/, 'videogame'],
+  [/blu[-\s]?ray/, 'bluray'],
+  [/fair\s+trade/, 'fairtrade'],
+  [/sea\s+vegetables?/, 'seavegetable'],
+  [/dark\s+roast/, 'darkroast'],
+  [/medium\s+roast/, 'mediumroast'],
+  [/light\s+roast/, 'lightroast'],
+  [/cold\s+brew/, 'coldbrew'],
+  [/rain\s+jacket/, 'rainjacket'],
+  [/face\s+wash/, 'facewash'],
+  [/body\s+wash/, 'bodywash'],
+  [/hand\s+soap/, 'handsoap'],
+  [/lip\s+balm/, 'lipbalm'],
+  [/red\s+mill/, 'redmill'],
+]
+// Each compound is one capture group; the first group that matched picks the replacement
+const COMPOUND_RE = new RegExp(COMPOUNDS.map(([re]) => `(${re.source})`).join('|'), 'g')
+
 function normalizeText(text) {
   return text.toLowerCase()
     // Possessives: "men's" / "mens" / "kids'" all index and search the same
     .replace(/(\w)['\u2019]s\b/g, '$1s')
     .replace(/s['\u2019](?=\s|$)/g, 's')
     .replace(/\b(wo)?mens\b/g, '$1men')
-    .replace(/t[-\s]shirts?\b/g, 'tshirt')
-    .replace(/long[-\s]sleev\w*/g, 'longsleeve')
-    .replace(/short[-\s]sleev\w*/g, 'shortsleeve')
-    .replace(/v[-\s]neck/g, 'vneck')
-    .replace(/crew[-\s]neck/g, 'crewneck')
-    .replace(/button[-\s]down/g, 'buttondown')
-    .replace(/button[-\s]up/g, 'buttonup')
-    .replace(/polo\s+shirt/g, 'poloshirt')
-    .replace(/dress\s+shirt/g, 'dressshirt')
-    .replace(/hot\s+sauce/g, 'hotsauce')
-    .replace(/nut\s+butter/g, 'nutbutter')
-    .replace(/peanut\s+butter/g, 'peanutbutter')
-    .replace(/olive\s+oil/g, 'oliveoil')
-    .replace(/ice\s+cream/g, 'icecream')
-    .replace(/maple\s+syrup/g, 'maplesyrup')
-    .replace(/board\s+games?\b/g, 'boardgame')
-    .replace(/card\s+games?\b/g, 'cardgame')
-    .replace(/video\s+games?\b/g, 'videogame')
-    .replace(/blu[-\s]?ray/g, 'bluray')
-    .replace(/fair\s+trade/g, 'fairtrade')
-    .replace(/sea\s+vegetables?/g, 'seavegetable')
-    .replace(/dark\s+roast/g, 'darkroast')
-    .replace(/medium\s+roast/g, 'mediumroast')
-    .replace(/light\s+roast/g, 'lightroast')
-    .replace(/cold\s+brew/g, 'coldbrew')
-    .replace(/rain\s+jacket/g, 'rainjacket')
-    .replace(/face\s+wash/g, 'facewash')
-    .replace(/body\s+wash/g, 'bodywash')
-    .replace(/hand\s+soap/g, 'handsoap')
-    .replace(/lip\s+balm/g, 'lipbalm')
-    .replace(/red\s+mill/g, 'redmill')
+    .replace(COMPOUND_RE, (...m) => COMPOUNDS[m.indexOf(m[0], 1) - 1][1])
 }
 
 // Light plural stemming so "boots" finds "Boot" and "pants" finds "Pant".
@@ -74,10 +81,17 @@ export function buildProductIndex(products) {
     },
   })
 
+  // ~200K products share ~34K distinct tags, so normalize each tag once
+  const tagCache = new Map()
+  const normTag = t => {
+    let v = tagCache.get(t)
+    if (v === undefined) { v = normalizeText(t); tagCache.set(t, v) }
+    return v
+  }
   ms.addAll(products.map((p, i) => ({
     id: i,
     title: dedupeWords(normalizeText(p.title || '')),
-    tagsText: dedupeWords(normalizeText((p.tags || []).join(' '))),
+    tagsText: dedupeWords((p.tags || []).map(normTag).join(' ')),
   })))
 
   return ms
@@ -263,4 +277,27 @@ export function searchCompanies(inputValue, companies) {
   }
   scored.sort((a, b) => b.score - a.score)
   return scored.map(s => s.c)
+}
+
+// Expand compact search.json: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?]
+// ID = array index; tags are numeric IDs into data.t; section is index into data.c
+export function hydrateSearchData(data) {
+  const stores = data.s
+  const tagDict = data.t || []
+  const sectionDict = data.c || []
+  return data.p.map((p, i) => {
+    const store = stores[p[4]]
+    const tags = p[6] === 0 ? [] : (p[6] || []).map(id => tagDict[id])
+    const product = {
+      id: i, title: p[0], price: p[1] || null,
+      image: p[2] ? (store.ip || '') + p[2] : null,
+      url: (store.up || '') + p[3],
+      store_name: store.n, store_url: store.u, ownership_type: store.o,
+      site_section: sectionDict[p[5]],
+      tags,
+      available: p[7] !== 0,
+    }
+    if (p[8]) product.formats = p[8]
+    return product
+  })
 }

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { SECTIONS, SECTION_SLUGS } from '../lib/categories'
-import { searchProducts, searchCompanies, buildProductIndex } from '../lib/search'
+import { searchCompanies, hydrateSearchData } from '../lib/search'
 import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl, dedupeByUrl } from '../lib/utils'
 import OwnershipBadge from '../components/OwnershipBadge'
@@ -62,8 +62,9 @@ function MarketplaceIndexPage() {
   const filterPmax = searchParams.get('pmax') || ''
   const filterRefine = searchParams.get('refine') || ''
   const [products, setProducts] = useState([])
-  const [searchIndex, setSearchIndex] = useState(null)
-  const [loadingProducts, setLoadingProducts] = useState(!!query.trim())
+  const [indexReady, setIndexReady] = useState(false)
+  const [searchFailed, setSearchFailed] = useState(false)
+  const [searchResult, setSearchResult] = useState(null)
   const [featured, setFeatured] = useState([])
   const [inputValue, setInputValue] = useState(query)
   const [searchCat, setSearchCat] = useState('')
@@ -98,14 +99,32 @@ function MarketplaceIndexPage() {
   useEffect(() => { setLocalPmax(filterPmax) }, [filterPmax])
   useEffect(() => { setLocalRefine(filterRefine) }, [filterRefine])
 
-  const fetchedRef = useRef(false)
-  const preloadRef = useRef(null)
+  const workerRef = useRef(null)
 
-  // Preload search.json on input focus (before user submits)
-  const preloadSearch = useCallback(() => {
-    if (preloadRef.current || fetchedRef.current) return
-    preloadRef.current = fetch('/data/search.json').then(r => r.json())
+  // Search runs in a Web Worker: it downloads search.json, sends the page a
+  // copy for display, then builds the index without freezing the page.
+  const startSearchWorker = useCallback(() => {
+    if (workerRef.current) return
+    const worker = new Worker(new URL('../lib/searchWorker.js', import.meta.url), { type: 'module' })
+    worker.onmessage = ({ data: msg }) => {
+      if (msg.type === 'data') {
+        setProducts(hydrateSearchData(JSON.parse(new TextDecoder().decode(msg.buf))))
+      } else if (msg.type === 'ready') {
+        setIndexReady(true)
+      } else if (msg.type === 'results') {
+        setSearchResult({ query: msg.query, ids: msg.ids })
+      } else if (msg.type === 'error') {
+        setSearchFailed(true)
+      }
+    }
+    worker.postMessage({ type: 'load' })
+    workerRef.current = worker
   }, [])
+
+  // Preload on input focus (before user submits)
+  const preloadSearch = startSearchWorker
+
+  useEffect(() => () => workerRef.current?.terminate(), [])
 
   useEffect(() => {
     fetch('/data/featured.json')
@@ -136,45 +155,21 @@ function MarketplaceIndexPage() {
   }, [])
 
   useEffect(() => {
-    if (fetchedRef.current) return
-    if (!query.trim()) return
-    fetchedRef.current = true
-    setLoadingProducts(true)
-    ;(preloadRef.current || fetch('/data/search.json').then(r => r.json()))
-      .then(data => {
-        // Hydrate compact format: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?]
-        // ID = array index; tags are numeric IDs into data.t; section is index into data.c
-        const stores = data.s
-        const tagDict = data.t || []
-        const sectionDict = data.c || []
-        const hydrated = data.p.map((p, i) => {
-          const store = stores[p[4]]
-          const tags = p[6] === 0 ? [] : (p[6] || []).map(id => tagDict[id])
-          const product = {
-            id: i, title: p[0], price: p[1] || null,
-            image: p[2] ? (store.ip || '') + p[2] : null,
-            url: (store.up || '') + p[3],
-            store_name: store.n, store_url: store.u, ownership_type: store.o,
-            site_section: sectionDict[p[5]],
-            tags,
-            available: p[7] !== 0,
-          }
-          if (p[8]) product.formats = p[8]
-          return product
-        })
-        setProducts(hydrated)
-        setSearchIndex(buildProductIndex(hydrated))
-      })
-      .catch(() => {})
-      .finally(() => setLoadingProducts(false))
-  }, [query])
+    if (query.trim()) startSearchWorker()
+  }, [query, startSearchWorker])
+
+  useEffect(() => {
+    if (query.trim() && indexReady) workerRef.current.postMessage({ type: 'search', query })
+  }, [query, indexReady])
 
   const allCompanies = useMemo(() => dedupeByUrl(marketplaceData), [])
   const scrapedStores = useMemo(() => new Set(products.map(p => p.store_name)), [products])
   const companyResults = useMemo(() =>
     searchCompanies(query, allCompanies).filter(c => !scrapedStores.has(c.name)),
     [query, allCompanies, scrapedStores])
-  const results = useMemo(() => searchProducts(query, products, searchIndex), [query, products, searchIndex])
+  // Ignore a late reply for an earlier query
+  const resultIds = searchResult?.query === query ? searchResult.ids : null
+  const results = useMemo(() => (resultIds && products.length ? resultIds.map(id => products[id]) : []), [resultIds, products])
 
   // Apply filters: category → store → price → refine keywords
   const filteredResults = useMemo(() => {
@@ -233,7 +228,7 @@ function MarketplaceIndexPage() {
   const storeCount = useMemo(() => new Set(products.map(p => p.store_url)).size, [products])
 
   const searching = query.trim().length > 0
-  const searchLoading = searching && products.length === 0
+  const searchLoading = searching && !searchFailed && (!indexReady || resultIds === null)
 
   const handlePriceChange = useCallback((pmin, pmax) => {
     setLocalPmin(pmin)
