@@ -141,7 +141,7 @@
     },
     "books": {
       "label": "Books",
-      "count": 41400,
+      "count": 41069,
       "storeCount": 12,
       "stores": [
         {
@@ -365,7 +365,7 @@
     },
     "music": {
       "label": "Music",
-      "count": 14156,
+      "count": 14419,
       "storeCount": 4,
       "stores": [
         {
@@ -425,7 +425,7 @@
     },
     "movies-tv": {
       "label": "Movies & TV",
-      "count": 4660,
+      "count": 4728,
       "storeCount": 3,
       "stores": [
         {

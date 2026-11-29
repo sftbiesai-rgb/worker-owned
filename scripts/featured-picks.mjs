@@ -5,7 +5,7 @@
 export const PICKS = {
   music: [
     '^fleetwood mac/rumours( \\(|$|@)', '^miles davis/kind of blue', '^radiohead/ok computer(@|$)', '^pink floyd/(the )?dark side of the moon( \\(50th|$|@)',
-    '^the beatles/abbey road', '^taylor swift/folklore', '^kendrick lamar/to pimp a butterfly', '^nirvana/nevermind(@|$)',
+    '^the beatles/abbey road', '^taylor swift/folklore', '^kendrick lamar/to pimp a butterfly', '^nirvana/nevermind(@|$)', '^aphex twin/drukqs@4lp',
     '^lauryn hill/miseducation of lauryn hill', '^prince/purple rain \\(2015', '^michael jackson/thriller(@|$| \\(40th)', '^bob marley & the wailers/legend',
     '^amy winehouse/back to black', '^stevie wonder/songs in the key of life', "^marvin gaye/what's going on", '^joni mitchell/blue(@|$)',
     '^daft punk/random access memories', "^sabrina carpenter/short n' sweet", '^wu-tang clan/enter the wu-tang \\(36 chambers\\)?@', '^rage against the machine/rage against the machine',
