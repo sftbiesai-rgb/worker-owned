@@ -65,6 +65,7 @@ function MarketplaceIndexPage() {
   const [indexReady, setIndexReady] = useState(false)
   const [searchFailed, setSearchFailed] = useState(false)
   const [searchResult, setSearchResult] = useState(null)
+  const [catalog, setCatalog] = useState(null)
   const [featured, setFeatured] = useState([])
   const [inputValue, setInputValue] = useState(query)
   const [searchCat, setSearchCat] = useState('')
@@ -100,9 +101,11 @@ function MarketplaceIndexPage() {
   useEffect(() => { setLocalRefine(filterRefine) }, [filterRefine])
 
   const workerRef = useRef(null)
+  const warmedRef = useRef(false)
 
-  // Search runs in a Web Worker: it downloads search.json, sends the page a
-  // copy for display, then builds the index without freezing the page.
+  // Fallback when /api/search is unreachable (e.g. `vite` dev server): a Web
+  // Worker downloads search.json, sends the page a copy for display, then
+  // builds the index in the browser without freezing the page.
   const startSearchWorker = useCallback(() => {
     if (workerRef.current) return
     const worker = new Worker(new URL('../lib/searchWorker.js', import.meta.url), { type: 'module' })
@@ -121,8 +124,13 @@ function MarketplaceIndexPage() {
     workerRef.current = worker
   }, [])
 
-  // Preload on input focus (before user submits)
-  const preloadSearch = startSearchWorker
+  // Wake the search function on input focus, so a cold instance has loaded
+  // its index by the time the query arrives
+  const preloadSearch = useCallback(() => {
+    if (warmedRef.current) return
+    warmedRef.current = true
+    fetch('/api/search?warm=1').catch(() => {})
+  }, [])
 
   useEffect(() => () => workerRef.current?.terminate(), [])
 
@@ -154,22 +162,42 @@ function MarketplaceIndexPage() {
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical)
   }, [])
 
+  // Search on the server; switch to the in-browser worker if the API fails
   useEffect(() => {
-    if (query.trim()) startSearchWorker()
-  }, [query, startSearchWorker])
-
-  useEffect(() => {
-    if (query.trim() && indexReady) workerRef.current.postMessage({ type: 'search', query })
-  }, [query, indexReady])
+    if (!query.trim()) return
+    if (workerRef.current) {
+      if (indexReady) workerRef.current.postMessage({ type: 'search', query })
+      return
+    }
+    let cancelled = false
+    fetch(`/api/search?q=${encodeURIComponent(query)}`)
+      .then(r => {
+        if (!r.ok || !r.headers.get('content-type')?.includes('json')) throw new Error(`search ${r.status}`)
+        return r.json()
+      })
+      .then(data => {
+        if (cancelled) return
+        setCatalog(data.catalog)
+        setSearchResult({ query: data.query, items: data.results, total: data.total })
+      })
+      .catch(() => { if (!cancelled) startSearchWorker() })
+    return () => { cancelled = true }
+  }, [query, indexReady, startSearchWorker])
 
   const allCompanies = useMemo(() => dedupeByUrl(marketplaceData), [])
-  const scrapedStores = useMemo(() => new Set(products.map(p => p.store_name)), [products])
+  const scrapedStores = useMemo(() => new Set(catalog ? catalog.stores : products.map(p => p.store_name)), [catalog, products])
   const companyResults = useMemo(() =>
     searchCompanies(query, allCompanies).filter(c => !scrapedStores.has(c.name)),
     [query, allCompanies, scrapedStores])
   // Ignore a late reply for an earlier query
-  const resultIds = searchResult?.query === query ? searchResult.ids : null
-  const results = useMemo(() => (resultIds && products.length ? resultIds.map(id => products[id]) : []), [resultIds, products])
+  const resultIds = searchResult?.query === query ? searchResult : null
+  const results = useMemo(() => {
+    if (!resultIds) return []
+    if (resultIds.items) return resultIds.items
+    return products.length ? resultIds.ids.map(id => products[id]) : []
+  }, [resultIds, products])
+  // The API sends at most 5,000 results but reports the full match count
+  const resultTotal = resultIds?.total ?? results.length
 
   // Apply filters: category → store → price → refine keywords
   const filteredResults = useMemo(() => {
@@ -225,10 +253,11 @@ function MarketplaceIndexPage() {
   const totalPages = Math.ceil(sortedResults.length / PER_PAGE)
   const pagedResults = sortedResults.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
-  const storeCount = useMemo(() => new Set(products.map(p => p.store_url)).size, [products])
+  const storeCount = useMemo(() => catalog ? catalog.storeCount : new Set(products.map(p => p.store_url)).size, [catalog, products])
+  const productCount = catalog ? catalog.count : products.length
 
   const searching = query.trim().length > 0
-  const searchLoading = searching && !searchFailed && (!indexReady || resultIds === null)
+  const searchLoading = searching && !searchFailed && resultIds === null
 
   const handlePriceChange = useCallback((pmin, pmax) => {
     setLocalPmin(pmin)
@@ -374,8 +403,8 @@ function MarketplaceIndexPage() {
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-gray-400">
                       {filteredResults.length === results.length
-                        ? `${results.length} result${results.length !== 1 ? 's' : ''}`
-                        : `${filteredResults.length} of ${results.length} results`}
+                        ? `${resultTotal.toLocaleString()} result${resultTotal !== 1 ? 's' : ''}`
+                        : `${filteredResults.length} of ${resultTotal.toLocaleString()} results`}
                     </p>
                     <div className="flex items-center gap-1.5">
                       <ArrowUpDown size={12} className="text-gray-400" />
@@ -494,8 +523,8 @@ function MarketplaceIndexPage() {
         )}
 
         <p className="text-center text-xs text-gray-400 mt-3">
-          {products.length > 0
-            ? <>{products.length.toLocaleString()} products from {storeCount} worker and employee owned companies</>
+          {productCount > 0
+            ? <>{productCount.toLocaleString()} products from {storeCount} worker and employee owned companies</>
             : <>200,000+ products from 170+ worker and employee owned companies</>}
         </p>
 

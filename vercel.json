@@ -1,37 +1,85 @@
 {
   "redirects": [
-    { "source": "/marketplace/store/:path*", "destination": "/store/:path*", "permanent": true },
-    { "source": "/marketplace/companies", "destination": "/companies", "permanent": true },
-    { "source": "/marketplace/:path*", "destination": "/:path*", "permanent": true },
-    { "source": "/marketplace", "destination": "/", "permanent": true },
-    { "source": "/halloween-candy", "destination": "/food-pantry/chocolate", "permanent": false }
+    {
+      "source": "/marketplace/store/:path*",
+      "destination": "/store/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/marketplace/companies",
+      "destination": "/companies",
+      "permanent": true
+    },
+    {
+      "source": "/marketplace/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/marketplace",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/halloween-candy",
+      "destination": "/food-pantry/chocolate",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/((?!sitemap\\.txt|sitemap\\.xml|robots\\.txt|data\\/|api\\/)..*)", "destination": "/index.html" }
+    {
+      "source": "/((?!sitemap\\.txt|sitemap\\.xml|robots\\.txt|data\\/|api\\/)..*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET"
+        }
       ]
     },
     {
       "source": "/data/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=86400" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/search.js": {
+      "includeFiles": "{public/data/search.json,api/_data/search-index.json}"
+    }
+  }
 }

@@ -68,18 +68,25 @@ function dedupeWords(text) {
   return [...new Set(text.split(/\s+/))].join(' ')
 }
 
+const INDEX_OPTIONS = {
+  fields: ['title', 'tagsText'],
+  processTerm: stemTerm,
+  searchOptions: {
+    boost: { title: 3, tagsText: 1 },
+    // Stemming covers plurals; prefix only helps long partial words
+    prefix: (term) => term.length > 5,
+    fuzzy: (term) => term.length > 8 ? 0.15 : false,
+    combineWith: 'AND',
+  },
+}
+
+// Load an index serialized at build time (scripts/build-search-index.mjs)
+export function loadProductIndex(json) {
+  return MiniSearch.loadJSON(json, INDEX_OPTIONS)
+}
+
 export function buildProductIndex(products) {
-  const ms = new MiniSearch({
-    fields: ['title', 'tagsText'],
-    processTerm: stemTerm,
-    searchOptions: {
-      boost: { title: 3, tagsText: 1 },
-      // Stemming covers plurals; prefix only helps long partial words
-      prefix: (term) => term.length > 5,
-      fuzzy: (term) => term.length > 8 ? 0.15 : false,
-      combineWith: 'AND',
-    },
-  })
+  const ms = new MiniSearch(INDEX_OPTIONS)
 
   // ~200K products share ~34K distinct tags, so normalize each tag once
   const tagCache = new Map()
