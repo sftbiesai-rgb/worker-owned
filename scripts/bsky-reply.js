@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/juliabricklin.com/post/3n3p4etf66s2n',
+    text: "1,195 days, let's go! what was the hardest thing to find somewhere else?",
+  },
+  {
     url: 'https://bsky.app/profile/margaret.bsky.social/post/3n3p6fsxohs26',
     text: "not mine, but @justseeds.bsky.social! worker-owned co-op of political printmakers",
   },
