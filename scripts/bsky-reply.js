@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/margaret.bsky.social/post/3n3p6fsxohs26',
+    text: "not mine, but @justseeds.bsky.social! worker-owned co-op of political printmakers",
+  },
+  {
     url: 'https://bsky.app/profile/lydiabeeyoobee.bsky.social/post/3n3nr44bzqc2a',
     text: "try Artisans Cooperative! it's owned by its makers, and their handmade policy rules out resellers and art that leans on AI. Handwork in Ithaca is an artisan co-op that sells online too. you can search both at workerowned.info, links go straight to their shops",
   },
@@ -282,6 +286,23 @@ function buildFacets(text) {
   return facets;
 }
 
+// @handle.domain mentions need the account's DID, or they post as plain text and don't notify
+async function buildMentionFacets(text) {
+  const mentionRegex = /(?<![\w@.])@((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*)/gi;
+  const facets = [];
+  for (const match of text.matchAll(mentionRegex)) {
+    const res = await fetch(`${API}/com.atproto.identity.resolveHandle?handle=${match[1]}`);
+    if (!res.ok) throw new Error(`Can't resolve mention @${match[1]}: ${res.status}`);
+    const { did } = await res.json();
+    const byteStart = Buffer.byteLength(text.slice(0, match.index), 'utf8');
+    facets.push({
+      index: { byteStart, byteEnd: byteStart + Buffer.byteLength(match[0], 'utf8') },
+      features: [{ $type: 'app.bsky.richtext.facet#mention', did }],
+    });
+  }
+  return facets;
+}
+
 async function resolvePost(url) {
   const { handle, rkey } = parsePostUrl(url);
   const didRes = await fetch(`${API}/com.atproto.identity.resolveHandle?handle=${handle}`, {
@@ -300,7 +321,7 @@ async function resolvePost(url) {
 }
 
 async function postReply(text, parent, root) {
-  const facets = buildFacets(text);
+  const facets = [...buildFacets(text), ...await buildMentionFacets(text)];
   const record = {
     $type: 'app.bsky.feed.post',
     text,
