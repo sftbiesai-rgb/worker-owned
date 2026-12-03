@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/lydiabeeyoobee.bsky.social/post/3n3nr44bzqc2a',
+    text: "try Artisans Cooperative! it's owned by its makers, and their handmade policy rules out resellers and art that leans on AI. Handwork in Ithaca is an artisan co-op that sells online too. you can search both at workerowned.info, links go straight to their shops",
+  },
+  {
     url: 'https://bsky.app/profile/4wildplaces.bsky.social/post/3n3cxtjnkks2y',
     text: "if it helps with the hunt, plenty of worker-owned companies sell direct online, like King Arthur Baking, Equal Exchange, Bob's Red Mill, Raven Book Store. buying from them helps them grow",
   },
