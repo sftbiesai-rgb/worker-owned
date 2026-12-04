@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/kdc.bsky.social/post/3n3qgwq5cl22q',
+    text: "try workerowned.info! it's an amazon-like search but only for stuff made or sold by worker-owned businesses and artisan co-ops. no login, no fees, links go straight to their shops",
+  },
+  {
     url: 'https://bsky.app/profile/scalzi.com/post/3n3reta2mgk2y',
     text: "and if you make it at home, Equal Exchange, Dean's Beans and Gimme! Coffee are all worker-owned and ship beans",
   },
