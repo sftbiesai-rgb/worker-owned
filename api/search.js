@@ -28,6 +28,10 @@ function load() {
   return state
 }
 
+// Load when the instance starts, not on the first request, so an instance
+// Vercel starts ahead of time ("prewarmed") is ready before anyone searches.
+load()
+
 export default function handler(req, res) {
   const { products, index, catalog } = load()
 
