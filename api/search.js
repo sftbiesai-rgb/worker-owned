@@ -5,6 +5,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { searchProducts, loadProductIndex, hydrateSearchData } from '../src/lib/search.js'
+import { deserializeProductIndex } from '../src/lib/searchSnapshot.js'
 
 // Very broad queries ("shirt") can match tens of thousands of items; the page
 // only ever shows the best ones, and filters work within this set.
@@ -14,7 +15,13 @@ let state = null
 function load() {
   if (state) return state
   const products = hydrateSearchData(JSON.parse(readFileSync(join(process.cwd(), 'public/data/search.json'), 'utf8')))
-  const index = loadProductIndex(readFileSync(join(process.cwd(), 'api/_data/search-index.json'), 'utf8'))
+  // Binary snapshot loads ~3x faster; the JSON index is the fallback
+  let index = null
+  try { index = deserializeProductIndex(readFileSync(join(process.cwd(), 'api/_data/search-index.v8'))) } catch { /* missing */ }
+  if (!index) {
+    console.warn('search: v8 snapshot unusable, loading JSON index')
+    index = loadProductIndex(readFileSync(join(process.cwd(), 'api/_data/search-index.json'), 'utf8'))
+  }
   const stores = [...new Set(products.map(p => p.store_name))]
   const storeCount = new Set(products.map(p => p.store_url)).size
   state = { products, index, catalog: { count: products.length, storeCount, stores } }
