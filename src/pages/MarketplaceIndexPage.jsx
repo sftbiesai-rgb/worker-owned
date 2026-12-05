@@ -16,6 +16,34 @@ const PICK_COLORS = { hits: 'text-[#003580]', staff: 'text-emerald-600', cool: '
 const PICK_BORDER_COLORS = { hits: '#BFC9E8', staff: '#B8E2D3', cool: '#DCCFF7', movement: '#EFC2CB' }
 const PICK_ORDER = ['hits', 'staff', 'cool', 'movement']
 
+// The search API gives no progress events, so the bar eases toward 95% over time
+// (about 40% at 1s, 77% at 3s, 92% at 6s) and disappears when results arrive.
+function SearchProgress() {
+  const [pct, setPct] = useState(4)
+  useEffect(() => {
+    const start = Date.now()
+    const id = setInterval(() => {
+      const t = (Date.now() - start) / 1000
+      setPct(4 + 91 * (1 - Math.exp(-t / 1.8)))
+    }, 100)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <div className="py-8 px-2">
+      <div
+        className="h-1.5 w-full max-w-sm mx-auto bg-gray-100 rounded-full overflow-hidden"
+        role="progressbar"
+        aria-label="Loading search results"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+      >
+        <div className="h-full bg-[#003580] rounded-full transition-[width] duration-100 ease-linear" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}
+
 function pickFeatured(items) {
   // Pick 2 per bucket from pre-curated pool
   // Rules: one per store globally, prefer different categories within each bucket
@@ -341,10 +369,7 @@ function MarketplaceIndexPage() {
         {searching ? (
           searchLoading ? (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
-              <div className="text-center py-8">
-                <div className="inline-block h-6 w-6 border-2 border-gray-300 border-t-gray-700 rounded-full animate-spin mb-3" />
-                <p className="text-base text-gray-600 font-medium">Searching...</p>
-              </div>
+              <SearchProgress />
             </div>
           ) : results.length === 0 && companyResults.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
