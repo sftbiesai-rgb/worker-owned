@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/napaaqtuk.bsky.social/post/3n3ysjwewzs2n',
+    text: "Artisans Cooperative is another good one, it's owned by the makers themselves and bans resellers and AI art. you can search them alongside other worker-owned shops at workerowned.info",
+  },
+  {
     url: 'https://bsky.app/profile/dominicnoble.bsky.social/post/3n3vdd5bg722z',
     text: "Artisans Cooperative is a good one, it's owned by the makers and bans resellers and AI art. you can search them and other worker-owned shops at workerowned.info, links go straight to their shops",
   },
