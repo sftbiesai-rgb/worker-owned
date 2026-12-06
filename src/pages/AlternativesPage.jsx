@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl } from '../lib/utils'
 import Footer from '../components/Footer'
+import ShareButton from '../components/ShareButton'
 
 // Hand-picked stores for the Amazon alternative section, biggest catalogs first,
 // covering the categories people most often buy on Amazon
@@ -101,9 +102,12 @@ function AlternativesPage() {
             <img src="/logo-marketplace.png" alt="" width="48" height="48" className="shrink-0" />
             <h1 className="text-2xl font-bold tracking-tight text-gray-900">Worker-Owned Alternatives</h1>
           </div>
-          <p className="text-center text-sm text-gray-500 mb-8">
+          <p className="text-center text-sm text-gray-500 mb-4">
             Same products you already buy, from businesses owned by the people who make them.
           </p>
+          <div className="text-center mb-8">
+            <ShareButton title="Worker-owned alternatives to Amazon, Etsy and more" />
+          </div>
 
           {ALTERNATIVES.map(alt => {
             let stores

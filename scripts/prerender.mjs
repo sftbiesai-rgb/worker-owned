@@ -1,6 +1,6 @@
 import { build } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs'
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -23,8 +23,8 @@ const root = resolve(__dirname, '..')
 const routes = [
   {
     url: '/',
-    title: 'Market Place | Shop worker owned online stores for apparel, home goods, food and more',
-    description: 'Browse worker owned online stores by category or search 50,000+ products from cooperatives and employee-owned companies.',
+    title: 'Worker Owned | Shop co-op and employee-owned alternatives to Amazon',
+    description: 'Search books, records, coffee, clothes, outdoor gear and more from worker cooperatives and employee-owned companies, all in one place.',
     canonical: 'https://www.workerowned.info/',
     ogImage: 'https://www.workerowned.info/og-marketplace.png',
     keywords: 'worker owned marketplace, shop worker owned, buy from cooperatives, worker cooperative online store, alternative to amazon, employee owned products',
@@ -355,6 +355,12 @@ for (const route of routes) {
 
   if (route.keywords) {
     html = html.replace(/(<meta name="keywords" content=")[^"]*"/, `$1${escMeta(route.keywords)}"`)
+  }
+
+  // Per-page preview image from scripts/build-og-images.mjs, when one was made.
+  const ogKey = route.url === '/' ? 'home' : route.url.slice(1).replace(/\//g, '-')
+  if (existsSync(resolve(root, `public/og/${ogKey}.jpg`))) {
+    route.ogImage = `https://www.workerowned.info/og/${ogKey}.jpg`
   }
 
   if (route.ogImage) {

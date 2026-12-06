@@ -141,8 +141,8 @@
     },
     "books": {
       "label": "Books",
-      "count": 41069,
-      "storeCount": 12,
+      "count": 53087,
+      "storeCount": 13,
       "stores": [
         {
           "name": "Microcosm Publishing",
@@ -151,6 +151,10 @@
         {
           "name": "Bull Moose",
           "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Pilsen Community Books",
+          "ownershipType": "worker co-op"
         },
         {
           "name": "Verso Books",
@@ -162,10 +166,6 @@
         },
         {
           "name": "Zia Records",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Mast General Store",
           "ownershipType": "employee-owned"
         }
       ],

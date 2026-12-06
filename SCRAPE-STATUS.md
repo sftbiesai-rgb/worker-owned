@@ -71,10 +71,14 @@ node scripts/scrape-bullmoose.mjs --merge-only
 node scripts/scrape-landrys.mjs --merge-only
 node scripts/scrape-microcosm.mjs --merge-only
 node scripts/scrape-steam-studios.mjs   # worker-owned game studios, live from Steam (rerun after launches)
+node scripts/scrape-pilsen.mjs --merge-only   # Pilsen Community Books (Bookmanager API; drop --merge-only to rescrape, ~10 min)
 # Scheels: use the python snippet above
 
 # 3. Split into category files + search index
 node scripts/split-products.mjs
+
+# 3b. Link-preview images (needs local Chrome; rerun after big scrapes)
+node scripts/build-og-images.mjs
 
 # 4. Push
 gh auth switch --user sftbiesai-rgb

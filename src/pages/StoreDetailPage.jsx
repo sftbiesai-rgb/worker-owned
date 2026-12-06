@@ -8,6 +8,7 @@ import ProductImage from '../components/ProductImage'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import Breadcrumbs from '../components/Breadcrumbs'
+import ShareButton from '../components/ShareButton'
 
 const ALL_STORES = dedupeByUrl(marketplaceData)
 // Build slug lookup from ALL entries (before dedup) so that every name variant resolves.
@@ -137,6 +138,7 @@ function StoreDetailPage() {
             {entry.notes && (
               <p className="text-sm text-gray-600 leading-relaxed">{entry.notes}</p>
             )}
+            <ShareButton title={`${entry.name}, ${entry.ownership_type || 'worker-owned'}`} className="mt-3" />
             {entry.ships && entry.ships !== 'US' && (
               <p className="text-xs text-gray-400 mt-1">Ships: {entry.ships}</p>
             )}
