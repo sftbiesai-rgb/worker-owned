@@ -8,10 +8,13 @@ Usage:
   python3 send-email.py --preview "Dean"        # Preview an email by name
   python3 send-email.py --send "Dean"           # Send one email by name
   python3 send-email.py --send 1                # Send by number from --list
+  python3 send-email.py --draft "Dean"          # Save to Gmail Drafts to review and send there
 """
 
 import argparse
+import imaplib
 import smtplib
+import time
 import sys
 import re
 import html
@@ -81,6 +84,31 @@ def parse_emails():
     return entries
 
 
+def to_text(body_html):
+    """Plain-text part: links as 'text (url)', paragraphs as blank lines."""
+    text = re.sub(r'<a[^>]*href="([^"]*)"[^>]*>(.*?)</a>', r'\2 (\1)', body_html)
+    text = re.sub(r'<br\s*/?>', '\n', text)
+    text = re.sub(r'</?p>', '\n', text)
+    text = re.sub(r'<li>', '- ', text)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = '\n'.join(line.strip() for line in text.split('\n'))
+    return html.unescape(re.sub(r'\n{3,}', '\n\n', text).strip())
+
+
+def build_message(entry):
+    """The same HTML + plain-text message for sending and for drafts."""
+    msg = MIMEMultipart('alternative')
+    msg['From'] = FROM_EMAIL
+    msg['To'] = entry['to']
+    msg['Subject'] = entry['subject']
+    html_body = f"""<html><body style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #222;">
+{entry['body_html']}
+</body></html>"""
+    msg.attach(MIMEText(to_text(entry['body_html']), 'plain'))
+    msg.attach(MIMEText(html_body, 'html'))
+    return msg
+
+
 def preview_email(entry):
     """Print a preview of an email entry."""
     print(f"To:      {entry['to']}")
@@ -88,12 +116,7 @@ def preview_email(entry):
     print(f"Subject: {entry['subject']}")
     print(f"Name:    {entry['name']}")
     print("---")
-    # Show a plain text version for preview
-    text = re.sub(r'<a[^>]*href="([^"]*)"[^>]*>(.*?)</a>', r'\2 (\1)', entry['body_html'])
-    text = re.sub(r'<br\s*/?>', '\n', text)
-    text = re.sub(r'</?p>', '\n', text)
-    text = re.sub(r'<[^>]+>', '', text)
-    text = html.unescape(re.sub(r'\n{3,}', '\n\n', text).strip())
+    text = to_text(entry['body_html'])
     print(text)
 
 
@@ -101,25 +124,7 @@ def send_email(entry):
     """Send a single email via SMTP."""
     password = load_password()
 
-    msg = MIMEMultipart('alternative')
-    msg['From'] = FROM_EMAIL
-    msg['To'] = entry['to']
-    msg['Subject'] = entry['subject']
-
-    # Create plain text version
-    text = re.sub(r'<a[^>]*href="([^"]*)"[^>]*>(.*?)</a>', r'\2 (\1)', entry['body_html'])
-    text = re.sub(r'<br\s*/?>', '\n', text)
-    text = re.sub(r'</?p>', '\n', text)
-    text = re.sub(r'<[^>]+>', '', text)
-    text = html.unescape(re.sub(r'\n{3,}', '\n\n', text).strip())
-
-    # Create HTML version with minimal styling
-    html_body = f"""<html><body style="font-family: sans-serif; font-size: 14px; line-height: 1.6; color: #222;">
-{entry['body_html']}
-</body></html>"""
-
-    msg.attach(MIMEText(text, 'plain'))
-    msg.attach(MIMEText(html_body, 'html'))
+    msg = build_message(entry)
 
     with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
         server.starttls()
@@ -127,6 +132,19 @@ def send_email(entry):
         server.send_message(msg)
 
     print(f"Sent to {entry['to']} ({entry['name']})")
+
+
+def save_draft(entry):
+    """Put the message in Gmail's Drafts over IMAP (same app password), unsent."""
+    msg = build_message(entry)
+    with imaplib.IMAP4_SSL('imap.gmail.com') as imap:
+        imap.login(FROM_EMAIL, load_password())
+        status, _ = imap.append('"[Gmail]/Drafts"', '\\Draft',
+                                imaplib.Time2Internaldate(time.time()), msg.as_bytes())
+    if status != 'OK':
+        print(f"Draft not saved: {status}")
+        sys.exit(1)
+    print(f"Saved to Drafts: {entry['to']} ({entry['name']})")
 
 
 def find_entry(entries, query):
@@ -160,6 +178,7 @@ def main():
     parser.add_argument('--list', action='store_true', help='List all unsent emails')
     parser.add_argument('--preview', type=str, help='Preview email by name or number')
     parser.add_argument('--send', type=str, help='Send email by name or number')
+    parser.add_argument('--draft', type=str, help='Save email to Gmail Drafts by name or number')
     args = parser.parse_args()
 
     entries = parse_emails()
@@ -179,6 +198,12 @@ def main():
         preview_email(entry)
         print("\n--- Sending... ---")
         send_email(entry)
+
+    elif args.draft:
+        entry = find_entry(entries, args.draft)
+        preview_email(entry)
+        print("\n--- Saving to Drafts... ---")
+        save_draft(entry)
 
     else:
         parser.print_help()
