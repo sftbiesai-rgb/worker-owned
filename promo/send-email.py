@@ -139,6 +139,14 @@ def save_draft(entry):
     msg = build_message(entry)
     with imaplib.IMAP4_SSL('imap.gmail.com') as imap:
         imap.login(FROM_EMAIL, load_password())
+        # Replace an earlier draft to the same address, so a redo doesn't pile up.
+        imap.select('"[Gmail]/Drafts"')
+        _, ids = imap.search(None, 'TO', f'"{entry["to"]}"')
+        for mid in ids[0].split():
+            imap.store(mid, '+FLAGS', '\\Deleted')
+        if ids[0]:
+            imap.expunge()
+            print(f"Replaced {len(ids[0].split())} earlier draft(s) to {entry['to']}")
         status, _ = imap.append('"[Gmail]/Drafts"', '\\Draft',
                                 imaplib.Time2Internaldate(time.time()), msg.as_bytes())
     if status != 'OK':
