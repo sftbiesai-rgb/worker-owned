@@ -93,8 +93,17 @@ const titleCaseShouty = s => (s.length > 3 && s === s.toUpperCase() && /[A-Z]/.t
   ? s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
   : s
 
+// Bookmanager stores (Pilsen) are "Author/Title" with no @ extras. Split at the
+// first slash only, so "Either/Or" and "Spanish title / English title" stay whole.
+const AUTHOR_TITLE_STORES = new Set(['Pilsen Community Books'])
+
 export function displayTitle(p) {
   const title = p.title || ''
+  if (AUTHOR_TITLE_STORES.has(p.store_name)) {
+    const i = title.indexOf('/')
+    if (i > 0 && i < title.length - 1) return { name: title.slice(i + 1).trim(), byline: title.slice(0, i).trim(), format: null }
+    return { name: title, byline: null, format: null }
+  }
   if (!PACKED_TITLE_STORES.has(p.store_name) || !/[/@]/.test(title)) return { name: title, byline: null, format: null }
   const [head, ...rest] = title.split('@').map(s => s.trim())
   const parts = head.split('/').map(s => s.trim()).filter(Boolean)
