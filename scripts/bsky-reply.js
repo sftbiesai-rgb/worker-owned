@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/c-s-smith.bsky.social/post/3n46iulpubc22',
+    text: "Bull Moose might be your spot! it's an employee-owned music and movie store in maine and NH with tons of used DVDs and CDs, and they ship. you can search their catalog at workerowned.info",
+  },
+  {
     url: 'https://bsky.app/profile/napaaqtuk.bsky.social/post/3n3ysjwewzs2n',
     text: "Artisans Cooperative is another good one, it's owned by the makers themselves and bans resellers and AI art. you can search them alongside other worker-owned shops at workerowned.info",
   },
