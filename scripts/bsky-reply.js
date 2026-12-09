@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/sallyballroom.bsky.social/post/3n45wunq5ps2a',
+    text: "costco's a solid pick! for the stuff you'd normally get online, worker-owned shops ship too. workerowned.info searches them all in one place",
+  },
+  {
     url: 'https://bsky.app/profile/westerns.bsky.social/post/3n45sji3nfk2y',
     text: "100%. workerowned.info makes buying direct easier: it searches products from worker-owned shops and co-ops, and every link goes straight to their own site",
   },
