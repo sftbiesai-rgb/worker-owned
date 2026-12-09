@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/westerns.bsky.social/post/3n45sji3nfk2y',
+    text: "100%. workerowned.info makes buying direct easier: it searches products from worker-owned shops and co-ops, and every link goes straight to their own site",
+  },
+  {
     url: 'https://bsky.app/profile/c-s-smith.bsky.social/post/3n46iulpubc22',
     text: "Bull Moose might be your spot! it's an employee-owned music and movie store in maine and NH with tons of used DVDs and CDs, and they ship. you can search their catalog at workerowned.info",
   },
