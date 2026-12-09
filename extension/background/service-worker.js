@@ -1,164 +1,185 @@
-// Service worker: receives product info from content script,
-// looks up category matches, sets badge, stores result for popup.
+// Service worker: gets product info from the content script, looks for the
+// same item (or the same kind of thing) on workerowned.info, and lights up
+// the toolbar icon.
+//
+//   strong match  -> badge blinks; clicking the icon opens the match directly
+//   weaker match  -> badge lit; clicking opens the popup with alternatives
+//   category only -> no badge; the popup offers the category page
+//   nothing       -> no badge
+
+import { findMatches, SITE } from '../lib/match.js'
+
+const API = `${SITE}/api/search`
+const MAP_URL = `${SITE}/data/category-map.json`
+const MAP_KEY = 'categoryMap'
+const MAP_TTL = 6 * 60 * 60 * 1000
+const RESULT_TTL = 24 * 60 * 60 * 1000
+
+const GREEN = '#1E8E3E'
+const GREEN_DIM = '#B7DFC2'
+const AMBER = '#C77700'
+
+// --- category map (swap table, skip list, Amazon categories) ---
 
 let categoryMap = null
-
-const LIVE_MAP_URL = 'https://www.workerowned.info/data/category-map.json'
-const CACHE_KEY = 'categoryMap'
-const CACHE_TTL = 6 * 60 * 60 * 1000 // 6 hours
-
-// Load category map: cached → live site → bundled fallback
 async function loadCategoryMap() {
   if (categoryMap) return categoryMap
-
-  // Try cached version first
-  const cached = await chrome.storage.local.get(CACHE_KEY)
-  if (cached[CACHE_KEY] && Date.now() - cached[CACHE_KEY].fetchedAt < CACHE_TTL) {
-    categoryMap = cached[CACHE_KEY].data
-    return categoryMap
-  }
-
-  // Fetch fresh from live site
+  const cached = (await chrome.storage.local.get(MAP_KEY))[MAP_KEY]
+  if (cached && Date.now() - cached.fetchedAt < MAP_TTL) return (categoryMap = cached.data)
   try {
-    const resp = await fetch(LIVE_MAP_URL)
+    const resp = await fetch(MAP_URL)
     if (resp.ok) {
       categoryMap = await resp.json()
-      await chrome.storage.local.set({ [CACHE_KEY]: { data: categoryMap, fetchedAt: Date.now() } })
+      await chrome.storage.local.set({ [MAP_KEY]: { data: categoryMap, fetchedAt: Date.now() } })
       return categoryMap
     }
-  } catch {}
-
-  // Use stale cache if available
-  if (cached[CACHE_KEY]) {
-    categoryMap = cached[CACHE_KEY].data
-    return categoryMap
-  }
-
-  // Fall back to bundled copy
+  } catch { /* offline: fall through */ }
+  if (cached) return (categoryMap = cached.data)
   const resp = await fetch(chrome.runtime.getURL('data/category-map.json'))
-  categoryMap = await resp.json()
-  return categoryMap
+  return (categoryMap = await resp.json())
 }
 
-// Find matching WorkerOwned section from Amazon breadcrumb categories
-function findSectionMatch(categories, map) {
-  for (const cat of categories) {
-    const slug = map.amazonCategories[cat]
-    if (slug && map.sections[slug]) {
-      return { slug, ...map.sections[slug] }
-    }
-    // Partial match: check if any Amazon category key is contained in this breadcrumb
-    for (const [amazonCat, sectionSlug] of Object.entries(map.amazonCategories)) {
-      if (cat.includes(amazonCat) || amazonCat.includes(cat)) {
-        if (map.sections[sectionSlug]) {
-          return { slug: sectionSlug, ...map.sections[sectionSlug] }
-        }
-      }
-    }
+function isSkipped(site, map) {
+  const skip = map.skipDomains || []
+  return skip.some(d => site === d || site.endsWith('.' + d))
+}
+
+function findSection(categories, map) {
+  const amazon = map.amazonCategories || {}
+  for (const cat of categories || []) {
+    const slug = amazon[cat]
+    if (slug && map.sections[slug]) return { slug, ...map.sections[slug] }
   }
   return null
 }
 
-// Format count for badge: "1.2K" for thousands
-function formatBadgeCount(n) {
-  if (n >= 100000) return Math.round(n / 1000) + 'K'
-  if (n >= 10000) return (n / 1000).toFixed(0) + 'K'
-  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
-  return String(n)
+// --- search ---
+
+const searchCache = new Map()
+async function search(q) {
+  if (searchCache.has(q)) return searchCache.get(q)
+  const resp = await fetch(`${API}?q=${encodeURIComponent(q)}&limit=20`)
+  if (!resp.ok) throw new Error('search ' + resp.status)
+  const data = await resp.json()
+  const results = (data.results || []).slice(0, 20)
+  if (searchCache.size > 200) searchCache.clear()
+  searchCache.set(q, results)
+  return results
 }
 
-// Badge colors
-const COLOR_ORANGE = '#E67E22' // category match
-const COLOR_GREEN = '#27AE60'  // exact product match (Phase 2)
-const COLOR_GRAY = '#95A5A6'   // no match
+async function getCachedResult(key) {
+  const k = 'r_' + key
+  const entry = (await chrome.storage.local.get(k))[k]
+  if (entry && Date.now() - entry.timestamp < RESULT_TTL) return entry
+  return null
+}
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action !== 'checkProduct') return
+// --- per-tab state ---
 
+const blinkTimers = new Map()
+function stopBlink(tabId) {
+  const t = blinkTimers.get(tabId)
+  if (t) clearInterval(t)
+  blinkTimers.delete(tabId)
+}
+
+function blink(tabId) {
+  stopBlink(tabId)
+  let on = true
+  let n = 0
+  const timer = setInterval(() => {
+    on = !on
+    n++
+    chrome.action.setBadgeBackgroundColor({ tabId, color: on ? GREEN : GREEN_DIM }).catch(() => stopBlink(tabId))
+    if (n >= 9) {
+      stopBlink(tabId)
+      chrome.action.setBadgeBackgroundColor({ tabId, color: GREEN }).catch(() => {})
+    }
+  }, 450)
+  blinkTimers.set(tabId, timer)
+}
+
+async function clearTab(tabId) {
+  stopBlink(tabId)
+  await chrome.storage.session.remove('tab_' + tabId)
+  await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {})
+  await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' }).catch(() => {})
+}
+
+async function showResult(tabId, result) {
+  await chrome.storage.session.set({ ['tab_' + tabId]: result })
+  stopBlink(tabId)
+  if (result.strong) {
+    // Clicking the icon goes straight to the match
+    await chrome.action.setPopup({ tabId, popup: '' })
+    await chrome.action.setBadgeText({ tabId, text: '✓' })
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: GREEN })
+    await chrome.action.setTitle({ tabId, title: result.kind === 'swap' ? result.label : 'Open this at a worker-owned shop' })
+    blink(tabId)
+  } else if (result.matches.length) {
+    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
+    await chrome.action.setBadgeText({ tabId, text: '•' })
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: AMBER })
+    await chrome.action.setTitle({ tabId, title: 'Similar items at worker-owned shops' })
+  } else {
+    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
+    await chrome.action.setBadgeText({ tabId, text: '' })
+    await chrome.action.setTitle({ tabId, title: 'Worker Owned Alternatives' })
+  }
+}
+
+async function handleProduct(tabId, product) {
+  const map = await loadCategoryMap()
+  if (isSkipped(product.site, map)) return clearTab(tabId)
+
+  let result = await getCachedResult(product.key)
+  if (!result) {
+    let m
+    try {
+      m = await findMatches(product, map.swapTypes || [], search)
+    } catch {
+      return // network trouble: stay quiet, try again on the next page
+    }
+    result = {
+      ...m,
+      product: { title: product.title, site: product.site },
+      section: findSection(product.categories, map),
+      timestamp: Date.now(),
+    }
+    await chrome.storage.local.set({ ['r_' + product.key]: result })
+  }
+
+  // The tab may have moved on while we searched
+  const current = await chrome.tabs.get(tabId).catch(() => null)
+  if (!current) return
+  await showResult(tabId, result)
+}
+
+chrome.runtime.onMessage.addListener((message, sender) => {
   const tabId = sender.tab?.id
   if (!tabId) return
-
-  handleProductCheck(tabId, message)
+  if (message.action === 'checkProduct') handleProduct(tabId, message)
+  if (message.action === 'clearProduct') clearTab(tabId)
 })
 
-async function handleProductCheck(tabId, { asin, title, categories, price }) {
-  const map = await loadCategoryMap()
-
-  // Check for cached result
-  if (asin) {
-    const cached = await getCached(asin)
-    if (cached) {
-      await setResult(tabId, cached)
-      return
-    }
-  }
-
-  // Find category-level match
-  const sectionMatch = findSectionMatch(categories, map)
-
-  const result = {
-    asin,
-    title,
-    amazonPrice: price,
-    amazonCategories: categories,
-    matchType: sectionMatch ? 'category' : 'none',
-    section: sectionMatch,
-    productMatches: [], // Phase 2: filled by API
-    timestamp: Date.now(),
-  }
-
-  // Cache by ASIN for 24 hours
-  if (asin) {
-    await setCached(asin, result)
-  }
-
-  await setResult(tabId, result)
-}
-
-async function setResult(tabId, result) {
-  // Store result for popup to read
-  await chrome.storage.local.set({ [`tab_${tabId}`]: result })
-
-  if (result.matchType === 'product' && result.productMatches.length > 0) {
-    // Green badge: exact product match (Phase 2)
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: COLOR_GREEN })
-    await chrome.action.setBadgeText({ tabId, text: String(result.productMatches.length) })
-  } else if (result.matchType === 'category' && result.section) {
-    // Orange badge: category alternatives available
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: COLOR_ORANGE })
-    await chrome.action.setBadgeText({ tabId, text: formatBadgeCount(result.section.count) })
-  } else {
-    // Gray badge: no match
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: COLOR_GRAY })
-    await chrome.action.setBadgeText({ tabId, text: '' })
-  }
-}
-
-// Simple cache with 24-hour TTL
-async function getCached(asin) {
-  const key = `cache_${asin}`
-  const data = await chrome.storage.local.get(key)
-  const entry = data[key]
-  if (!entry) return null
-  if (Date.now() - entry.timestamp > 24 * 60 * 60 * 1000) {
-    await chrome.storage.local.remove(key)
-    return null
-  }
-  return entry
-}
-
-async function setCached(asin, result) {
-  const key = `cache_${asin}`
-  await chrome.storage.local.set({ [key]: result })
-}
-
-// Clear tab result when tab is closed or navigates away
-chrome.tabs.onRemoved.addListener((tabId) => {
-  chrome.storage.local.remove(`tab_${tabId}`)
+// Strong match: the popup is turned off for the tab, so a click lands here
+chrome.action.onClicked.addListener(async (tab) => {
+  const result = (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
+  if (result?.openUrl) chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
 })
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === 'loading') {
-    chrome.action.setBadgeText({ tabId, text: '' })
-  }
+  if (changeInfo.status === 'loading' && changeInfo.url) clearTab(tabId)
+})
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  stopBlink(tabId)
+  chrome.storage.session.remove('tab_' + tabId)
+})
+
+// Old per-product results pile up in local storage; prune once a day
+chrome.runtime.onStartup.addListener(async () => {
+  const all = await chrome.storage.local.get(null)
+  const stale = Object.keys(all).filter(k => k.startsWith('r_') && Date.now() - all[k].timestamp > RESULT_TTL)
+  if (stale.length) await chrome.storage.local.remove(stale)
 })

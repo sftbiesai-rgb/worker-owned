@@ -151,9 +151,117 @@ for (const [slug, stats] of Object.entries(sectionStats)) {
   }
 }
 
+// Stores already in the directory: the extension stays quiet on their own
+// sites (no point suggesting an alternative to Bull Moose on Bull Moose).
+const skipDomains = new Set(['workerowned.info', 'purposeowned.info'])
+const hostOf = (u) => {
+  try { return new URL(u).hostname.replace(/^www\./, '') } catch { return null }
+}
+const marketplacePath = resolve(root, 'worker-owned-marketplace.json')
+if (existsSync(marketplacePath)) {
+  for (const c of JSON.parse(readFileSync(marketplacePath, 'utf-8'))) {
+    const h = hostOf(c.url)
+    if (h) skipDomains.add(h)
+  }
+}
+for (const p of products) {
+  for (const u of [p.store_url, p.url]) {
+    const h = hostOf(u)
+    if (h) skipDomains.add(h)
+  }
+}
+// Big marketplaces that a few directory stores sell through: never skip these.
+for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.com', 'store.steampowered.com', 'bandcamp.com', 'shopify.com']) {
+  skipDomains.delete(h)
+}
+
+// "Same kind of thing" swaps. For these product types the brand doesn't
+// matter much (any good coffee will do), so instead of hunting for the exact
+// item the extension searches for the type plus a few kept attributes
+// ("dark roast whole bean coffee") and opens those search results.
+//   match:   regex (case-insensitive) on the product title + breadcrumbs
+//   exclude: regex that rules a page out even if match hits
+//   query:   the base search words for the type
+//   keep:    attribute words carried over from the title when present
+//   label:   popup copy
+const SWAP_TYPES = [
+  {
+    match: '\\b(coffee|espresso)\\b',
+    exclude: '\\b(maker|machine|grinder|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|book)s?\\b',
+    query: 'coffee',
+    keep: ['decaf', 'espresso', 'cold brew', 'whole bean', 'ground', 'dark roast', 'medium roast', 'light roast', 'french roast', 'organic', 'colombia', 'ethiopia', 'guatemala', 'sumatra', 'peru', 'mexico'],
+    label: 'Coffee from worker-owned roasters',
+  },
+  {
+    match: '\\btea\\b',
+    exclude: '\\b(kettle|pot|cup|mug|towel|infuser|strainer|light|tree|party|set|book|table)s?\\b',
+    query: 'tea',
+    keep: ['green', 'black', 'chai', 'earl grey', 'oolong', 'herbal', 'chamomile', 'mint', 'rooibos', 'matcha', 'decaf', 'organic', 'loose leaf'],
+    label: 'Tea from worker-owned shops',
+  },
+  {
+    match: '\\b(chocolate|cocoa|candy bar)\\b',
+    exclude: '\\b(mold|fountain|book|scented|candle|color)s?\\b',
+    query: 'chocolate',
+    keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
+    label: 'Chocolate from worker-owned makers',
+  },
+  {
+    match: '\\bsocks?\\b',
+    exclude: '\\b(sock monkey|puppet|knitting|yarn)\\b',
+    query: 'socks',
+    keep: ['wool', 'merino', 'cotton', 'organic', 'hiking', 'running', 'crew', 'ankle', 'compression', 'kids', 'women', 'men'],
+    label: 'Socks from worker-owned shops',
+  },
+  {
+    match: '\\b(t ?shirts?|tees?)\\b',
+    exclude: '\\b(golf tees?|tee ball|tee time|graphic novel)\\b',
+    query: 't-shirt',
+    keep: ['organic', 'cotton', 'long sleeve', 'women', 'men', 'kids', 'pocket'],
+    label: 'T-shirts from worker-owned shops',
+  },
+  {
+    match: '\\b(soap|body wash|shampoo|conditioner|lotion|deodorant|lip balm)\\b',
+    exclude: '\\b(dispenser|dish|holder|dishwasher|laundry|mold)\\b',
+    query: '',
+    keep: ['bar soap', 'soap', 'body wash', 'shampoo', 'conditioner', 'lotion', 'deodorant', 'lip balm', 'unscented', 'lavender', 'oatmeal', 'peppermint'],
+    label: 'Personal care from worker-owned makers',
+  },
+  {
+    match: '\\b(notebooks?|journals?|sketchbooks?|planners?)\\b',
+    exclude: '\\b(laptop|computer|chromebook|macbook|jupyter)\\b',
+    query: '',
+    keep: ['notebook', 'journal', 'sketchbook', 'planner', 'dot grid', 'lined', 'blank'],
+    label: 'Notebooks and journals from worker-owned shops',
+  },
+  {
+    match: '\\bhot sauce\\b',
+    exclude: '',
+    query: 'hot sauce',
+    keep: ['habanero', 'chipotle', 'jalapeno', 'ghost pepper', 'garlic', 'verde'],
+    label: 'Hot sauce from worker-owned makers',
+  },
+  {
+    match: '\\b(spices?|seasoning|peppercorns?|cinnamon|cumin|paprika|turmeric)\\b',
+    exclude: '\\b(rack|grinder|jar|organizer|candle|spice girls)\\b',
+    query: '',
+    keep: ['cinnamon', 'cumin', 'paprika', 'turmeric', 'peppercorn', 'black pepper', 'oregano', 'chili', 'curry', 'seasoning', 'organic'],
+    label: 'Spices from worker-owned shops',
+  },
+  {
+    match: '\\b(beer|ale|ipa|lager|stout|porter)\\b',
+    exclude: '\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong)s?\\b',
+    query: 'beer',
+    keep: ['ipa', 'stout', 'porter', 'lager', 'pilsner', 'sour', 'amber'],
+    label: 'Beer from worker-owned breweries',
+  },
+]
+
 const categoryMap = {
   amazonCategories: AMAZON_TO_SECTION,
   sections,
+  skipDomains: [...skipDomains].sort(),
+  swapTypes: SWAP_TYPES,
 }
 
 // Write to both extension bundle (fallback) and public/data (live, fetched by extension)

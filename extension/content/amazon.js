@@ -1,64 +1,35 @@
-// Content script for Amazon product pages.
-// Extracts product info and sends it to the service worker for matching.
+// Amazon adapter. Amazon pages don't carry reliable schema.org Product data,
+// so detect.js asks this for the product on amazon.* hosts.
 
-(function () {
-  // Only run on product pages
-  if (!location.pathname.includes('/dp/') && !location.pathname.includes('/gp/product/')) return
+globalThis.__woAmazon = {
+  matches(host) {
+    return /(^|\.)amazon\.[a-z.]+$/.test(host)
+  },
 
-  function extractASIN() {
-    // From URL: /dp/B08XYZ or /gp/product/B08XYZ
-    const match = location.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)
-    if (match) return match[1]
-    // Fallback: hidden input
-    const input = document.querySelector('input[name="ASIN"]')
-    return input ? input.value : null
-  }
+  extract() {
+    const m = location.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)
+    if (!m) return null
+    const asin = m[1]
 
-  function extractTitle() {
-    const el = document.getElementById('productTitle') || document.querySelector('#title span')
-    return el ? el.textContent.trim() : null
-  }
+    const titleEl = document.getElementById('productTitle') || document.querySelector('#title span')
+    const title = titleEl ? titleEl.textContent.trim() : null
+    if (!title) return null
 
-  function extractCategory() {
-    // Primary: breadcrumb links
-    const breadcrumbs = document.getElementById('wayfinding-breadcrumbs_container')
-    if (breadcrumbs) {
-      const links = breadcrumbs.querySelectorAll('a')
-      // Return all breadcrumb text for matching (first is the top-level category)
-      return [...links].map(a => a.textContent.trim()).filter(Boolean)
+    // Books: the authors. Everything else: "Visit the Nike Store" / "Brand: Nike"
+    let brand = [...document.querySelectorAll('#bylineInfo .author a.a-link-normal')]
+      .map(a => a.textContent.trim()).filter(Boolean).slice(0, 2).join(' ')
+    if (!brand) {
+      const byline = document.getElementById('bylineInfo')
+      brand = byline ? byline.textContent.trim()
+        .replace(/^Visit the\s+/i, '').replace(/\s+Store$/i, '').replace(/^Brand:\s*/i, '') : ''
     }
-    // Fallback: look for category in the product details section
-    const detailRows = document.querySelectorAll('#detailBulletsWrapper_feature_div li, #productDetails_detailBullets_sections1 tr')
-    for (const row of detailRows) {
-      const text = row.textContent
-      if (text.includes('Best Sellers Rank') || text.includes('Department')) {
-        const catMatch = text.match(/in\s+([A-Z][^()\n]+?)(?:\s*\(|$)/m)
-        if (catMatch) return [catMatch[1].trim()]
-      }
-    }
-    return []
-  }
 
-  function extractPrice() {
-    const el = document.querySelector('span.a-price .a-offscreen')
-    return el ? el.textContent.trim() : null
-  }
+    const crumbs = document.querySelectorAll('#wayfinding-breadcrumbs_container a')
+    const categories = [...crumbs].map(a => a.textContent.trim()).filter(Boolean)
 
-  // Wait briefly for dynamic content to load
-  setTimeout(() => {
-    const asin = extractASIN()
-    const title = extractTitle()
-    const categories = extractCategory()
-    const price = extractPrice()
+    const priceEl = document.querySelector('#corePrice_feature_div .a-offscreen, span.a-price .a-offscreen')
+    const price = priceEl ? priceEl.textContent.trim() : null
 
-    if (!title && !categories.length) return
-
-    chrome.runtime.sendMessage({
-      action: 'checkProduct',
-      asin,
-      title,
-      categories,
-      price,
-    })
-  }, 500)
-})()
+    return { key: 'amazon:' + asin, title, brand, categories, price }
+  },
+}

@@ -1,4 +1,5 @@
-// Popup script: reads the current tab's match result and renders the UI.
+// Popup: shown when there are similar items but no strong match, or nothing
+// at all. (A strong match opens directly when the icon is clicked.)
 
 const SITE = 'https://www.workerowned.info'
 
@@ -7,122 +8,93 @@ function showState(id) {
   document.getElementById(id).classList.add('active')
 }
 
-function formatCount(n) {
-  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
-  return String(n)
+function el(tag, className, text) {
+  const e = document.createElement(tag)
+  if (className) e.className = className
+  if (text != null) e.textContent = text
+  return e
 }
 
-function renderCategoryMatch(result) {
+function formatPrice(p) {
+  const n = Number(p)
+  return Number.isFinite(n) && n > 0 ? '$' + n.toFixed(2).replace(/\.00$/, '') : ''
+}
+
+function renderMatches(result) {
+  showState('state-product')
+  document.getElementById('product-headline').textContent =
+    result.kind === 'swap' ? result.label : 'Similar items at worker-owned shops'
+  document.getElementById('product-subtitle').textContent =
+    result.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
+
+  const container = document.getElementById('product-cards')
+  container.replaceChildren()
+  for (const m of result.matches.slice(0, 5)) {
+    const card = el('a', 'product-card')
+    card.href = m.url
+    card.target = '_blank'
+    if (m.image) {
+      const img = el('img')
+      img.src = m.image
+      img.alt = ''
+      img.onerror = () => img.remove()
+      card.appendChild(img)
+    }
+    const info = el('div', 'info')
+    info.appendChild(el('div', 'title', m.title))
+    const meta = el('div', 'meta')
+    const price = formatPrice(m.price)
+    if (price) meta.appendChild(el('span', 'price', price))
+    meta.appendChild(el('span', 'store', m.store_name))
+    if (m.ownership_type) meta.appendChild(el('span', 'ownership', m.ownership_type))
+    info.appendChild(meta)
+    card.appendChild(info)
+    container.appendChild(card)
+  }
+  document.getElementById('product-cta').href =
+    result.openUrl || `${SITE}/?q=${encodeURIComponent(result.query || '')}`
+}
+
+function renderCategory(result) {
   const s = result.section
   showState('state-category')
-
-  document.getElementById('category-headline').textContent =
-    `${s.label} from worker-owned stores`
-
-  document.getElementById('category-subtitle').textContent =
-    `${formatCount(s.count)} products from ${s.storeCount} worker & employee-owned ${s.storeCount === 1 ? 'store' : 'stores'}`
-
-  // Render store pills
+  document.getElementById('category-headline').textContent = `${s.label} from worker-owned shops`
   const container = document.getElementById('category-stores')
-  container.innerHTML = ''
+  container.replaceChildren()
   for (const store of s.stores) {
-    const pill = document.createElement('a')
-    pill.className = 'store-pill'
+    const pill = el('a', 'store-pill')
     pill.href = `${SITE}/${s.slug}`
     pill.target = '_blank'
-    pill.innerHTML = `
-      <span>${store.name}</span>
-      <span class="ownership">${store.ownershipType}</span>
-    `
+    pill.appendChild(el('span', null, store.name))
     container.appendChild(pill)
   }
-
   document.getElementById('category-cta').href = `${SITE}/${s.slug}`
 }
 
-function renderProductMatch(result) {
-  showState('state-product')
-
-  const count = result.productMatches.length
-  document.getElementById('product-headline').textContent =
-    `Found at ${count === 1 ? 'a' : count} worker-owned ${count === 1 ? 'store' : 'stores'}!`
-
-  document.getElementById('product-subtitle').textContent =
-    `This product is available from worker & employee-owned businesses`
-
-  // Render product cards
-  const container = document.getElementById('product-cards')
-  container.innerHTML = ''
-  for (const match of result.productMatches.slice(0, 5)) {
-    const card = document.createElement('a')
-    card.className = 'product-card'
-    card.href = match.url
-    card.target = '_blank'
-
-    const imgHtml = match.image
-      ? `<img src="${match.image}" alt="">`
-      : ''
-
-    const priceHtml = match.price
-      ? `<span class="price">$${match.price}</span>`
-      : ''
-
-    card.innerHTML = `
-      ${imgHtml}
-      <div class="info">
-        <div class="title">${match.title}</div>
-        <div class="meta">
-          ${priceHtml}
-          <span class="store">${match.store_name}</span>
-          <span class="ownership">${match.ownership_type}</span>
-        </div>
-      </div>
-    `
-    container.appendChild(card)
-  }
-
-  if (result.section) {
-    document.getElementById('product-cta').href = `${SITE}/${result.section.slug}`
-    document.getElementById('product-cta').textContent = `Browse all ${result.section.label}`
-  }
-}
-
 async function init() {
-  // Get current tab
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-  if (!tab) {
-    showState('state-idle')
-    return
-  }
-
-  // Check if we're on an Amazon product page
-  const isAmazonProduct = tab.url &&
-    tab.url.includes('amazon.com') &&
-    (tab.url.includes('/dp/') || tab.url.includes('/gp/product/'))
-
-  if (!isAmazonProduct) {
-    showState('state-idle')
-    return
-  }
-
-  // Read stored result for this tab
-  const key = `tab_${tab.id}`
-  const data = await chrome.storage.local.get(key)
-  const result = data[key]
+  const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
 
   if (!result) {
-    // Content script may not have run yet — show loading briefly then idle
-    setTimeout(() => {
-      showState('state-idle')
-    }, 2000)
+    // The page may still be loading; give it a moment
+    setTimeout(async () => {
+      const again = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
+      if (again) render(again)
+      else showState('state-idle')
+    }, 1200)
     return
   }
+  render(result)
+}
 
-  if (result.matchType === 'product' && result.productMatches.length > 0) {
-    renderProductMatch(result)
-  } else if (result.matchType === 'category' && result.section) {
-    renderCategoryMatch(result)
-  } else {
+function render(result) {
+  if (result.matches && result.matches.length) renderMatches(result)
+  else if (result.section) renderCategory(result)
+  else {
+    if (result.product?.title) {
+      const q = result.product.title.split(/[,(|]/)[0].trim().slice(0, 80)
+      document.getElementById('none-cta').href = `${SITE}/?q=${encodeURIComponent(q)}`
+    }
     showState('state-none')
   }
 }

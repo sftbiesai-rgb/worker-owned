@@ -1,0 +1,130 @@
+// Runs on every page. Looks for signs that the page is a single product
+// (schema.org Product data, which nearly every store publishes for Google
+// Shopping, or og:type=product). Pages without those signals are left alone
+// and nothing is sent anywhere. When a product is found, its name, brand,
+// price and categories go to the service worker, which looks for the same
+// item (or the same kind of thing) at worker-owned shops.
+
+(function () {
+  if (window.top !== window) return
+
+  const asArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v])
+  const text = (v) => (typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? text(v.name) : '')
+  const isType = (node, t) => asArray(node && node['@type']).some(x => String(x).toLowerCase() === t)
+
+  // --- schema.org JSON-LD ---
+  function walk(node, found) {
+    if (!node || typeof node !== 'object') return
+    if (Array.isArray(node)) { node.forEach(n => walk(n, found)); return }
+    if (isType(node, 'product') || isType(node, 'productgroup')) found.products.push(node)
+    if (isType(node, 'breadcrumblist')) found.crumbs.push(node)
+    for (const k of ['@graph', 'mainEntity']) {
+      if (node[k]) walk(node[k], found)
+    }
+  }
+
+  function fromJsonLd() {
+    const found = { products: [], crumbs: [] }
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try { walk(JSON.parse(s.textContent), found) } catch { /* bad JSON on the page */ }
+    }
+    // A product listing page has many Products; only act on a single one
+    const names = new Set(found.products.map(p => text(p.name)).filter(Boolean))
+    if (names.size !== 1) return null
+    const p = found.products.find(x => text(x.name))
+    const offer = asArray(p.offers)[0] || {}
+    const categories = []
+    for (const c of found.crumbs) {
+      for (const el of asArray(c.itemListElement)) {
+        const n = text(el.name) || text(el.item)
+        if (n) categories.push(n)
+      }
+    }
+    if (p.category) categories.push(...asArray(p.category).map(text).filter(Boolean))
+    return {
+      key: p.sku || p.productID || p.gtin13 || p.gtin12 || p.mpn || null,
+      title: text(p.name),
+      brand: text(p.brand) || text(p.manufacturer),
+      price: offer.price || (offer.priceSpecification && offer.priceSpecification.price) || null,
+      categories,
+    }
+  }
+
+  // --- microdata ---
+  function fromMicrodata() {
+    const items = document.querySelectorAll('[itemtype*="schema.org/Product" i]')
+    if (items.length !== 1) return null
+    const root = items[0]
+    const prop = (name) => {
+      const el = root.querySelector(`[itemprop="${name}"]`)
+      if (!el) return ''
+      return (el.getAttribute('content') || el.textContent || '').trim()
+    }
+    const title = prop('name')
+    if (!title) return null
+    return { key: prop('sku') || null, title, brand: prop('brand'), price: prop('price') || null, categories: [] }
+  }
+
+  // --- Open Graph ---
+  function fromOpenGraph() {
+    const meta = (p) => {
+      const el = document.querySelector(`meta[property="${p}"], meta[name="${p}"]`)
+      return el ? (el.getAttribute('content') || '').trim() : ''
+    }
+    if (!/product/i.test(meta('og:type'))) return null
+    const title = meta('og:title')
+    if (!title) return null
+    return {
+      key: meta('product:retailer_item_id') || null,
+      title,
+      brand: meta('product:brand') || meta('og:brand'),
+      price: meta('product:price:amount') || meta('og:price:amount') || null,
+      categories: meta('product:category') ? [meta('product:category')] : [],
+    }
+  }
+
+  function extract() {
+    const amazon = globalThis.__woAmazon
+    if (amazon && amazon.matches(location.hostname)) return amazon.extract()
+    return fromJsonLd() || fromMicrodata() || fromOpenGraph()
+  }
+
+  let lastSent = null
+  function check() {
+    let product = null
+    try { product = extract() } catch { /* page did something odd */ }
+    if (!product || !product.title) {
+      if (lastSent) {
+        lastSent = null
+        chrome.runtime.sendMessage({ action: 'clearProduct' }).catch(() => {})
+      }
+      return
+    }
+    // SPA stores can keep a stale sku in the page while the title changes, so
+    // the path + title decide whether this is a new product.
+    const sig = location.pathname + '|' + product.title
+    if (sig === lastSent) return
+    lastSent = sig
+    chrome.runtime.sendMessage({
+      action: 'checkProduct',
+      site: location.hostname.replace(/^www\./, ''),
+      key: location.hostname + ':' + (product.key || location.pathname),
+      title: product.title.slice(0, 300),
+      brand: (product.brand || '').slice(0, 100),
+      price: product.price ? String(product.price) : null,
+      categories: (product.categories || []).slice(0, 8),
+    }).catch(() => {})
+  }
+
+  // Once at idle, once more for stores that add product data late, then on
+  // client-side navigation (watch the URL)
+  check()
+  setTimeout(check, 1500)
+  let href = location.href
+  setInterval(() => {
+    if (location.href === href) return
+    href = location.href
+    setTimeout(check, 800)
+    setTimeout(check, 2500)
+  }, 1000)
+})()

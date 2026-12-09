@@ -1,27 +1,25 @@
 {
   "manifest_version": 3,
   "name": "Worker Owned Alternatives",
-  "description": "Find worker-owned and employee-owned alternatives when shopping on Amazon. Support co-ops, ESOPs, and worker-owned businesses.",
-  "version": "1.0.0",
-  "permissions": ["activeTab", "storage"],
-  "host_permissions": ["https://www.amazon.com/*"],
+  "description": "Looking at something to buy? The icon lights up when a worker-owned or employee-owned shop sells the same thing. Click to go there.",
+  "version": "1.1.0",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
   "background": {
-    "service_worker": "background/service-worker.js"
+    "service_worker": "background/service-worker.js",
+    "type": "module"
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://www.amazon.com/dp/*",
-        "https://www.amazon.com/*/dp/*",
-        "https://www.amazon.com/gp/product/*",
-        "https://www.amazon.com/*/gp/product/*"
-      ],
-      "js": ["content/amazon.js"],
-      "run_at": "document_idle"
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/amazon.js", "content/detect.js"],
+      "run_at": "document_idle",
+      "all_frames": false
     }
   ],
   "action": {
     "default_popup": "popup/popup.html",
+    "default_title": "Worker Owned Alternatives",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

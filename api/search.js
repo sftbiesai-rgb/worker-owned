@@ -45,5 +45,11 @@ export default function handler(req, res) {
   const query = String(req.query.q || '').slice(0, 200)
   const all = searchProducts(query, products, index)
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400')
+  // The browser extension asks for a handful of results (?limit=20) and
+  // doesn't need the catalog summary.
+  const limit = parseInt(req.query.limit, 10)
+  if (limit > 0) {
+    return res.status(200).json({ query, total: all.length, results: all.slice(0, Math.min(limit, 50)) })
+  }
   res.status(200).json({ query, total: all.length, results: all.slice(0, MAX_RESULTS), catalog })
 }

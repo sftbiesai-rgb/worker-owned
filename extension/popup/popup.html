@@ -10,55 +10,44 @@
     <h1>Worker Owned Alternatives</h1>
   </div>
 
-  <!-- Loading state -->
   <div id="state-loading" class="state active">
     <p class="loading">Checking for alternatives...</p>
   </div>
 
-  <!-- Product match (green) — Phase 2 -->
+  <!-- Similar items found (strong matches open directly, without this popup) -->
   <div id="state-product" class="state match-product">
-    <span class="badge">Exact match</span>
     <div class="nudge-title" id="product-headline"></div>
     <div class="nudge-subtitle" id="product-subtitle"></div>
     <div class="product-cards" id="product-cards"></div>
-    <a class="cta" id="product-cta" href="#" target="_blank">Browse all on Worker Owned</a>
-    <a class="cta-secondary" id="product-cta-search" href="https://www.workerowned.info/" target="_blank">Search full marketplace</a>
+    <a class="cta" id="product-cta" href="#" target="_blank">See more on workerowned.info</a>
   </div>
 
-  <!-- Category match (orange) -->
+  <!-- Only a category match -->
   <div id="state-category" class="state match-category">
-    <span class="badge">Alternatives available</span>
     <div class="nudge-title" id="category-headline"></div>
-    <div class="nudge-subtitle" id="category-subtitle"></div>
+    <div class="nudge-subtitle">We didn't find this exact item, but these worker-owned shops sell similar things.</div>
     <div class="stores" id="category-stores"></div>
     <a class="cta" id="category-cta" href="#" target="_blank">Browse worker-owned alternatives</a>
-    <a class="cta-secondary" href="https://www.workerowned.info/" target="_blank">Search full marketplace</a>
   </div>
 
-  <!-- No match -->
   <div id="state-none" class="state">
     <div class="no-match-text">
-      <strong>No alternatives found</strong>
-      We don't have a match for this product yet, but our marketplace has 220,000+ products from worker-owned businesses.
+      <strong>No match for this one yet</strong>
+      Try searching the marketplace for something similar.
     </div>
-    <a class="cta" href="https://www.workerowned.info/" target="_blank">Browse the marketplace</a>
+    <a class="cta" id="none-cta" href="https://www.workerowned.info/" target="_blank">Search workerowned.info</a>
   </div>
 
-  <!-- Not on a product page -->
   <div id="state-idle" class="state">
     <div class="no-match-text">
-      <strong>Visit an Amazon product page</strong>
-      We'll check if worker-owned alternatives exist for whatever you're looking at.
+      <strong>Looking at something to buy?</strong>
+      Open a product page on any store. The icon lights up when a worker-owned shop sells the same thing.
     </div>
-    <a class="cta" href="https://www.workerowned.info/" target="_blank">Browse the marketplace</a>
+    <a class="cta" href="https://www.workerowned.info/" target="_blank">Search workerowned.info</a>
   </div>
 
   <div class="footer">
-    <a href="https://www.workerowned.info" target="_blank">workerowned.info</a> &mdash; shop worker-owned
-    <div class="legend">
-      <span><span class="legend-dot green"></span>Exact match</span>
-      <span><span class="legend-dot orange"></span>Category match</span>
-    </div>
+    <a href="https://www.workerowned.info" target="_blank">workerowned.info</a>: shop worker-owned
   </div>
 
   <script src="popup.js"></script>

@@ -15,7 +15,7 @@ body {
 
 /* Header */
 .header {
-  background: #003580;
+  background: #9B0620;
   color: #fff;
   padding: 14px 16px;
   display: flex;
@@ -133,7 +133,7 @@ body {
 }
 
 .product-card:hover {
-  border-color: #003580;
+  border-color: #9B0620;
   box-shadow: 0 2px 8px rgba(0, 53, 128, 0.1);
 }
 
@@ -173,7 +173,7 @@ body {
 }
 
 .product-card .store {
-  color: #003580;
+  color: #9B0620;
 }
 
 /* CTA button */
@@ -181,7 +181,7 @@ body {
   display: block;
   width: 100%;
   text-align: center;
-  background: #003580;
+  background: #9B0620;
   color: #fff;
   padding: 10px 16px;
   border-radius: 8px;
@@ -192,14 +192,14 @@ body {
 }
 
 .cta:hover {
-  background: #002a66;
+  background: #7A0519;
 }
 
 .cta-secondary {
   display: block;
   width: 100%;
   text-align: center;
-  color: #003580;
+  color: #9B0620;
   padding: 8px 16px;
   font-size: 13px;
   text-decoration: none;
@@ -242,7 +242,7 @@ body {
 }
 
 .footer a {
-  color: #003580;
+  color: #9B0620;
   text-decoration: none;
 }
 
