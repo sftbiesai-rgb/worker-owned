@@ -2,7 +2,8 @@
 // same item (or the same kind of thing) on workerowned.info, and lights up
 // the toolbar icon.
 //
-//   strong match  -> badge blinks; clicking the icon opens the match directly
+//   same item     -> badge blinks green; clicking the icon opens it directly
+//   near match    -> (coffee, socks...) blinks orange; click opens search results
 //   weaker match  -> badge lit; clicking opens the popup with alternatives
 //   category only -> no badge; the popup offers the category page
 //   nothing       -> no badge
@@ -15,9 +16,11 @@ const MAP_KEY = 'categoryMap'
 const MAP_TTL = 6 * 60 * 60 * 1000
 const RESULT_TTL = 24 * 60 * 60 * 1000
 
-const GREEN = '#1E8E3E'
+const GREEN = '#1E8E3E' // the same item
 const GREEN_DIM = '#B7DFC2'
-const AMBER = '#C77700'
+const ORANGE = '#E8710A' // the same kind of thing (coffee, socks...)
+const ORANGE_DIM = '#F9CFA6'
+const AMBER = '#C77700' // similar items, popup only
 
 // --- category map (swap table, skip list, Amazon categories) ---
 
@@ -83,17 +86,17 @@ function stopBlink(tabId) {
   blinkTimers.delete(tabId)
 }
 
-function blink(tabId) {
+function blink(tabId, color, dim) {
   stopBlink(tabId)
   let on = true
   let n = 0
   const timer = setInterval(() => {
     on = !on
     n++
-    chrome.action.setBadgeBackgroundColor({ tabId, color: on ? GREEN : GREEN_DIM }).catch(() => stopBlink(tabId))
+    chrome.action.setBadgeBackgroundColor({ tabId, color: on ? color : dim }).catch(() => stopBlink(tabId))
     if (n >= 9) {
       stopBlink(tabId)
-      chrome.action.setBadgeBackgroundColor({ tabId, color: GREEN }).catch(() => {})
+      chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {})
     }
   }, 450)
   blinkTimers.set(tabId, timer)
@@ -113,9 +116,11 @@ async function showResult(tabId, result) {
     // Clicking the icon goes straight to the match
     await chrome.action.setPopup({ tabId, popup: '' })
     await chrome.action.setBadgeText({ tabId, text: '✓' })
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: GREEN })
+    // Green blink for the same item, orange for a near match like coffee
+    const [color, dim] = result.kind === 'swap' ? [ORANGE, ORANGE_DIM] : [GREEN, GREEN_DIM]
+    await chrome.action.setBadgeBackgroundColor({ tabId, color })
     await chrome.action.setTitle({ tabId, title: result.kind === 'swap' ? result.label : 'Open this at a worker-owned shop' })
-    blink(tabId)
+    blink(tabId, color, dim)
   } else if (result.matches.length) {
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
     await chrome.action.setBadgeText({ tabId, text: '•' })
