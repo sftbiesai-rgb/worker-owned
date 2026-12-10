@@ -13,8 +13,8 @@ import FilterSidebar from '../components/FilterSidebar'
 import SpreadTheWord from '../components/SpreadTheWord'
 
 const PICK_LABELS = { hits: 'The Hits', staff: 'Staff', cool: 'Cool', movement: 'Movement' }
-const PICK_COLORS = { hits: 'text-[#003580]', staff: 'text-emerald-600', cool: 'text-purple-600', movement: 'text-[#9B0620]' }
-const PICK_BORDER_COLORS = { hits: '#BFC9E8', staff: '#B8E2D3', cool: '#DCCFF7', movement: '#EFC2CB' }
+// Picks share the header's dark blue
+const PICK_NAVY = '#0b1f3a'
 const PICK_ORDER = ['hits', 'staff', 'cool', 'movement']
 
 // The search API gives no progress events, so the bar eases toward 95% over time
@@ -452,33 +452,17 @@ function MarketplaceIndexPage() {
           )
         ) : (
           <>
-            <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
-              <h2 className="text-lg font-bold text-gray-900 mb-3">Shop by category</h2>
-              <div className="flex flex-wrap gap-2">
-                {SECTIONS.map(cat => (
-                  <Link
-                    key={cat.slug}
-                    to={`/${cat.slug}`}
-                    className="py-2 px-4 rounded-lg text-sm font-medium bg-[#f5f5f7] text-gray-600 hover:text-[#003580] hover:bg-blue-50 transition-colors"
-                  >
-                    {cat.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
             {featured.some(col => col.length > 0) && (
-              <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mt-3">
-                <h2 className="text-lg font-bold text-gray-900 mb-4">Featured products</h2>
+              <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {featured.map((col, i) => (
                     <div key={PICK_ORDER[i]}>
-                      <p className={`text-xs font-bold mb-2 text-center ${PICK_COLORS[PICK_ORDER[i]]}`}>{PICK_LABELS[PICK_ORDER[i]]}</p>
+                      <p className={`text-sm font-bold mb-2 text-center text-[#0b1f3a]`}>{PICK_LABELS[PICK_ORDER[i]]}</p>
                       <div className="space-y-3">
                         {col.map(p => (
                           <div key={p.id} className="flex flex-col">
                             <div className="flex-1">
-                              <ProductCard product={p} compact borderColor={PICK_BORDER_COLORS[PICK_ORDER[i]]} />
+                              <ProductCard product={p} compact borderColor={PICK_NAVY} />
                             </div>
                             {p.site_section && SECTION_SLUGS[p.site_section] && (
                               <Link to={`/${SECTION_SLUGS[p.site_section]}`} className="text-[10px] text-[#003580] hover:text-[#9B0620] transition-colors mt-1 text-center block">
