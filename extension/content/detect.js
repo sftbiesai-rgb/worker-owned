@@ -93,6 +93,8 @@
   function check() {
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
+    // Error pages that still carry product markup ("Product not found")
+    if (product && /^(product |page )?not found|^404\b|^sorry|unavailable$/i.test(product.title.trim())) product = null
     if (!product || !product.title) {
       if (lastSent) {
         lastSent = null
@@ -115,6 +117,16 @@
       categories: (product.categories || []).slice(0, 8),
     }).catch(() => {})
   }
+
+  // Debug mode: log what the extension decided (see service-worker.js)
+  let debug = false
+  chrome.storage.local.get('debug').then(d => { debug = !!d.debug }).catch(() => {})
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (debug && msg.action === 'woResult') console.log('[workerowned] ' + JSON.stringify(msg.info))
+  })
+  setTimeout(() => {
+    if (debug && !lastSent) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
+  }, 4000)
 
   // Once at idle, once more for stores that add product data late, then on
   // client-side navigation (watch the URL)

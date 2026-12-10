@@ -171,7 +171,7 @@ for (const p of products) {
   }
 }
 // Big marketplaces that a few directory stores sell through: never skip these.
-for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.com', 'store.steampowered.com', 'bandcamp.com', 'shopify.com']) {
+for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.com', 'store.steampowered.com', 'bandcamp.com', 'shopify.com', 'bookshop.org']) {
   skipDomains.delete(h)
 }
 

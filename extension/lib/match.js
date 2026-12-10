@@ -209,8 +209,10 @@ export function scoreResult(product, result) {
   // The result has to be the same kind of thing: its main noun must be in
   // the product title. Catches the dumbbell stand for dumbbells, the paddle
   // bag for a paddle, the jam ornament for jam.
+  // A different main noun also keeps it out of the popup (Orange Cream soda
+  // isn't Deodorant Cream)
   const head = headWord(result.title, want, formatOf(product.title))
-  if (head && !hasWord(want, head)) score = Math.min(score, STRONG - 0.05)
+  if (head && !hasWord(want, head)) score = Math.min(score * 0.6, STRONG - 0.05)
   // Different media format (the movie vs. its soundtrack or a toy)
   const pf = formatOf(product.title)
   const rf = formatOf([result.title, ...(result.tags || [])].join(' '))
@@ -298,7 +300,8 @@ function platformOf(text) {
 // True when a result names the product's brand (for preferring an exact
 // branded item over a generic swap)
 export function hasBrand(product, result) {
-  const brand = brandTokens(product.brand)
+  // "Stanley 1913" is Stanley: numbers in a brand name don't count
+  const brand = brandTokens(product.brand).filter(w => !NUMBER.test(w))
   if (!brand.length) return false
   const words = new Set(tokens([result.title, result.store_name, ...(result.tags || [])].join(' ')))
   return brand.every(w => words.has(w))

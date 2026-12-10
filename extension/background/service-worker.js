@@ -136,14 +136,18 @@ async function showResult(tabId, result) {
 
 async function handleProduct(tabId, product) {
   const map = await loadCategoryMap()
-  if (isSkipped(product.site, map)) return clearTab(tabId)
+  if (isSkipped(product.site, map)) {
+    report(tabId, { outcome: 'skipped', title: product.title })
+    return clearTab(tabId)
+  }
 
   let result = await getCachedResult(product.key)
   if (!result) {
     let m
     try {
       m = await findMatches(product, map.swapTypes || [], search)
-    } catch {
+    } catch (e) {
+      report(tabId, { outcome: 'error', title: product.title, error: String(e) })
       return // network trouble: stay quiet, try again on the next page
     }
     result = {
@@ -159,6 +163,18 @@ async function handleProduct(tabId, product) {
   const current = await chrome.tabs.get(tabId).catch(() => null)
   if (!current) return
   await showResult(tabId, result)
+  const top = result.matches[0]
+  report(tabId, {
+    outcome: result.strong ? (result.kind === 'item' ? 'green' : 'orange') : result.matches.length ? 'popup' : 'quiet',
+    title: product.title, brand: product.brand, kind: result.kind,
+    score: top?.score ?? null, match: top?.title ?? null, store: top?.store_name ?? null, open: result.openUrl ?? null,
+  })
+}
+
+// Debug mode (chrome.storage.local debug = true): the content script logs
+// each result to the page console, for scripts/test-extension-browser.mjs
+function report(tabId, info) {
+  chrome.tabs.sendMessage(tabId, { action: 'woResult', info }).catch(() => {})
 }
 
 chrome.runtime.onMessage.addListener((message, sender) => {
