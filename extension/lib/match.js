@@ -8,19 +8,38 @@
 export const SITE = 'https://www.workerowned.info'
 
 // Score thresholds (0-1), tuned with scripts/test-extension-match.mjs
-export const STRONG = 0.6 // badge blinks, click opens the item
-export const WEAK = 0.3 // shown in the popup as alternatives
+export const STRONG = 0.6 // badge blinks
+export const GREEN = 0.68 // blinks green and opens the item (lower: orange, a near match)
+export const WEAK = 0.45 // shown in the popup as alternatives
 
 // Words that say nothing about what the item is
 const STOP = new Set(`a an and the of for with in on to by from at or is
   new pack set count ct oz fl lb lbs g kg ml l inch in ft cm mm size sizes
   pcs piece pieces each per bundle value premium quality best great perfect gift ideal
-  men mens women womens unisex adult adults kid kids boy boys girl girls youth toddler baby
-  black white gray grey red blue green navy brown beige pink purple yellow orange
-  small medium large xl xxl xs
-  amazon exclusive basics edition official authentic genuine original
-  novel paperback hardcover hardback kindle audiobook audio cd vinyl lp dvd blu ray bluray
-  book books`.split(/\s+/).filter(Boolean))
+  amazon exclusive basics edition official authentic genuine
+  novel paperback hardcover hardback kindle audiobook book books`.split(/\s+/).filter(Boolean))
+
+// Words that describe a variant (color, size, who it's for). They count a
+// little when comparing titles but stay out of search queries, since the
+// site's search requires every query word to match.
+const DESCRIPTOR = new Set(`men mens women womens unisex adult adults kid kids boy boys girl girls
+  youth toddler baby black white gray grey red blue green navy brown beige pink purple yellow
+  orange small medium large xl xxl xs`.split(/\s+/).filter(Boolean))
+
+// Media formats: a Blu-ray shouldn't match its soundtrack or a toy
+const FORMATS = [
+  ['video', /\b(blu ?ray|dvd|4k uhd|uhd)\b/],
+  ['game', /\b(playstation|ps[345]|xbox|nintendo switch|switch 2|wii u?|3ds|gamecube)\b/],
+  ['audio', /\b(vinyl|\d?lp|\d?cd|cassette|soundtrack|o s t)\b/],
+  ['tabletop', /\b(board game|card game|tabletop)\b/],
+]
+// Formats whose "brand" is a publisher or studio that store titles leave out
+const PUBLISHED = new Set(['game', 'video', 'tabletop'])
+function formatOf(text) {
+  const t = ' ' + normalize(text) + ' '
+  for (const [name, re] of FORMATS) if (re.test(t)) return name
+  return null
+}
 
 export function normalize(s) {
   return String(s || '')
@@ -38,11 +57,15 @@ function stem(w) {
   return w
 }
 
-const SIZE_TOKEN = /^\d+(\.\d+)?(oz|lb|lbs|g|kg|ml|l|ct|pk|pack|in|ft|cm|mm|x)?$/
+// Sizes and quantities ("28 oz", "12-Pair Pack", "10,000mAh") say nothing about the item
+const UNIT = /\b\d+([.,]\d+)?\s*(oz|ounces?|fl|lbs?|pounds?|g|grams?|kg|ml|l|liters?|ct|count|pk|packs?|pairs?|in|inch(es)?|ft|feet|cm|mm|qt|quarts?|gallons?|mah|w|watts?|v|volts?|gb|tb|pieces?|pcs?|x|cup|degrees?|percent|tubes?|bars?|rolls?|sheets?|colors?|blocks?|cards?|players?|sachets?|capsules?|pods?|bags?|cans?|bottles?|softgels?|caplets?|tablets?|lumens?|qts?|hours?)\b/g
+// Model numbers and sequels ("990", "Pegasus 40", "Red Dead Redemption 2") do matter
+const NUMBER = /^\d{1,4}$/
 
-export function tokens(s) {
-  return normalize(s).split(' ')
-    .filter(w => w && !STOP.has(w) && !SIZE_TOKEN.test(w) && w.length > 1)
+export function tokens(s, { forQuery = false } = {}) {
+  return normalize(normalize(s).replace(UNIT, ' ')).split(' ')
+    .filter(w => w && !STOP.has(w) && (NUMBER.test(w) || w.length > 1) && !/^\d{5,}$/.test(w))
+    .filter(w => !forQuery || (!DESCRIPTOR.has(w) && !NUMBER.test(w)))
     .map(stem)
 }
 
@@ -56,7 +79,10 @@ export function cleanTitle(title, brand) {
   // Keep the first segment if it's descriptive enough on its own, skipping a
   // leading segment that's just the brand or artist ("Taylor Swift - Lover")
   const b = new Set(brandTokens(brand))
-  const segs = t.split(/\s+[|–—-]\s+|,\s+|:\s+/)
+  // Books drop the subtitle after a colon; games and movies keep it, since
+  // "Zelda: Tears of the Kingdom" isn't any Zelda
+  const media = formatOf(title) === 'game' || formatOf(title) === 'video'
+  const segs = t.split(media ? /\s+[|–—-]\s+|,\s+/ : /\s+[|–—-]\s+|,\s+|:\s+/)
   const seg = segs.find(s => { const ws = tokens(s); return ws.length && !ws.every(w => b.has(w)) })
   if (seg && tokens(seg).length >= 2) t = seg
   return t
@@ -84,7 +110,14 @@ export function detectSwap(product, swapTypes = []) {
 // Most specific first: all kept attributes + type, then fewer, then type alone
 export function swapQueries(product, row) {
   const title = ' ' + normalize(product.title) + ' '
-  const attrs = (row.keep || []).filter(k => title.includes(' ' + normalize(k) + ' '))
+  const attrs = []
+  for (const k of row.keep || []) {
+    const n = normalize(k)
+    if (!title.includes(' ' + n + ' ')) continue
+    // "bar soap" already covers "soap"
+    if (attrs.some(a => (' ' + normalize(a) + ' ').includes(' ' + n + ' '))) continue
+    attrs.push(k)
+  }
   const base = row.query || ''
   const qs = []
   const add = (q) => { q = q.trim().replace(/\s+/g, ' '); if (q && !qs.includes(q)) qs.push(q) }
@@ -96,16 +129,27 @@ export function swapQueries(product, row) {
 // --- "Same item" matching ---
 
 export function itemQueries(product) {
-  const core = tokens(cleanTitle(product.title, product.brand))
+  const core = tokens(cleanTitle(product.title, product.brand), { forQuery: true })
   const brand = brandTokens(product.brand)
-  const coreNoBrand = core.filter(w => !brand.includes(w))
+  // Drop the brand only where it leads the title ("Best Brushes Dish Brush"
+  // keeps its "brush")
+  let rest = core
+  let i = 0
+  while (i < rest.length && brand.includes(rest[i])) i++
+  rest = rest.slice(i)
+  if (!rest.length) rest = core.filter(w => !brand.includes(w))
   const qs = []
   const add = (ws) => { const q = ws.join(' ').trim(); if (q && !qs.includes(q)) qs.push(q) }
-  if (brand.length) add([...brand, ...coreNoBrand.slice(0, 4)])
-  add(coreNoBrand.slice(0, 5))
-  add(coreNoBrand.slice(0, 3))
-  if (brand.length) add([...brand, ...coreNoBrand.slice(0, 2)])
-  return qs
+  // Most specific first. The site's search needs every word to match, so
+  // shorter queries follow: the start of the name, then its end, where the
+  // noun naming the item usually is ("unbleached all purpose flour" -> "purpose flour")
+  if (brand.length) add([...brand, ...rest.slice(0, 4)])
+  add(rest.slice(0, 5))
+  add(rest.slice(0, 3))
+  if (brand.length) add([...brand, ...rest.slice(0, 2)])
+  if (rest.length > 3) add(rest.slice(-3))
+  if (rest.length > 2) add(rest.slice(-2))
+  return qs.slice(0, 6)
 }
 
 // Words that name a kind of thing rather than the thing itself. Sharing them
@@ -116,7 +160,7 @@ const GENERIC = new Set(`game board card puzzle toy shoe sneaker boot sandal shi
   series volume vol part record album soundtrack movie film season complete player
   running hiking walking training indoor outdoor sleeve long fit regular pocket
   crew fleece sweater hoodie dress top cotton wool organic natural`.split(/\s+/).filter(Boolean).map(stem))
-const weight = (w) => (GENERIC.has(w) ? 0.3 : 1)
+const weight = (w) => (GENERIC.has(w) || DESCRIPTOR.has(w) ? 0.3 : 1)
 const sumWeights = (ws) => [...ws].reduce((s, w) => s + weight(w), 0)
 
 // How well a search result matches the product: weighted share of the
@@ -138,16 +182,125 @@ export function scoreResult(product, result) {
     const resultWords = new Set(tokens([result.title, ...(result.tags || [])].join(' ')))
     const brandHits = extraBrand.filter(w => resultWords.has(w)).length
     score += 0.15 * (brandHits / extraBrand.length)
+    // Short titles ("Becoming", "Blonde", "Kind of Blue") match all kinds of
+    // things; without the author or artist they can't be a strong match.
+    // (Games and movies list the publisher or studio, which stores leave out)
+    const pfmt = formatOf(product.title)
+    if (!brandHits && sumWeights(want) <= 3 && !PUBLISHED.has(pfmt)) score = Math.min(score, STRONG - 0.05)
   }
+  // Short titles need a tight match on the result's main part: "Dune" isn't
+  // "Children of Dune"
+  if (sumWeights(want) <= 3) {
+    const main = new Set(tokens(mainPart(result.title, want, formatOf(product.title))).filter(w => !extraBrand.includes(w)))
+    const mainHit = [...main].filter(w => want.has(w))
+    if (main.size && sumWeights(mainHit) / sumWeights(main) < 0.6) score = Math.min(score, STRONG - 0.05)
+  }
+  // One-word movie titles ("Barbie") are too loose: the whole result title
+  // has to be about that word, not "Barbie Of Swan Lake"
+  if (formatOf(product.title) === 'video' && sumWeights(want) <= 1.3) {
+    const all = new Set(tokens(String(result.title).split('@')[0]).filter(w => !extraBrand.includes(w)))
+    if (sumWeights([...all].filter(w => want.has(w))) / sumWeights(all) < 0.6) score = Math.min(score, STRONG - 0.05)
+  }
+  // Variants and spin-offs of the thing aren't the thing ("Azul Mini",
+  // "Arkham Horror ... Expansion", "Cards Against Humanity/Fantasy Pack")
+  const fullTitle = new Set(tokens(result.title))
+  const productAll = new Set(tokens(product.title))
+  if ([...VARIANT].some(w => fullTitle.has(w) && !productAll.has(w))) score = Math.min(score, STRONG - 0.05)
+  // The result has to be the same kind of thing: its main noun must be in
+  // the product title. Catches the dumbbell stand for dumbbells, the paddle
+  // bag for a paddle, the jam ornament for jam.
+  const head = headWord(result.title, want, formatOf(product.title))
+  if (head && !hasWord(want, head)) score = Math.min(score, STRONG - 0.05)
+  // Different media format (the movie vs. its soundtrack or a toy)
+  const pf = formatOf(product.title)
+  const rf = formatOf([result.title, ...(result.tags || [])].join(' '))
+  if (pf && rf && pf !== rf) score *= 0.5
+  else if ((pf === 'video' || pf === 'game') && !rf) score = Math.min(score * 0.7, STRONG - 0.05)
+  // A different number on a game, movie or album is a different work
+  // ("Red Dead Redemption 2" vs the first one)
+  if (pf && missingNumbers(product, result)) score = Math.min(score, STRONG - 0.05)
   return Math.min(1, score)
+}
+
+// The part of a result title that names the item. Bull Moose style titles
+// ("Artist/Title@Format") use the part after the slash; feature lists after
+// a comma or dash are dropped.
+function mainPart(title, want, fmt) {
+  let t = String(title || '').split('@')[0]
+  if (t.includes('/')) {
+    // "Artist/Album" and "Platform/Game" put the item after the slash, movies
+    // ("Spirited Away/Studio Ghibli") before it
+    const i = t.indexOf('/')
+    const [a, b] = [t.slice(0, i), t.slice(i + 1)]
+    const overlap = (x) => (want ? tokens(x).filter(w => want.has(w)).length : 0)
+    t = fmt === 'video' ? a : fmt === 'game' ? b : overlap(a) > overlap(b) ? a : b
+  }
+  // Games and movies keep the part after a colon ("Barbie: It Takes Two")
+  const media = fmt === 'video' || fmt === 'game'
+  t = t.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(media ? /\s+[|–—-]\s+|,\s+/ : /\s+[|–—-]\s+|,\s+|:\s+/)[0]
+  // "Mantis By Exploding Kittens": the part after "by" is the maker;
+  // "Charcoal Grate for 14 inch Grills": the part after "for" is what it fits
+  return t.replace(/\s+(by|for)\s+.*$/i, '')
+}
+
+// Words that mark a variant, add-on or spin-off of an item
+const VARIANT = new Set(`expansion mini travel junior jr refill replacement accessory promo
+  sleeve ornament keychain poster sticker patch coloring cookbook guide journal pack
+  deck booster mount adapter strap charm figure plush`.split(/\s+/).map(stem))
+
+// Words that wrap an item rather than name it ("Peeler Set", "Starter Kit")
+const WRAPPER = new Set(`set kit box case cover collection pack bundle edition series
+  stand bag holder refill accessory`.split(/\s+/).map(stem))
+// ...but a bag or stand is the item itself when the product is one
+const isWrapper = (w, want) => WRAPPER.has(w) && !want.has(w)
+
+// Main noun of a result: the last word of its main part that isn't a
+// color, size or number ("Cowboy Cut Straight Jeans" -> jean)
+function headWord(title, want, fmt) {
+  const ws = tokens(mainPart(title, want, fmt)).filter(w => !DESCRIPTOR.has(w) && !NUMBER.test(w) && !WRAPPER.has(w))
+  return ws.length ? ws[ws.length - 1] : null
+}
+
+// Words stores use for the same thing
+const SAME = [
+  'shoe sneaker runner trainer', 'backpack daypack pack rucksack', 'bottle container flask',
+  'hat beanie cap', 'jean denim dungaree', 'gen generation', 'hoodie sweatshirt',
+  'multitool tool', 'pad note', 'tee shirt tshirt', 'pant trouser', 'sofa couch',
+].map(g => new Set(g.split(' ').map(stem)))
+
+// "multitool" vs "multi tool", "sneakers" vs "shoes": close enough
+function hasWord(want, w) {
+  if (want.has(w)) return true
+  if (SAME.some(g => g.has(w) && [...want].some(x => g.has(x)))) return true
+  return w.length >= 4 && [...want].some(x => x.length >= 4 && (x.includes(w) || w.includes(x)))
+}
+
+// Model numbers and sequels in the product title ("Air Max 270", "Switch 2")
+// that the result doesn't have: a different model, so a near match at best
+export function missingNumbers(product, result) {
+  const nums = tokens(cleanTitle(product.title, product.brand)).filter(w => NUMBER.test(w))
+  if (!nums.length) return false
+  const got = new Set(tokens(result.title))
+  return nums.some(n => !got.has(n))
+}
+
+// Game platform, so a PS5 game on Switch 2 counts as a near match
+function platformOf(text) {
+  const t = ' ' + normalize(text) + ' '
+  if (/ (ps5|playstation 5) /.test(t)) return 'ps5'
+  if (/ (ps4|playstation 4) /.test(t)) return 'ps4'
+  if (/ switch 2 /.test(t)) return 'switch2'
+  if (/ switch /.test(t)) return 'switch'
+  if (/ xbox /.test(t)) return 'xbox'
+  return null
 }
 
 // True when a result names the product's brand (for preferring an exact
 // branded item over a generic swap)
-function hasBrand(product, result) {
+export function hasBrand(product, result) {
   const brand = brandTokens(product.brand)
   if (!brand.length) return false
-  const words = new Set(tokens([result.title, ...(result.tags || [])].join(' ')))
+  const words = new Set(tokens([result.title, result.store_name, ...(result.tags || [])].join(' ')))
   return brand.every(w => words.has(w))
 }
 
@@ -180,6 +333,17 @@ export async function findMatches(product, swapTypes, search) {
   return findItem(product, search)
 }
 
+// Search words for a near match: the product's words that the best match
+// shares ("Mr. Coffee 12-Cup Programmable Coffee Maker" + "GE 10 Cup
+// Programmable Coffee Maker" -> "coffee cup maker programmable"). The best
+// match has them all, so the search is never empty.
+function nearQuery(product, best) {
+  const got = new Set(tokens(best.title))
+  const shared = tokens(cleanTitle(product.title, product.brand), { forQuery: true })
+    .filter((w, i, a) => got.has(w) && a.indexOf(w) === i)
+  return shared.length >= 2 ? shared.slice(0, 5).join(' ') : null
+}
+
 async function findItem(product, search) {
   let best = { score: 0 }
   let bestQuery = null
@@ -200,6 +364,24 @@ async function findItem(product, search) {
     .slice(0, 5)
   if (!matches.length) return { kind: 'none', strong: false, matches: [] }
   const strong = best.score >= STRONG
+  // Same item from the same brand (or the book's author): green, open it.
+  // A close match from another brand (Jif -> Once Again peanut butter) is a
+  // near match: orange, open the search so there's a choice.
+  const pfmt = formatOf(product.title)
+  const brandMiss = product.brand && !PUBLISHED.has(pfmt) && !hasBrand(product, best)
+  const pp = platformOf(product.title)
+  const otherPlatform = pp && platformOf(best.title) && platformOf(best.title) !== pp
+  // Borderline scores are often another model from the same brand; only
+  // the brand's own shop gets the benefit of the doubt
+  const ownShop = product.brand && hasWord(new Set(tokens(best.store_name || '')), brandTokens(product.brand)[0] || '~')
+  const borderline = best.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
+  if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best))) {
+    return {
+      kind: 'near', strong, query: bestQuery, matches,
+      label: 'Similar from worker-owned shops',
+      openUrl: searchUrl(nearQuery(product, best) || bestQuery),
+    }
+  }
   return {
     kind: 'item', strong, query: bestQuery, matches,
     openUrl: strong ? best.url : searchUrl(bestQuery),

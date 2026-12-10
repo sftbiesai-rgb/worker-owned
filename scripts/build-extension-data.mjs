@@ -187,7 +187,7 @@ for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.co
 const SWAP_TYPES = [
   {
     match: '\\b(coffee|espresso)\\b',
-    exclude: '\\b(maker|machine|grinder|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|book)s?\\b',
+    exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book)s?\\b',
     query: 'coffee',
     keep: ['decaf', 'espresso', 'cold brew', 'whole bean', 'ground', 'dark roast', 'medium roast', 'light roast', 'french roast', 'organic', 'colombia', 'ethiopia', 'guatemala', 'sumatra', 'peru', 'mexico'],
     label: 'Coffee from worker-owned roasters',
@@ -250,7 +250,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\b(beer|ale|ipa|lager|stout|porter)\\b',
-    exclude: '\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong)s?\\b',
+    exclude: '\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong|kit|brewing|homebrew|homebrewing)s?\\b',
     query: 'beer',
     keep: ['ipa', 'stout', 'porter', 'lager', 'pilsner', 'sour', 'amber'],
     label: 'Beer from worker-owned breweries',

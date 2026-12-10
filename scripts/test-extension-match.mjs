@@ -5,11 +5,13 @@
 //
 //   node scripts/test-extension-match.mjs            # all samples
 //   node scripts/test-extension-match.mjs "socks"    # only titles containing "socks"
+//   node scripts/test-extension-match.mjs --bulk     # ~640 titles from scripts/extension-test-titles.tsv,
+//                                                    # summary + flagged blinks, full report to --out file
 
 import { readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { findMatches } from '../extension/lib/match.js'
+import { findMatches, hasBrand } from '../extension/lib/match.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const { swapTypes } = JSON.parse(readFileSync(resolve(root, 'public/data/category-map.json'), 'utf-8'))
@@ -74,6 +76,46 @@ async function search(q) {
   return results
 }
 
+const args = process.argv.slice(2)
+if (args.includes('--bulk')) {
+  const { writeFileSync } = await import('fs')
+  const rows = readFileSync(resolve(root, 'scripts/extension-test-titles.tsv'), 'utf-8')
+    .trim().split('\n').slice(1).map(l => { const [site, brand, title] = l.split('\t'); return { site, brand, title } })
+  const out = []
+  let i = 0
+  async function worker() {
+    while (i < rows.length) {
+      const s = rows[i++]
+      try { out.push({ s, m: await findMatches(s, swapTypes, search) }) } catch (e) { out.push({ s, m: { kind: 'error', matches: [], error: e.message } }) }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  const action = (m) => (m.kind === 'error' ? 'error' : m.strong ? (m.kind === 'item' ? 'green' : 'orange') : m.matches.length ? 'popup' : 'quiet')
+  const tally = {}
+  const lines = ['action\tsite\tbrand\ttitle\tscore\tmatch\tstore\tflag\topen']
+  const flagged = []
+  const review = []
+  for (const { s, m } of out) {
+    const a = action(m)
+    tally[a] = (tally[a] || 0) + 1
+    const top = m.matches[0]
+    // A green blink on a different brand is the likeliest wrong match
+    const flag = a === 'green' && s.brand && !hasBrand(s, top) ? 'other-brand' : ''
+    if (a === 'green' || a === 'orange') review.push({ a, s, m })
+    if (flag) flagged.push({ s, m })
+    lines.push([a, s.site, s.brand, s.title, top?.score?.toFixed(2) ?? '', top?.title ?? '', top?.store_name ?? '', flag, m.openUrl ?? ''].join('\t'))
+  }
+  const outPath = args[args.indexOf('--out') + 1] && args.includes('--out') ? args[args.indexOf('--out') + 1] : '/dev/null'
+  writeFileSync(outPath, lines.join('\n') + '\n')
+  console.log(`${rows.length} titles:`, tally)
+  const bySite = {}
+  for (const { s, m } of out) { const k = s.site; bySite[k] ||= {}; const a = action(m); bySite[k][a] = (bySite[k][a] || 0) + 1 }
+  console.log('by site:', JSON.stringify(bySite))
+  console.log(`\n${flagged.length} green blinks on a different brand:`)
+  for (const { s, m } of flagged) console.log(`  ${m.matches[0].score.toFixed(2)}  ${s.title.slice(0, 60)}  ->  ${m.matches[0].title.slice(0, 60)} @${m.matches[0].store_name}`)
+  process.exit(0)
+}
+
 const filter = process.argv[2]?.toLowerCase()
 const counts = { blink: 0, popup: 0, quiet: 0 }
 for (const s of SAMPLES) {
@@ -82,8 +124,8 @@ for (const s of SAMPLES) {
   const action = m.strong ? 'BLINK' : m.matches.length ? 'popup' : 'quiet'
   counts[action === 'BLINK' ? 'blink' : action] = (counts[action === 'BLINK' ? 'blink' : action] || 0) + 1
   console.log(`\n[${action}] ${s.site}: ${s.title}  (${s.brand})`)
-  if (m.kind === 'swap') {
-    console.log(`   swap "${m.label}" q="${m.query}" -> ${m.openUrl}`)
+  if (m.kind === 'swap' || m.kind === 'near') {
+    console.log(`   ${m.kind} "${m.label}" -> ${m.openUrl}`)
     for (const r of m.matches.slice(0, 3)) console.log(`     · ${r.title.slice(0, 70)} @${r.store_name}`)
   } else if (m.kind === 'item') {
     console.log(`   q="${m.query}" -> ${m.openUrl}`)

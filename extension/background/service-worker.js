@@ -117,9 +117,10 @@ async function showResult(tabId, result) {
     await chrome.action.setPopup({ tabId, popup: '' })
     await chrome.action.setBadgeText({ tabId, text: '✓' })
     // Green blink for the same item, orange for a near match like coffee
-    const [color, dim] = result.kind === 'swap' ? [ORANGE, ORANGE_DIM] : [GREEN, GREEN_DIM]
+    const near = result.kind === 'swap' || result.kind === 'near'
+    const [color, dim] = near ? [ORANGE, ORANGE_DIM] : [GREEN, GREEN_DIM]
     await chrome.action.setBadgeBackgroundColor({ tabId, color })
-    await chrome.action.setTitle({ tabId, title: result.kind === 'swap' ? result.label : 'Open this at a worker-owned shop' })
+    await chrome.action.setTitle({ tabId, title: near ? result.label : 'Open this at a worker-owned shop' })
     blink(tabId, color, dim)
   } else if (result.matches.length) {
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
