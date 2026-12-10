@@ -127,8 +127,13 @@
   chrome.runtime.onMessage.addListener((msg) => {
     if (debug && msg.action === 'woResult') console.log('[workerowned] ' + JSON.stringify(msg.info))
   })
+  // Product-looking URL but no product found: worth knowing when testing
+  // (logged only by unpacked installs; see service-worker.js)
+  const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
   setTimeout(() => {
-    if (debug && !lastSent) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
+    if (lastSent) return
+    if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
+    if (PRODUCT_URL.test(location.pathname)) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
   }, 4000)
 
   // Once at idle, once more for stores that add product data late, then on

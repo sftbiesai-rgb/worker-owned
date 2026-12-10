@@ -175,6 +175,27 @@ async function handleProduct(tabId, product) {
 // each result to the page console, for scripts/test-extension-browser.mjs
 function report(tabId, info) {
   chrome.tabs.sendMessage(tabId, { action: 'woResult', info }).catch(() => {})
+  logResult(tabId, info)
+}
+
+// Unpacked installs also keep a log of every product page they decided on,
+// shown on log/log.html, so testing on sites that block automation (Amazon)
+// is just normal browsing followed by "Save log". Kept on this computer only.
+let isDevInstall = null
+async function logResult(tabId, info) {
+  if (isDevInstall === null) {
+    isDevInstall = await chrome.management.getSelf().then(i => i.installType === 'development').catch(() => false)
+  }
+  if (!isDevInstall) return
+  const tab = await chrome.tabs.get(tabId).catch(() => null)
+  const { testLog = [] } = await chrome.storage.local.get('testLog')
+  testLog.push({ time: new Date().toISOString(), url: tab?.url || '', ...info })
+  const kept = testLog.slice(-500)
+  await chrome.storage.local.set({ testLog: kept })
+  // Hand the whole log to scripts/extension-log-server.mjs when it's running
+  // on this computer, so it's written to a file with no clicking. Sending
+  // everything each time means nothing is lost while the receiver is off.
+  fetch('http://127.0.0.1:4789/log', { method: 'POST', body: JSON.stringify(kept) }).catch(() => {})
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -187,6 +208,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!tabId) return
   if (message.action === 'checkProduct') handleProduct(tabId, message)
   if (message.action === 'clearProduct') clearTab(tabId)
+  if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title })
 })
 
 // Strong match: the popup is turned off for the tab, so a click lands here
