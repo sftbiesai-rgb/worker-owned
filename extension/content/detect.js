@@ -72,7 +72,10 @@
       return el ? (el.getAttribute('content') || '').trim() : ''
     }
     if (!/product/i.test(meta('og:type'))) return null
-    const title = meta('og:title')
+    const site = meta('og:site_name')
+    let title = meta('og:title')
+    if (site) title = title.replace(new RegExp('\\s*[-|:]\\s*' + site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), '')
+    title = title.replace(/\s*[-|]\s*[\w.]+\.(com|net|org|co)\s*$/i, '')
     if (!title) return null
     return {
       key: meta('product:retailer_item_id') || null,
@@ -86,7 +89,9 @@
   function extract() {
     const amazon = globalThis.__woAmazon
     if (amazon && amazon.matches(location.hostname)) return amazon.extract()
-    return fromJsonLd() || fromMicrodata() || fromOpenGraph()
+    const site = (globalThis.__woSites || []).find(s => s.matches(location.hostname))
+    if (site && /google\./.test(location.hostname)) return site.extract()
+    return (site && site.extract()) || fromJsonLd() || fromMicrodata() || fromOpenGraph()
   }
 
   let lastSent = null
