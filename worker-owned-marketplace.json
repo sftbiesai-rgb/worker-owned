@@ -1935,5 +1935,16 @@
     "status": "verified active",
     "notes": "100% employee-owned (ESOP). Based in Saugerties, NY; started as a mail-order catalog in 1987. Broadcast, pro audio, and video production supplier: headphones, microphones, audio interfaces, studio monitors, lighting, tripods, cameras, and cables, plus in-house custom cable and panel shops.",
     "site_section": "Tech & Software"
+  },
+  {
+    "id": 239,
+    "name": "Vivaldi",
+    "url": "https://vivaldi.com",
+    "category": "web browser",
+    "ownership_type": "employee-owned",
+    "ships": "Global (download)",
+    "status": "verified active",
+    "notes": "Privacy-first web browser from Norway and Iceland. No tracking, no data selling, no built-in AI, no outside investors. Free on desktop and mobile.",
+    "site_section": "Tech & Software"
   }
 ]
