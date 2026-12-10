@@ -30,7 +30,7 @@ export default function SpreadTheWord({ className = '' }) {
   return (
     <div className={`rounded-xl border border-gray-200 bg-[#f5f5f7] px-3 py-2 ${className}`}>
       <p className="text-xs text-[#003580] leading-snug mb-1.5">
-        <strong>Tell your friends:</strong> {copied ? 'link copied, paste it in your story or post!' : 'this site is free and makes no money. It only grows when you share it!'}
+        <strong>Tell your friends:</strong> {copied ? 'link copied, paste it in your story or post!' : 'the site is free! Help us grow it by sharing.'}
       </p>
       <div className="flex gap-1.5">
         <a className={btn} href={`https://x.com/intent/post?text=${encodeURIComponent(TEXT)}&url=${encodeURIComponent(SITE)}`} target="_blank" rel="noopener" aria-label="Share on X (Twitter)" title="Share on X (Twitter)"><Icon name="x" /></a>
