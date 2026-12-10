@@ -24,7 +24,7 @@ function ProductCard({ p }) {
     >
       {p.image && (
         <div className="aspect-square w-full overflow-hidden bg-gray-100 relative">
-          <ProductImage src={p.image} alt={p.title} />
+          <ProductImage src={p.image} alt={p.title} productUrl={p.url} />
           {p.available === false && (
             <span className="absolute top-1.5 left-1.5 bg-gray-800/75 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded">Sold out</span>
           )}

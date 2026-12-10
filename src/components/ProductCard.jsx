@@ -12,7 +12,7 @@ export default function ProductCard({ product: p, showStore = true, compact = fa
         <a href={p.url} target="_blank" rel="noopener" className="block hover:opacity-90 transition-opacity">
           {p.image && (
             <div className="h-24 w-full overflow-hidden bg-gray-100 rounded-t-[10px]">
-              <ProductImage src={p.image} alt={p.title} />
+              <ProductImage src={p.image} alt={p.title} productUrl={p.url} />
             </div>
           )}
           <div className="px-2.5 pt-1.5 pb-1">
@@ -52,7 +52,7 @@ export default function ProductCard({ product: p, showStore = true, compact = fa
         )}
         {p.image && (
           <div className="aspect-square w-full overflow-hidden bg-gray-100 relative">
-            <ProductImage src={p.image} alt={p.title} />
+            <ProductImage src={p.image} alt={p.title} productUrl={p.url} />
             {p.available === false && (
               <span className="absolute top-1.5 left-1.5 bg-gray-800/75 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded">Sold out</span>
             )}

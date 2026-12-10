@@ -80,6 +80,9 @@
   "functions": {
     "api/search.js": {
       "includeFiles": "{public/data/search.json,api/_data/search-index.json,api/_data/search-index.v8}"
+    },
+    "api/product-image.js": {
+      "includeFiles": "src/data/marketplace.json"
     }
   }
 }

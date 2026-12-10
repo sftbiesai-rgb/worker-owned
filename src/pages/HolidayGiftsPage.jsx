@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import Footer from '../components/Footer'
-import ShareButton from '../components/ShareButton'
 import giftGuide from '../data/gift-guide.json'
 
 const ICONS = {
@@ -124,7 +123,6 @@ export default function HolidayGiftsPage() {
             <p className="text-sm text-sky-100 max-w-md mx-auto">
               Chocolate, coffee, vinyl, games, cozy socks, and more from co-ops and employee-owned businesses. Every link goes straight to the company's own store.
             </p>
-            <ShareButton title="Holiday gifts from worker-owned companies" light className="mt-4" />
           </div>
           <div className="h-4 w-full" style={{ background: KNIT }} />
         </div>

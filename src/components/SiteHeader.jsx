@@ -35,7 +35,7 @@ export default function SiteHeader() {
     <header className="text-white">
       <div className="bg-[#0b1f3a]">
         <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-2">
-          <Link to="/" className="flex items-center gap-2 shrink-0 rounded px-1 py-0.5 hover:outline hover:outline-1 hover:outline-white/60">
+          <Link to="/" className="flex items-center gap-2 shrink-0 rounded px-1 py-0.5 hover:opacity-90 transition-opacity">
             <span className="bg-white rounded-lg p-1 shrink-0"><img src="/logo-marketplace.png" alt="" width="32" height="32" className="block h-8 w-auto" /></span>
             <span className="leading-tight">
               <span className="block text-lg font-bold tracking-tight">Worker Owned</span>
@@ -78,17 +78,17 @@ export default function SiteHeader() {
 
       <nav aria-label="Categories" className="bg-[#1b355c]">
         <div className="max-w-[1600px] mx-auto px-4 flex gap-1 overflow-x-auto whitespace-nowrap text-[13px]">
-          <Link to="/" className={`px-2 py-2 rounded-sm hover:outline hover:outline-1 hover:outline-white/60 ${onHome ? 'font-bold' : ''}`}>All</Link>
+          <Link to="/" className={`px-2 py-2 rounded-sm hover:bg-[#9B0620] transition-colors ${onHome ? 'font-bold' : ''}`}>All</Link>
           {SECTIONS.map(s => (
             <Link
               key={s.slug}
               to={`/${s.slug}`}
-              className={`px-2 py-2 rounded-sm hover:outline hover:outline-1 hover:outline-white/60 ${activeSlug === s.slug ? 'font-bold underline underline-offset-4' : ''}`}
+              className={`px-2 py-2 rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === s.slug ? 'font-bold underline underline-offset-4' : ''}`}
             >
               {s.label}
             </Link>
           ))}
-          <Link to="/holiday-gifts" className={`px-2 py-2 rounded-sm hover:outline hover:outline-1 hover:outline-white/60 ${activeSlug === 'holiday-gifts' ? 'font-bold underline underline-offset-4' : ''}`}>🎁 Gift Guide</Link>
+          <Link to="/holiday-gifts" className={`px-2 py-2 rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === 'holiday-gifts' ? 'font-bold underline underline-offset-4' : ''}`}>🎁 Gift Guide</Link>
         </div>
       </nav>
     </header>

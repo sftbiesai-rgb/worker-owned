@@ -8,7 +8,6 @@ import ProductImage from '../components/ProductImage'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import Breadcrumbs from '../components/Breadcrumbs'
-import ShareButton from '../components/ShareButton'
 
 const ALL_STORES = dedupeByUrl(marketplaceData)
 // Build slug lookup from ALL entries (before dedup) so that every name variant resolves.
@@ -29,7 +28,7 @@ function ProductCard({ p }) {
     >
       {p.image && (
         <div className="aspect-square w-full overflow-hidden bg-gray-100 relative">
-          <ProductImage src={p.image} alt={p.title} />
+          <ProductImage src={p.image} alt={p.title} productUrl={p.url} />
           {p.available === false && (
             <span className="absolute top-1.5 left-1.5 bg-gray-800/75 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded">Sold out</span>
           )}
@@ -137,7 +136,6 @@ function StoreDetailPage() {
             {entry.notes && (
               <p className="text-sm text-gray-600 leading-relaxed">{entry.notes}</p>
             )}
-            <ShareButton title={`${entry.name}, ${entry.ownership_type || 'worker-owned'}`} className="mt-3" />
             {entry.ships && entry.ships !== 'US' && (
               <p className="text-xs text-gray-400 mt-1">Ships: {entry.ships}</p>
             )}
