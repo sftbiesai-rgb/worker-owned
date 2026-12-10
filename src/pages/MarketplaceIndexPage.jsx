@@ -10,6 +10,7 @@ import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
+import SpreadTheWord from '../components/SpreadTheWord'
 
 const PICK_LABELS = { hits: 'The Hits', staff: 'Staff', cool: 'Cool', movement: 'Movement' }
 const PICK_COLORS = { hits: 'text-[#003580]', staff: 'text-emerald-600', cool: 'text-purple-600', movement: 'text-[#9B0620]' }
@@ -321,6 +322,8 @@ function MarketplaceIndexPage() {
             <img src="/logo-coffee.png" alt="" width="28" height="28" className="shrink-0" />
             <span className="text-xs text-[#003580] leading-snug"><strong>Quick Tool:</strong> worker owned coffee shops, bars, restaurants, and groceries near you!</span>
           </Link>
+          {/* Desktop: Tell your friends balances Quick Tool on the left */}
+          <SpreadTheWord className="hidden lg:block absolute top-5 left-6 max-w-[250px]" />
           <div className="flex items-center justify-center gap-3 mb-1">
             <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
             <h1><Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link></h1>
