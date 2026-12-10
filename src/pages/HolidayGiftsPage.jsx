@@ -97,16 +97,9 @@ export default function HolidayGiftsPage() {
     .filter(section => section.products.length > 0)
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-gray-800 font-sans flex flex-col">
-      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-5 py-8 flex flex-col">
+    <div className="bg-[#eaeded] text-gray-800 font-sans flex flex-col min-h-[70vh]">
+      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-6 mb-3">
-          <div className="flex items-center justify-center gap-3 mb-1">
-            <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
-            <h1><Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link></h1>
-          </div>
-          <p className="text-center text-sm text-gray-500">Shop worker and employee owned businesses online</p>
-        </div>
 
         <div className="relative overflow-hidden rounded-2xl w-full mb-3 text-center shadow-sm" style={{ background: 'linear-gradient(180deg, #1e3a5f 0%, #0f2440 100%)' }}>
           <div className="h-4 w-full" style={{ background: KNIT }} />
@@ -125,9 +118,9 @@ export default function HolidayGiftsPage() {
           </div>
           <div className="relative px-6 pt-4 pb-8">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-rose-300 mb-2">Holiday Gift Guide</p>
-            <h2 className="text-3xl font-extrabold tracking-tight text-white mb-2">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white mb-2">
               Gifts from Worker-Owned Companies
-            </h2>
+            </h1>
             <p className="text-sm text-sky-100 max-w-md mx-auto">
               Chocolate, coffee, vinyl, games, cozy socks, and more from co-ops and employee-owned businesses. Every link goes straight to the company's own store.
             </p>
@@ -136,7 +129,7 @@ export default function HolidayGiftsPage() {
           <div className="h-4 w-full" style={{ background: KNIT }} />
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-4 py-4 mb-3">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 py-4 mb-3">
           <div className="flex overflow-x-auto sm:flex-wrap sm:justify-center gap-1.5 mb-3 -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
             {giftGuide.map(section => (
               <a
@@ -178,7 +171,7 @@ export default function HolidayGiftsPage() {
           <section
             key={section.id}
             id={section.id}
-            className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full overflow-hidden mb-3 scroll-mt-4"
+            className="bg-white rounded-md border border-gray-200 shadow-sm w-full overflow-hidden mb-3 scroll-mt-4"
           >
             <div className="h-2.5 w-full" style={{ background: KNIT }} />
             <div className="px-6 py-5">
@@ -196,7 +189,7 @@ export default function HolidayGiftsPage() {
         ))}
 
         {sections.length === 0 && (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-8 mb-3">
+          <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-8 mb-3">
             <p className="text-sm text-gray-500 text-center">No gifts match. Try a different search or price.</p>
           </div>
         )}

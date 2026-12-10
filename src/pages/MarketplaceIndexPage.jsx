@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { SECTIONS, SECTION_SLUGS } from '../lib/categories'
 import { searchCompanies, hydrateSearchData } from '../lib/search'
 import marketplaceData from '../data/marketplace.json'
@@ -96,8 +96,6 @@ function MarketplaceIndexPage() {
   const [searchResult, setSearchResult] = useState(null)
   const [catalog, setCatalog] = useState(null)
   const [featured, setFeatured] = useState([])
-  const [inputValue, setInputValue] = useState(query)
-  const [searchCat, setSearchCat] = useState('')
   const [companiesExpanded, setCompaniesExpanded] = useState(false)
   const priceDebounceRef = useRef(null)
   const refineDebounceRef = useRef(null)
@@ -116,15 +114,8 @@ function MarketplaceIndexPage() {
     }, { replace: true })
   }, [setSearchParams])
 
-  const handleSearchSubmit = useCallback((e) => {
-    e?.preventDefault()
-    updateParams({ q: inputValue, page: '1', cat: searchCat, store: '', pmin: '', pmax: '', refine: '' })
-    setLocalPmin('')
-    setLocalPmax('')
-    setLocalRefine('')
-  }, [inputValue, searchCat, updateParams])
 
-  useEffect(() => { setInputValue(query); setCompaniesExpanded(false) }, [query])
+  useEffect(() => { setCompaniesExpanded(false) }, [query])
   useEffect(() => { setLocalPmin(filterPmin) }, [filterPmin])
   useEffect(() => { setLocalPmax(filterPmax) }, [filterPmax])
   useEffect(() => { setLocalRefine(filterRefine) }, [filterRefine])
@@ -162,6 +153,12 @@ function MarketplaceIndexPage() {
   }, [])
 
   useEffect(() => () => workerRef.current?.terminate(), [])
+
+  // The search box is in SiteHeader; it announces focus so search can warm up
+  useEffect(() => {
+    window.addEventListener('wo:search-focus', preloadSearch)
+    return () => window.removeEventListener('wo:search-focus', preloadSearch)
+  }, [preloadSearch])
 
   useEffect(() => {
     fetch('/data/featured.json')
@@ -313,52 +310,10 @@ function MarketplaceIndexPage() {
   }, [updateParams])
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-gray-800 font-sans flex flex-col">
-      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-5 py-8 flex flex-col">
+    <div className="bg-[#eaeded] text-gray-800 font-sans flex flex-col min-h-[70vh]">
+      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
 
-        <div className="relative bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-6 mb-3">
-          {/* Desktop: Quick Tool sits in the empty corner next to the logo. Phones get it at the bottom of the page instead. */}
-          <Link to="/coffee" className="hidden lg:flex absolute top-5 right-6 max-w-[250px] items-center gap-2.5 rounded-xl border border-gray-200 bg-[#f5f5f7] px-3 py-2 hover:border-[#003580] transition-colors">
-            <img src="/logo-coffee.png" alt="" width="28" height="28" className="shrink-0" />
-            <span className="text-xs text-[#003580] leading-snug"><strong>Quick Tool:</strong> worker owned coffee shops, bars, restaurants, and groceries near you!</span>
-          </Link>
-          <div className="flex items-center justify-center gap-3 mb-1">
-            <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
-            <h1><Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link></h1>
-          </div>
-          <p className="text-center text-sm text-gray-500 mb-4">Shop worker and employee owned businesses online</p>
-
-          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-            <select
-              value={searchCat}
-              onChange={e => setSearchCat(e.target.value)}
-              className="border border-gray-300 rounded-lg sm:rounded-l-lg sm:rounded-r-none sm:border-r-0 px-2 py-2.5 text-xs text-gray-600 bg-gray-50 outline-none focus:border-[#003580] shrink-0 cursor-pointer"
-            >
-              <option value="">All categories</option>
-              {SECTIONS.map(s => (
-                <option key={s.slug} value={s.sectionName}>{s.label}</option>
-              ))}
-            </select>
-            <div className="relative flex-1 flex">
-              <input
-                type="text"
-                placeholder="Search products or stores…"
-                className="w-full border border-gray-300 rounded-l-lg sm:rounded-l-none px-3 py-2.5 text-sm outline-none focus:border-[#003580] transition-colors bg-white"
-                value={inputValue}
-                onChange={e => setInputValue(e.target.value)}
-                onFocus={preloadSearch}
-                autoFocus
-              />
-              <button
-                type="submit"
-                className="bg-[#003580] hover:bg-[#002660] text-white px-4 rounded-r-lg border border-[#003580] transition-colors shrink-0"
-              >
-                <Search size={16} />
-              </button>
-            </div>
-          </form>
-          <p className="text-[11px] text-gray-400 mt-2 text-center">Results are links to company sites. We don't sell anything or earn a commission.</p>
-        </div>
+        <h1 className="sr-only">Worker Owned Market Place: shop worker and employee owned businesses online</h1>
 
         <Link to="/holiday-gifts" className="block rounded-2xl border-2 border-[#1e3a5f] bg-gradient-to-r from-sky-50 to-rose-50 w-full px-4 py-3 mb-3 text-center hover:border-[#0f2440] hover:shadow-md transition-all">
           <span className="text-sm font-extrabold tracking-tight uppercase">
@@ -369,11 +324,11 @@ function MarketplaceIndexPage() {
 
         {searching ? (
           searchLoading ? (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
+            <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
               <SearchProgress />
             </div>
           ) : results.length === 0 && companyResults.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
+            <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
               <div className="text-center py-4">
                 <p className="text-sm text-gray-500 mb-4">No results for "{query}"</p>
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Browse by category</p>
@@ -425,7 +380,7 @@ function MarketplaceIndexPage() {
                     </button>
                   )}
                 </div>
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
+                <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
                   <div className="flex items-center justify-between mb-3">
                     <p className="text-xs text-gray-400">
                       {filteredResults.length === results.length
@@ -465,7 +420,7 @@ function MarketplaceIndexPage() {
                   )}
                 </div>
                 {companyResults.length > 0 && (
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full mt-4">
+                  <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full mt-4">
                     <button
                       onClick={() => setCompaniesExpanded(e => !e)}
                       className="w-full px-6 py-4 flex items-center justify-between"
@@ -497,9 +452,9 @@ function MarketplaceIndexPage() {
           )
         ) : (
           <>
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
-              <p className="text-center text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Browse by category</p>
-              <div className="flex flex-wrap justify-center gap-2">
+            <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
+              <h2 className="text-lg font-bold text-gray-900 mb-3">Shop by category</h2>
+              <div className="flex flex-wrap gap-2">
                 {SECTIONS.map(cat => (
                   <Link
                     key={cat.slug}
@@ -513,8 +468,8 @@ function MarketplaceIndexPage() {
             </div>
 
             {featured.some(col => col.length > 0) && (
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5 mt-3">
-                <p className="text-center text-xs font-semibold text-gray-400 uppercase tracking-wide mb-4">Featured Products</p>
+              <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mt-3">
+                <h2 className="text-lg font-bold text-gray-900 mb-4">Featured products</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {featured.map((col, i) => (
                     <div key={PICK_ORDER[i]}>
@@ -539,9 +494,8 @@ function MarketplaceIndexPage() {
               </div>
             )}
 
-            <Link to="/coffee" className="block lg:hidden bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-4 mt-3 hover:border-[#003580] transition-colors">
+            <Link to="/coffee" className="block lg:hidden bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-4 mt-3 hover:border-[#003580] transition-colors">
               <div className="flex items-center justify-center gap-2.5">
-                <img src="/logo-coffee.png" alt="" width="28" height="28" className="shrink-0" />
                 <span className="text-sm text-[#003580] font-semibold"><strong>Quick Tool:</strong> worker owned coffee shops, bars, restaurants, and groceries near you!</span>
               </div>
             </Link>
@@ -554,17 +508,12 @@ function MarketplaceIndexPage() {
             : <>200,000+ products from 170+ worker and employee owned companies</>}
         </p>
 
-        <SpreadTheWord center className="mx-auto mt-3 w-fit max-w-full" />
+        <SpreadTheWord center className="lg:hidden mx-auto mt-3 w-fit max-w-full" />
 
         <div className="mt-2 text-center space-y-1">
           <div>
             <Link to="/submit" className="text-sm text-[#003580] hover:text-[#9B0620] transition-colors font-medium">
               Submit a worker or employee owned business &rarr;
-            </Link>
-          </div>
-          <div>
-            <Link to="/faq" className="text-xs text-gray-400 hover:text-[#003580] transition-colors">
-              FAQ
             </Link>
           </div>
         </div>

@@ -16,7 +16,7 @@ const Icon = ({ name }) => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={icons[name]} /></svg>
 )
 
-export default function SpreadTheWord({ className = '', center = false }) {
+export default function SpreadTheWord({ className = '', center = false, dark = false }) {
   const [copied, setCopied] = useState(false)
 
   const copyForInstagram = async () => {
@@ -25,11 +25,16 @@ export default function SpreadTheWord({ className = '', center = false }) {
     setTimeout(() => setCopied(false), 2500)
   }
 
-  const btn = 'inline-flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gray-200 text-[#003580] hover:border-[#003580] hover:text-[#9B0620] transition-colors'
+  // dark: on the navy site header
+  const btn = dark
+    ? 'inline-flex items-center justify-center w-6 h-6 rounded-full border border-white/40 text-white hover:border-white hover:bg-white/10 transition-colors'
+    : 'inline-flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gray-200 text-[#003580] hover:border-[#003580] hover:text-[#9B0620] transition-colors'
+  const box = dark ? 'rounded-lg border border-white/30 px-2.5 py-1.5' : 'rounded-xl border border-gray-200 bg-[#f5f5f7] px-3 py-2'
+  const textColor = dark ? 'text-[11px] text-white' : 'text-xs text-[#003580]'
 
   return (
-    <div className={`rounded-xl border border-gray-200 bg-[#f5f5f7] px-3 py-2 ${className}`}>
-      <p className={`text-xs text-[#003580] leading-snug mb-1.5 ${center ? 'text-center' : ''}`}>
+    <div className={`${box} ${className}`}>
+      <p className={`${textColor} leading-snug mb-1.5 ${center ? 'text-center' : ''}`}>
         <strong>Tell your friends:</strong> {copied ? 'link copied, paste it in your story or post!' : 'the site is free! Help us grow it by sharing.'}
       </p>
       <div className={`flex gap-1.5 ${center ? 'justify-center' : ''}`}>

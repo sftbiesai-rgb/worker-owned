@@ -15,9 +15,12 @@ import CoffeeCityPage from './pages/CoffeeCityPage.jsx'
 import FAQPage from './pages/FAQPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import HolidayGiftsPage from './pages/HolidayGiftsPage.jsx'
+import SiteHeader from './components/SiteHeader.jsx'
 
 export default function App() {
   return (
+    <>
+    <SiteHeader />
     <Routes>
       <Route path="/" element={<MarketplaceIndexPage />} />
       <Route path="/coffee" element={<BrowsePage category="coffee" />} />
@@ -43,5 +46,6 @@ export default function App() {
       <Route path="/:category/:subcategory" element={<MarketplacePage />} />
       <Route path="/:category" element={<MarketplacePage />} />
     </Routes>
+    </>
   )
 }

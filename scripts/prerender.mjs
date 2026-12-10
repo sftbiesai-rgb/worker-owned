@@ -343,7 +343,7 @@ for (const route of routes) {
   const description = escMeta(route.description)
 
   let html = template
-    .replace('<!--app-html-->', appHtml)
+    .replace('<div id="root"><!--app-html--></div>', `<div id="root" data-path="${escMeta(route.url)}">${appHtml}</div>`)
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${description}"`)
     .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${route.canonical}"`)

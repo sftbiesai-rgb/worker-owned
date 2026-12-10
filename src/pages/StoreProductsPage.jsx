@@ -88,16 +88,15 @@ function StoreProductsPage() {
   if (notFound) return <Navigate to={`/store/${store}`} replace />
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-gray-800 font-sans flex flex-col">
-      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-5 py-8 flex flex-col">
+    <div className="bg-[#eaeded] text-gray-800 font-sans flex flex-col min-h-[70vh]">
+      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
         <Breadcrumbs items={[
           { label: 'Marketplace', to: '/' },
           { label: entry.name, to: `/store/${store}` },
           { label: sectionLabel },
         ]} />
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-8">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-8">
           <div className="flex items-center justify-center gap-3 mb-1">
-            <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
             <Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link>
           </div>
           <p className="text-center text-sm text-gray-500 mb-5">Shop worker and employee owned online</p>

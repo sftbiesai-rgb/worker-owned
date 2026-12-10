@@ -162,33 +162,14 @@ function MarketplacePage() {
   )
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-gray-800 font-sans flex flex-col">
-      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-5 py-8 flex flex-col">
+    <div className="bg-[#eaeded] text-gray-800 font-sans flex flex-col min-h-[70vh]">
+      <main className="flex-1 max-w-xl lg:max-w-5xl xl:max-w-7xl 2xl:max-w-[1600px] mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
 
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-6 mb-3">
-          <div className="flex items-center justify-center gap-3 mb-1">
-            <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
-            <h1><Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link></h1>
-          </div>
-          <p className="text-center text-sm text-gray-500 mb-4">Shop worker and employee owned businesses online</p>
-
-          {/* Category tabs */}
-          <div className="flex flex-wrap gap-1.5 mb-4 justify-center">
-            {SECTIONS.map(s => (
-              <Link
-                key={s.slug}
-                to={`/${s.slug}`}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-                  s.slug === category
-                    ? 'bg-[#003580] text-white'
-                    : 'bg-[#f5f5f7] text-gray-500 hover:text-[#003580]'
-                }`}
-              >
-                {s.label}
-              </Link>
-            ))}
-          </div>
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-6 mb-3">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 text-center mb-4">
+            {section.label}{activeSub ? `: ${activeSub.label}` : ''}
+          </h1>
 
           {/* Subcategory chips */}
           {subs && (
@@ -259,7 +240,7 @@ function MarketplacePage() {
 
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-4 py-3 mb-3 flex justify-center items-center gap-0 text-sm font-bold uppercase tracking-wide">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 py-3 mb-3 flex justify-center items-center gap-0 text-sm font-bold uppercase tracking-wide">
           <span className="text-[#9B0620]">Products</span>
           <span className="text-gray-300 mx-2">|</span>
           <Link to={`/${category}/directory`} className="text-[#003580] hover:text-[#002660] transition-colors">Directory</Link>
@@ -267,7 +248,7 @@ function MarketplacePage() {
 
         {/* Popular picks: only on the unfiltered first page */}
         {featuredPicks.length > 0 && (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
+          <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
             <h2 className="text-sm font-bold text-gray-700 mb-3">Popular picks</h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
               {featuredPicks.map(p => (
@@ -278,7 +259,7 @@ function MarketplacePage() {
         )}
 
         {/* Products grid */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-gray-700">{activeSub ? activeSub.label : section.label}</h2>
             <p className="text-xs text-gray-400">
@@ -310,7 +291,7 @@ function MarketplacePage() {
         </div>
 
         {/* Stores section */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm w-full px-6 py-5">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
           <button
             onClick={() => setShowStores(s => !s)}
             className="w-full flex items-center justify-between"
