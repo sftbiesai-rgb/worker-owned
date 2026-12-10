@@ -322,8 +322,6 @@ function MarketplaceIndexPage() {
             <img src="/logo-coffee.png" alt="" width="28" height="28" className="shrink-0" />
             <span className="text-xs text-[#003580] leading-snug"><strong>Quick Tool:</strong> worker owned coffee shops, bars, restaurants, and groceries near you!</span>
           </Link>
-          {/* Desktop: Tell your friends balances Quick Tool on the left */}
-          <SpreadTheWord className="hidden lg:block absolute top-5 left-6 max-w-[250px]" />
           <div className="flex items-center justify-center gap-3 mb-1">
             <img src="/logo-marketplace.png" alt="Worker Owned Marketplace" width="48" height="48" className="shrink-0" />
             <h1><Link to="/" className="text-2xl font-bold tracking-tight text-gray-900">Market Place</Link></h1>
@@ -555,6 +553,8 @@ function MarketplaceIndexPage() {
             ? <>{productCount.toLocaleString()} products from {storeCount} worker and employee owned companies</>
             : <>200,000+ products from 170+ worker and employee owned companies</>}
         </p>
+
+        <SpreadTheWord center className="mx-auto mt-3 w-fit max-w-full" />
 
         <div className="mt-2 text-center space-y-1">
           <div>
