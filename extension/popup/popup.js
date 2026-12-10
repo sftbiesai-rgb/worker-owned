@@ -100,3 +100,8 @@ function render(result) {
 }
 
 init()
+
+// Unpacked (test) installs: link to the test log, where "Save log" downloads it
+chrome.management.getSelf().then(info => {
+  if (info.installType === 'development') document.getElementById('test-log').hidden = false
+}).catch(() => {})
