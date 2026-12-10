@@ -25,7 +25,7 @@ export const PICKS = {
     '^yuval noah harari/sapiens', '^tara westover/educated', '^delia owens/where the crawdads sing$', '^kazuo ishiguro/klara and the sun@',
     '^octavia butler/parable of the sower', '^the dispossessed', "^howard zinn/a people's history of the united states", '^the communist manifesto$',
     '^mutual aid: a guide to helping one another', '^vincent bevins/the jakarta method', '^capitalist realism', '^how to blow up a pipeline',
-    '^bullshit jobs', '^pierce brown/red rising \\(deluxe', '^frank herbert/dune saga 3-book', '^adrian tchaikovsky/children of ruin',
+    '^pierce brown/red rising \\(deluxe', '^frank herbert/dune saga 3-book', '^adrian tchaikovsky/children of ruin',
   ],
   // One flagship coffee or tea per co-op.
   'coffee-tea': [
