@@ -45,7 +45,7 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 779,
+      "count": 729,
       "storeCount": 12,
       "stores": [
         {
@@ -61,23 +61,23 @@
           "ownershipType": "worker co-op"
         },
         {
-          "name": "Gimme! Coffee",
-          "ownershipType": "worker co-op"
-        },
-        {
           "name": "Gimme Coffee Cooperative",
           "ownershipType": "worker co-op"
         },
         {
           "name": "Rock City Coffee",
           "ownershipType": "worker co-op"
+        },
+        {
+          "name": "Cafe Campesino",
+          "ownershipType": "cooperative affiliated"
         }
       ],
       "url": "/coffee-tea"
     },
     "food-pantry": {
       "label": "Food & Pantry",
-      "count": 6415,
+      "count": 6382,
       "storeCount": 18,
       "stores": [
         {
@@ -141,7 +141,7 @@
     },
     "books": {
       "label": "Books",
-      "count": 53087,
+      "count": 53086,
       "storeCount": 13,
       "stores": [
         {
@@ -173,7 +173,7 @@
     },
     "home-goods": {
       "label": "Home Goods & Services",
-      "count": 21726,
+      "count": 21634,
       "storeCount": 13,
       "stores": [
         {
@@ -189,23 +189,23 @@
           "ownershipType": "multi-stakeholder co-op"
         },
         {
-          "name": "Handwork — Ithaca's Artisan Cooperative",
-          "ownershipType": "worker co-op"
-        },
-        {
           "name": "Gardener's Supply Company",
           "ownershipType": "employee-owned"
         },
         {
           "name": "Best Brushes",
           "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Handwork — Ithaca's Artisan Cooperative",
+          "ownershipType": "worker co-op"
         }
       ],
       "url": "/home-goods"
     },
     "sporting-goods": {
       "label": "Sporting Goods & Outdoors",
-      "count": 56115,
+      "count": 56114,
       "storeCount": 6,
       "stores": [
         {
@@ -237,7 +237,7 @@
     },
     "apparel": {
       "label": "Apparel",
-      "count": 54289,
+      "count": 54236,
       "storeCount": 17,
       "stores": [
         {
@@ -269,7 +269,7 @@
     },
     "personal-care": {
       "label": "Personal Care",
-      "count": 6022,
+      "count": 6014,
       "storeCount": 7,
       "stores": [
         {
@@ -389,7 +389,7 @@
     },
     "beer-brewing": {
       "label": "Beer & Brewing",
-      "count": 284,
+      "count": 274,
       "storeCount": 4,
       "stores": [
         {
