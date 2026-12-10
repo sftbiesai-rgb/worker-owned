@@ -177,7 +177,12 @@ function report(tabId, info) {
   chrome.tabs.sendMessage(tabId, { action: 'woResult', info }).catch(() => {})
 }
 
-chrome.runtime.onMessage.addListener((message, sender) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // Unpacked installs log results to the page console (see detect.js)
+  if (message.action === 'isDev') {
+    chrome.management.getSelf().then(info => sendResponse(info.installType === 'development')).catch(() => sendResponse(false))
+    return true
+  }
   const tabId = sender.tab?.id
   if (!tabId) return
   if (message.action === 'checkProduct') handleProduct(tabId, message)

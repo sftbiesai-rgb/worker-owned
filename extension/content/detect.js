@@ -120,7 +120,10 @@
 
   // Debug mode: log what the extension decided (see service-worker.js)
   let debug = false
-  chrome.storage.local.get('debug').then(d => { debug = !!d.debug }).catch(() => {})
+  chrome.storage.local.get('debug').then(d => { debug = debug || !!d.debug }).catch(() => {})
+  // Loaded unpacked (development): always log, so a test can read results
+  // from the page console. Web Store installs stay quiet.
+  chrome.runtime.sendMessage({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
   chrome.runtime.onMessage.addListener((msg) => {
     if (debug && msg.action === 'woResult') console.log('[workerowned] ' + JSON.stringify(msg.info))
   })
