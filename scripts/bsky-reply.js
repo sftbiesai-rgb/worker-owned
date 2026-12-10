@@ -23,7 +23,7 @@ const API = 'https://bsky.social/xrpc';
 const REPLIES = [
   {
     url: 'https://bsky.app/profile/vivaldi.com/post/3n4bg2vkttc26',
-    text: "an employee-owned browser, let's go! adding you to workerowned.info, a free searchable marketplace of worker and employee owned companies",
+    text: "an employee-owned browser, let's go! you're now listed at workerowned.info/store/vivaldi, a free searchable marketplace of worker and employee owned companies",
   },
   {
     url: 'https://bsky.app/profile/sallyballroom.bsky.social/post/3n45wunq5ps2a',
