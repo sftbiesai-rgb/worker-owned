@@ -33,6 +33,7 @@ const FORMATS = [
   ['audio', /\b(vinyl|\d?lp|\d?cd|cassette|soundtrack|o s t)\b/],
   ['tabletop', /\b(board game|card game|tabletop)\b/],
 ]
+const FORMAT_WORD = /^(vinyl|\d?lp|\d?cd|cassette)$/
 // Formats whose "brand" is a publisher or studio that store titles leave out
 const PUBLISHED = new Set(['game', 'video', 'tabletop'])
 function formatOf(text) {
@@ -190,7 +191,11 @@ export function scoreResult(product, result) {
   if (!want.size || !got.size) return 0
   const hit = new Set([...want].filter(w => got.has(w)))
   const recall = sumWeights(hit) / sumWeights(want)
-  const precision = sumWeights(hit) / sumWeights(got)
+  // Format words in a listing ("Bends (Lp)") don't make it a worse match;
+  // ties then go to the closest full title, so an LP page gets the LP
+  const audio = formatOf(product.title) === 'audio'
+  const counted = [...got].filter(w => want.has(w) || !audio || !FORMAT_WORD.test(w))
+  const precision = sumWeights(hit) / (sumWeights(new Set(counted)) || 1)
   let score = 0.7 * recall + 0.3 * precision
   if (extraBrand.length) {
     const resultWords = new Set(tokens([result.title, ...(result.tags || [])].join(' ')))
