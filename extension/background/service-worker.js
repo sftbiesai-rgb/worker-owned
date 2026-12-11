@@ -28,7 +28,9 @@ async function loadCategoryMap() {
   const cached = (await chrome.storage.local.get(MAP_KEY))[MAP_KEY]
   if (cached && Date.now() - cached.fetchedAt < MAP_TTL) return (categoryMap = cached.data)
   try {
-    const resp = await fetch(MAP_URL)
+    // no-cache: the site lets browsers keep /data/ files for a day; always
+    // check with the site (a quick "not modified" when nothing changed)
+    const resp = await fetch(MAP_URL, { cache: 'no-cache' })
     if (resp.ok) {
       categoryMap = await resp.json()
       await chrome.storage.local.set({ [MAP_KEY]: { data: categoryMap, fetchedAt: Date.now() } })

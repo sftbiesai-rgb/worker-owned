@@ -382,7 +382,7 @@ async function findItem(product, search) {
 
   const matches = [...pool.values()]
     .filter(r => r.score >= WEAK)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.score - a.score || closeness(product, b) - closeness(product, a))
     .slice(0, 5)
   if (!matches.length) return { kind: 'none', strong: false, matches: [] }
   const strong = best.score >= STRONG
