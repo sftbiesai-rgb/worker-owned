@@ -203,7 +203,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\b(chocolate|cocoa|candy bar)\\b',
-    exclude: '\\b(mold|fountain|book|scented|candle|color)s?\\b',
+    exclude: '\\b(mold|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella)s?\\b',
     query: 'chocolate',
     keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
     label: 'Chocolate from worker-owned makers',
@@ -265,7 +265,7 @@ const SWAP_TYPES = [
     label: 'Slippers from worker-owned shops',
   },
   {
-    match: '\\b(beanies?|winter hats?|knit hats?|toques?|pom ?pom hats?|watch caps?)\\b',
+    match: '\\b(beanies?|winter hats?|knit hats?|toques?|pom ?pom hats?|watch caps?|watch hats?)\\b',
     exclude: '\\b(beanie bab(y|ies)|beanie boos?|book|plush)\\b',
     query: 'beanie',
     keep: ['wool', 'merino', 'pom', 'cuffed', 'fleece', 'kids'],
@@ -281,7 +281,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\bhoney\\b',
-    exclude: '\\b(mustard|dijon|bbq|barbecue|nut|bunches|graham|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper)\\b',
+    exclude: '\\b(mustard|dijon|bbq|barbecue|nut|nuts|bunches|graham|grahams|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper|granola|bars?|oats|cereal|crackers?|cheerios|yogurt|tea|bread|wheat|chicken|wings|sauce|dressing)\\b',
     query: 'honey',
     cat: 'Food & Pantry',
     keep: ['raw', 'local', 'wildflower', 'clover', 'buckwheat', 'creamed', 'organic'],
