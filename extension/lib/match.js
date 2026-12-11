@@ -349,6 +349,14 @@ function nearQuery(product, best) {
   return shared.length >= 2 ? shared.slice(0, 5).join(' ') : null
 }
 
+// Share of words two full titles have in common (nothing stripped)
+function closeness(product, r) {
+  if (!r.title) return 0
+  const a = new Set(tokens(product.title)), b = new Set(tokens(r.title))
+  const both = [...a].filter(w => b.has(w)).length
+  return both / (a.size + b.size - both || 1)
+}
+
 async function findItem(product, search) {
   let best = { score: 0 }
   let bestQuery = null
@@ -362,7 +370,12 @@ async function findItem(product, search) {
     for (const r of results) {
       const score = scoreResult(product, r)
       if (!pool.has(r.url) || pool.get(r.url).score < score) pool.set(r.url, { ...r, score })
-      if (score > best.score) { best = { ...r, score }; bestQuery = q }
+      // Ties (often two editions both scoring 1) go to the listing whose
+      // whole title is closest: "Project Hail Mary (Deluxe Edition)" beats
+      // the Spanish "Proyecto Hail Mary / Project Hail Mary"
+      if (score > best.score || (score === best.score && closeness(product, r) > closeness(product, best))) {
+        best = { ...r, score }; bestQuery = q
+      }
     }
     if (best.score >= STRONG) break
   }
