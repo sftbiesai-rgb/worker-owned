@@ -188,7 +188,8 @@ async function showResult(tabId, result) {
 
 async function handleProduct(tabId, product) {
   await settingsReady
-  if (!settings.enabled) return clearTab(tabId)
+  // Automatic checking off: only check when the person clicks the icon
+  if (!settings.enabled && !product.force) return clearTab(tabId)
   const map = await loadCategoryMap()
   if (isSkipped(product.site, map)) {
     report(tabId, { outcome: 'skipped', title: product.title })

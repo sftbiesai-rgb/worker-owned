@@ -75,16 +75,42 @@ async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
 
-  if (!result) {
-    // The page may still be loading; give it a moment
-    setTimeout(async () => {
-      const again = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
-      if (again) render(again)
-      else showState('state-idle')
-    }, 1200)
-    return
-  }
+  if (!result) return checkNow(tab)
   render(result)
+}
+
+// No result for this tab yet (checking is off, or the page loaded before the
+// extension): ask the page to check now, and show the answer when it lands
+async function checkNow(tab) {
+  if (!tab) return showIdle()
+  const key = 'tab_' + tab.id
+  const reply = await chrome.tabs.sendMessage(tab.id, { action: 'woCheckNow' }).catch(() => null)
+  if (!reply?.found) return showIdle()
+  const done = (result) => {
+    clearTimeout(timer)
+    chrome.storage.session.onChanged.removeListener(listen)
+    // Same as a click with checking on: a strong match opens right away
+    if (result.strong && result.openUrl) {
+      chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
+      return window.close()
+    }
+    render(result)
+  }
+  const listen = (changes) => { if (changes[key]?.newValue) done(changes[key].newValue) }
+  chrome.storage.session.onChanged.addListener(listen)
+  const timer = setTimeout(() => {
+    chrome.storage.session.onChanged.removeListener(listen)
+    showIdle()
+  }, 15000)
+  // It may already have landed (cached result)
+  const now = (await chrome.storage.session.get(key))[key]
+  if (now) done(now)
+}
+
+async function showIdle() {
+  const { enabled = true } = await chrome.storage.sync.get({ enabled: true })
+  document.getElementById('idle-off').hidden = enabled
+  showState('state-idle')
 }
 
 function render(result) {

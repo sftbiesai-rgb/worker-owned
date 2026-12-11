@@ -288,3 +288,10 @@ body {
   gap: 4px;
   cursor: pointer;
 }
+
+.idle-off {
+  display: block;
+  margin-bottom: 8px;
+  color: #9B0620;
+  font-size: 12px;
+}
