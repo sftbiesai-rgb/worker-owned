@@ -105,3 +105,13 @@ init()
 chrome.management.getSelf().then(info => {
   if (info.installType === 'development') document.getElementById('test-log').hidden = false
 }).catch(() => {})
+
+// On/off settings (also on the toolbar icon's right-click menu)
+const SETTING_DEFAULTS = { enabled: true, animate: true }
+chrome.storage.sync.get(SETTING_DEFAULTS).then(s => {
+  for (const k of Object.keys(SETTING_DEFAULTS)) {
+    const box = document.getElementById('set-' + k)
+    box.checked = s[k]
+    box.addEventListener('change', () => chrome.storage.sync.set({ [k]: box.checked }))
+  }
+})

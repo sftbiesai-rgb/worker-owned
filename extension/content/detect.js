@@ -149,7 +149,8 @@
   setInterval(() => {
     if (location.href === href) return
     href = location.href
-    setTimeout(check, 800)
+    setTimeout(check, 300)
+    setTimeout(check, 1200)
     setTimeout(check, 2500)
-  }, 1000)
+  }, 400)
 })()

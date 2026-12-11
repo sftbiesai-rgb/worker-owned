@@ -315,25 +315,27 @@ export function searchUrl(q) {
 // Returns { kind: 'swap'|'item'|'none', strong, query, matches[], openUrl, label }
 export async function findMatches(product, swapTypes, search) {
   const swap = detectSwap(product, swapTypes)
+  if (!swap) return findItem(product, search)
   // Branded swap items (Carhartt tee, Darn Tough socks): the same item from a
-  // worker-owned store beats a generic swap when it exists.
-  if (swap && product.brand) {
-    const item = await findItem(product, search)
-    if (item.strong && hasBrand(product, item.matches[0])) return item
-  }
-  if (swap) {
-    for (const q of swapQueries(product, swap)) {
-      const results = await search(q)
-      if (results.length >= 3) {
-        return {
-          kind: 'swap', strong: true, query: q, label: swap.label,
-          matches: results.slice(0, 5).map(r => ({ ...r, score: null })),
-          openUrl: searchUrl(q),
-        }
+  // worker-owned store beats a generic swap when it exists. Both lookups run
+  // at the same time.
+  const sq = swapQueries(product, swap)
+  const [item, swapResults] = await Promise.all([
+    product.brand ? findItem(product, search) : null,
+    Promise.all(sq.map(q => search(q).catch(() => []))),
+  ])
+  if (item?.strong && hasBrand(product, item.matches[0])) return item
+  for (const [k, q] of sq.entries()) {
+    const results = swapResults[k]
+    if (results.length >= 3) {
+      return {
+        kind: 'swap', strong: true, query: q, label: swap.label,
+        matches: results.slice(0, 5).map(r => ({ ...r, score: null })),
+        openUrl: searchUrl(q),
       }
     }
   }
-  return findItem(product, search)
+  return item || findItem(product, search)
 }
 
 // Search words for a near match: the product's words that the best match
@@ -351,8 +353,12 @@ async function findItem(product, search) {
   let best = { score: 0 }
   let bestQuery = null
   let pool = new Map()
-  for (const q of itemQueries(product)) {
-    const results = await search(q)
+  // All searches at once (one round trip instead of up to six), then read
+  // them most-specific first as before, stopping at the first strong match
+  const qs = itemQueries(product)
+  const all = await Promise.all(qs.map(q => search(q).catch(() => [])))
+  for (const [k, q] of qs.entries()) {
+    const results = all[k]
     for (const r of results) {
       const score = scoreResult(product, r)
       if (!pool.has(r.url) || pool.get(r.url).score < score) pool.set(r.url, { ...r, score })

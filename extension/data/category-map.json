@@ -810,6 +810,138 @@
         "amber"
       ],
       "label": "Beer from worker-owned breweries"
+    },
+    {
+      "match": "\\bslippers?\\b",
+      "exclude": "\\b(ruby|book|dvd)\\b",
+      "query": "slippers",
+      "keep": [
+        "men",
+        "women",
+        "kids",
+        "moccasin",
+        "wool",
+        "sheepskin",
+        "fleece",
+        "clog",
+        "scuff",
+        "bootie"
+      ],
+      "label": "Slippers from worker-owned shops"
+    },
+    {
+      "match": "\\b(beanies?|winter hats?|knit hats?|toques?|pom ?pom hats?|watch caps?)\\b",
+      "exclude": "\\b(beanie bab(y|ies)|beanie boos?|book|plush)\\b",
+      "query": "beanie",
+      "keep": [
+        "wool",
+        "merino",
+        "pom",
+        "cuffed",
+        "fleece",
+        "kids"
+      ],
+      "label": "Winter hats from worker-owned shops"
+    },
+    {
+      "match": "\\bcandles?\\b",
+      "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b",
+      "query": "candle",
+      "keep": [
+        "beeswax",
+        "soy",
+        "unscented",
+        "taper",
+        "pillar",
+        "lavender",
+        "pine",
+        "vanilla",
+        "balsam"
+      ],
+      "label": "Candles from worker-owned makers"
+    },
+    {
+      "match": "\\bhoney\\b",
+      "exclude": "\\b(mustard|dijon|bbq|barbecue|nut|bunches|graham|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper)\\b",
+      "query": "honey",
+      "keep": [
+        "raw",
+        "local",
+        "wildflower",
+        "clover",
+        "buckwheat",
+        "creamed",
+        "organic"
+      ],
+      "label": "Honey from worker-owned shops"
+    },
+    {
+      "match": "\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b",
+      "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b",
+      "query": "jam",
+      "keep": [
+        "strawberry",
+        "raspberry",
+        "blueberry",
+        "peach",
+        "apricot",
+        "grape",
+        "orange",
+        "fig",
+        "cherry",
+        "blackberry"
+      ],
+      "label": "Jams and preserves from worker-owned shops"
+    },
+    {
+      "match": "\\byarns?\\b",
+      "exclude": "\\b(swift|winder|bowl|storage|bag|needles?|hooks?|book)\\b",
+      "query": "yarn",
+      "keep": [
+        "wool",
+        "merino",
+        "cotton",
+        "acrylic",
+        "alpaca",
+        "worsted",
+        "bulky",
+        "chunky",
+        "fingering",
+        "sock"
+      ],
+      "label": "Yarn from worker-owned shops"
+    },
+    {
+      "match": "\\b(blankets?|afghans?)\\b",
+      "exclude": "\\b(electric|heated|emergency|mylar|space|horse|moving|fire|book)\\b",
+      "query": "blanket",
+      "keep": [
+        "wool",
+        "throw",
+        "baby",
+        "fleece",
+        "cotton",
+        "knit",
+        "quilt",
+        "sherpa",
+        "picnic"
+      ],
+      "label": "Blankets from worker-owned shops"
+    },
+    {
+      "match": "\\b(mugs?|coffee cups?)\\b",
+      "exclude": "\\b(warmers?|tree|rack|holders?|stand|book|mugshot|cozy|press|smart|heated|temperature|ember)\\b",
+      "query": "mug",
+      "keep": [
+        "ceramic",
+        "stoneware",
+        "pottery",
+        "handmade",
+        "travel",
+        "enamel",
+        "camp"
+      ],
+      "label": "Mugs from worker-owned shops"
     }
   ]
 }

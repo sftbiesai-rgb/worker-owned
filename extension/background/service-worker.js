@@ -77,6 +77,37 @@ async function getCachedResult(key) {
   return null
 }
 
+// --- settings (on/off), synced across the person's Chrome profiles ---
+// enabled: look for matches on product pages at all
+// animate: searching dots and the found blink (off = the badge just appears)
+const DEFAULTS = { enabled: true, animate: true }
+let settings = { ...DEFAULTS }
+const settingsReady = chrome.storage.sync.get(DEFAULTS).then(s => { settings = s }).catch(() => {})
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync') return
+  for (const k of Object.keys(DEFAULTS)) if (changes[k]) settings[k] = changes[k].newValue
+  syncMenus()
+  if (changes.enabled && !settings.enabled) {
+    chrome.tabs.query({}).then(tabs => tabs.forEach(t => clearTab(t.id))).catch(() => {})
+  }
+})
+
+// Right-click menu on the toolbar icon: reachable even when a click opens a match
+function syncMenus() {
+  chrome.contextMenus.update('enabled', { checked: settings.enabled }, () => void chrome.runtime.lastError)
+  chrome.contextMenus.update('animate', { checked: settings.animate }, () => void chrome.runtime.lastError)
+}
+chrome.runtime.onInstalled.addListener(async () => {
+  await settingsReady
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: 'enabled', title: 'Check product pages', type: 'checkbox', checked: settings.enabled, contexts: ['action'] })
+    chrome.contextMenus.create({ id: 'animate', title: 'Animate the icon', type: 'checkbox', checked: settings.animate, contexts: ['action'] })
+  })
+})
+chrome.contextMenus.onClicked.addListener((info) => {
+  if (info.menuItemId in DEFAULTS) chrome.storage.sync.set({ [info.menuItemId]: info.checked })
+})
+
 // --- per-tab state ---
 
 const blinkTimers = new Map()
@@ -86,8 +117,29 @@ function stopBlink(tabId) {
   blinkTimers.delete(tabId)
 }
 
+// While searching: dots cycle on a gray badge so people know it's looking.
+// Only shown on product pages; showResult or clearTab replaces it.
+const SEARCHING = '#6B7280'
+function searching(tabId) {
+  stopBlink(tabId)
+  if (!settings.animate) return
+  const frames = ['·', '··', '···']
+  let n = 0
+  chrome.action.setBadgeBackgroundColor({ tabId, color: SEARCHING }).catch(() => {})
+  chrome.action.setBadgeText({ tabId, text: frames[0] }).catch(() => {})
+  chrome.action.setTitle({ tabId, title: 'Looking for this at worker-owned shops…' }).catch(() => {})
+  const timer = setInterval(() => {
+    n++
+    chrome.action.setBadgeText({ tabId, text: frames[n % frames.length] }).catch(() => stopBlink(tabId))
+    // Give up on the animation after 20s (network trouble)
+    if (n > 60) stopBlink(tabId)
+  }, 330)
+  blinkTimers.set(tabId, timer)
+}
+
 function blink(tabId, color, dim) {
   stopBlink(tabId)
+  if (!settings.animate) return
   let on = true
   let n = 0
   const timer = setInterval(() => {
@@ -135,6 +187,8 @@ async function showResult(tabId, result) {
 }
 
 async function handleProduct(tabId, product) {
+  await settingsReady
+  if (!settings.enabled) return clearTab(tabId)
   const map = await loadCategoryMap()
   if (isSkipped(product.site, map)) {
     report(tabId, { outcome: 'skipped', title: product.title })
@@ -143,12 +197,13 @@ async function handleProduct(tabId, product) {
 
   let result = await getCachedResult(product.key)
   if (!result) {
+    searching(tabId)
     let m
     try {
       m = await findMatches(product, map.swapTypes || [], search)
     } catch (e) {
       report(tabId, { outcome: 'error', title: product.title, error: String(e) })
-      return // network trouble: stay quiet, try again on the next page
+      return clearTab(tabId) // network trouble: stay quiet, try again on the next page
     }
     result = {
       ...m,
@@ -217,8 +272,23 @@ chrome.action.onClicked.addListener(async (tab) => {
   if (result?.openUrl) chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
 })
 
+// Wake the search server while a product page is still loading, so a
+// sleeping server (~3s to start) is ready by the time the page is read. Sends
+// nothing about the page: just "warm=1", at most once every 90 seconds.
+const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|itm|listing)\/|[?&]udm=28/i
+let lastWarm = 0
+function warmSearch(url) {
+  if (!settings.enabled || Date.now() - lastWarm < 90000) return
+  try { if (!PRODUCT_URL.test(new URL(url).pathname + new URL(url).search)) return } catch { return }
+  lastWarm = Date.now()
+  fetch(`${API}?warm=1`).catch(() => {})
+}
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === 'loading' && changeInfo.url) clearTab(tabId)
+  if (changeInfo.status === 'loading' && changeInfo.url) {
+    clearTab(tabId)
+    warmSearch(changeInfo.url)
+  }
 })
 
 chrome.tabs.onRemoved.addListener((tabId) => {
