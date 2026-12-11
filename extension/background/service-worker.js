@@ -13,13 +13,11 @@ import { findMatches, SITE } from '../lib/match.js'
 const API = `${SITE}/api/search`
 const MAP_URL = `${SITE}/data/category-map.json`
 const MAP_KEY = 'categoryMap'
-const MAP_TTL = 6 * 60 * 60 * 1000
+const MAP_TTL = 60 * 60 * 1000
 const RESULT_TTL = 24 * 60 * 60 * 1000
 
 const GREEN = '#1E8E3E' // the same item
-const GREEN_DIM = '#B7DFC2'
 const ORANGE = '#E8710A' // the same kind of thing (coffee, socks...)
-const ORANGE_DIM = '#F9CFA6'
 const AMBER = '#C77700' // similar items, popup only
 
 // --- category map (swap table, skip list, Amazon categories) ---
@@ -70,12 +68,19 @@ async function search(q) {
   return results
 }
 
-async function getCachedResult(key) {
+async function getCachedResult(key, map) {
   const k = 'r_' + key
   const entry = (await chrome.storage.local.get(k))[k]
-  if (entry && Date.now() - entry.timestamp < RESULT_TTL) return entry
+  if (entry && Date.now() - entry.timestamp < RESULT_TTL && entry.mapVersion === map.version) return entry
   return null
 }
+
+// A new or reloaded version starts clean: fresh category map, no saved results
+chrome.runtime.onInstalled.addListener(async () => {
+  categoryMap = null
+  const all = await chrome.storage.local.get(null)
+  await chrome.storage.local.remove(Object.keys(all).filter(k => k === MAP_KEY || k.startsWith('r_')))
+})
 
 // --- mode, synced across the person's Chrome profiles ---
 // on:     checks product pages, animates while looking, blinks on a match
@@ -146,20 +151,17 @@ function searching(tabId) {
   blinkTimers.set(tabId, timer)
 }
 
-function blink(tabId, color, dim) {
+// Found: the check mark blinks fully on and off five times, then stays lit
+function blink(tabId) {
   stopBlink(tabId)
   if (mode !== 'on') return
-  let on = true
   let n = 0
   const timer = setInterval(() => {
-    on = !on
     n++
-    chrome.action.setBadgeBackgroundColor({ tabId, color: on ? color : dim }).catch(() => stopBlink(tabId))
-    if (n >= 9) {
-      stopBlink(tabId)
-      chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {})
-    }
-  }, 450)
+    const on = n % 2 === 0
+    chrome.action.setBadgeText({ tabId, text: on ? '✓' : '' }).catch(() => stopBlink(tabId))
+    if (n >= 10) stopBlink(tabId)
+  }, 500)
   blinkTimers.set(tabId, timer)
 }
 
@@ -186,10 +188,10 @@ async function showResult(tabId, result) {
     await chrome.action.setBadgeText({ tabId, text: '✓' })
     // Green blink for the same item, orange for a near match like coffee
     const near = result.kind === 'swap' || result.kind === 'near'
-    const [color, dim] = near ? [ORANGE, ORANGE_DIM] : [GREEN, GREEN_DIM]
+    const color = near ? ORANGE : GREEN
     await chrome.action.setBadgeBackgroundColor({ tabId, color })
     await chrome.action.setTitle({ tabId, title: near ? result.label : 'Open this at a worker-owned shop' })
-    blink(tabId, color, dim)
+    blink(tabId)
   } else if (result.matches.length) {
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
     await chrome.action.setBadgeText({ tabId, text: '•' })
@@ -211,7 +213,7 @@ async function handleProduct(tabId, product) {
     return clearTab(tabId)
   }
 
-  let result = await getCachedResult(product.key)
+  let result = await getCachedResult(product.key, map)
   if (!result) {
     searching(tabId)
     let m
@@ -226,6 +228,7 @@ async function handleProduct(tabId, product) {
       product: { title: product.title, site: product.site },
       section: findSection(product.categories, map),
       timestamp: Date.now(),
+      mapVersion: map.version,
     }
     await chrome.storage.local.set({ ['r_' + product.key]: result })
   }

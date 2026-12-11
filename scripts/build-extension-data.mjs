@@ -2,6 +2,7 @@
 // Maps Amazon breadcrumb categories to WorkerOwned sections with product counts and store names.
 
 import { readFileSync, writeFileSync, existsSync } from 'fs'
+import { createHash } from 'crypto'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -319,6 +320,9 @@ const categoryMap = {
   skipDomains: [...skipDomains].sort(),
   swapTypes: SWAP_TYPES,
 }
+// Changes whenever the content does: installed extensions drop saved results
+// made with an older map (a new swap type then takes effect at once)
+categoryMap.version = createHash('sha1').update(JSON.stringify(categoryMap)).digest('hex').slice(0, 12)
 
 // Write to both extension bundle (fallback) and public/data (live, fetched by extension)
 const outPaths = [
