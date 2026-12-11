@@ -95,10 +95,19 @@ const modeReady = chrome.storage.sync.get({ mode: null, enabled: true, animate: 
   mode = MODES.includes(s.mode) ? s.mode : !s.enabled ? 'off' : !s.animate ? 'silent' : 'on'
 }).catch(() => {})
 
+// Off: the toolbar icon is grayed out
+const ICONS = { 16: 'icons/icon-16.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' }
+const ICONS_OFF = { 16: 'icons/icon-16-off.png', 48: 'icons/icon-48-off.png', 128: 'icons/icon-128-off.png' }
+function syncIcon() {
+  chrome.action.setIcon({ path: mode === 'off' ? ICONS_OFF : ICONS }).catch(() => {})
+}
+modeReady.then(syncIcon)
+
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'sync' || !changes.mode || !MODES.includes(changes.mode.newValue)) return
   mode = changes.mode.newValue
   syncMenus()
+  syncIcon()
   // Redraw every tab for the new mode
   const tabs = await chrome.tabs.query({}).catch(() => [])
   for (const t of tabs) {
