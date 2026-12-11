@@ -275,7 +275,7 @@ async function logResult(tabId, info) {
   const tab = await chrome.tabs.get(tabId).catch(() => null)
   const { testLog = [] } = await chrome.storage.local.get('testLog')
   testLog.push({ time: new Date().toISOString(), url: tab?.url || '', mode, ...info })
-  const kept = testLog.slice(-500)
+  const kept = testLog.slice(-2000)
   await chrome.storage.local.set({ testLog: kept })
   // Hand the whole log to scripts/extension-log-server.mjs when it's running
   // on this computer, so it's written to a file with no clicking. Sending
