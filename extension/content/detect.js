@@ -88,10 +88,12 @@
 
   function extract() {
     const amazon = globalThis.__woAmazon
-    if (amazon && amazon.matches(location.hostname)) return amazon.extract()
+    // source: which reader found it (shown in the test log)
+    const tag = (p, source) => (p ? { ...p, source } : null)
+    if (amazon && amazon.matches(location.hostname)) return tag(amazon.extract(), 'amazon')
     const site = (globalThis.__woSites || []).find(s => s.matches(location.hostname))
-    if (site && /google\./.test(location.hostname)) return site.extract()
-    return (site && site.extract()) || fromJsonLd() || fromMicrodata() || fromOpenGraph()
+    if (site && /google\./.test(location.hostname)) return tag(site.extract(), 'site')
+    return tag(site && site.extract(), 'site') || tag(fromJsonLd(), 'jsonld') || tag(fromMicrodata(), 'microdata') || tag(fromOpenGraph(), 'opengraph')
   }
 
   let lastSent = null
@@ -127,6 +129,7 @@
       brand: (product.brand || '').slice(0, 100),
       price: product.price ? String(product.price) : null,
       categories: (product.categories || []).slice(0, 8),
+      source: product.source || null,
     }).catch(() => {})
   }
 

@@ -224,12 +224,15 @@ async function handleProduct(tabId, product) {
     return clearTab(tabId)
   }
 
+  const started = Date.now()
+  const tried = [] // every search this lookup made (test log)
   let result = await getCachedResult(product.key, map)
+  const cached = !!result
   if (!result) {
     searching(tabId)
     let m
     try {
-      m = await findMatches(product, map.swapTypes || [], search)
+      m = await findMatches(product, map.swapTypes || [], q => { tried.push(q); return search(q) })
     } catch (e) {
       report(tabId, { outcome: 'error', title: product.title, error: String(e) })
       return clearTab(tabId) // network trouble: stay quiet, try again on the next page
@@ -253,6 +256,11 @@ async function handleProduct(tabId, product) {
     outcome: result.strong ? (result.kind === 'item' ? 'green' : 'orange') : result.matches.length ? 'popup' : 'quiet',
     title: product.title, brand: product.brand, kind: result.kind,
     score: top?.score ?? null, match: top?.title ?? null, store: top?.store_name ?? null, open: result.openUrl ?? null,
+    // Debugging detail
+    swap: result.kind === 'swap' ? result.label : null,
+    source: product.source || null, price: product.price || null, categories: product.categories || [],
+    ms: Date.now() - started, cached, searches: tried,
+    candidates: (result.matches || []).slice(0, 3).map(m => ({ title: m.title, store: m.store_name, score: m.score ?? null })),
   })
 }
 
@@ -274,7 +282,7 @@ async function logResult(tabId, info) {
   if (!isDevInstall) return
   const tab = await chrome.tabs.get(tabId).catch(() => null)
   const { testLog = [] } = await chrome.storage.local.get('testLog')
-  testLog.push({ time: new Date().toISOString(), url: tab?.url || '', mode, ...info })
+  testLog.push({ time: new Date().toISOString(), version: chrome.runtime.getManifest().version, url: tab?.url || '', mode, ...info })
   const kept = testLog.slice(-2000)
   await chrome.storage.local.set({ testLog: kept })
   // Hand the whole log to scripts/extension-log-server.mjs when it's running
@@ -290,6 +298,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
   const tabId = sender.tab?.id
+  if (message.action === 'logClick') {
+    logResult(message.tabId, { outcome: 'clicked', via: message.via, title: message.title, open: message.url })
+    return
+  }
   if (!tabId) return
   if (message.action === 'checkProduct') handleProduct(tabId, message)
   if (message.action === 'clearProduct') clearTab(tabId)
@@ -299,7 +311,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // Strong match: the popup is turned off for the tab, so a click lands here
 chrome.action.onClicked.addListener(async (tab) => {
   const result = (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
-  if (result?.openUrl) chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
+  if (result?.openUrl) {
+    chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
+    logResult(tab.id, { outcome: 'clicked', via: 'icon', title: result.product?.title || null, open: result.openUrl })
+  }
 })
 
 // Wake the search server while a product page is still loading, so a

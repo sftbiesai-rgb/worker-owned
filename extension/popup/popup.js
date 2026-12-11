@@ -153,3 +153,12 @@ init()
 chrome.management.getSelf().then(info => {
   if (info.installType === 'development') document.getElementById('test-log').hidden = false
 }).catch(() => {})
+
+// Test log: which link in the popup was clicked (kept on this computer only)
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('a[href^="http"]')
+  if (!a) return
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  const via = a.classList.contains('product-card') ? 'popup listing' : a.id === 'product-cta' ? 'popup see more' : 'popup link'
+  chrome.runtime.sendMessage({ action: 'logClick', tabId: tab?.id, via, title: a.querySelector('.title')?.textContent || a.textContent.trim().slice(0, 100), url: a.href }).catch(() => {})
+})

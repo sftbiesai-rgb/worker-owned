@@ -21,7 +21,7 @@ async function render() {
       cell(e.outcome, 'o ' + e.outcome),
       cell(host, 'site'),
       cell(e.title),
-      cell(e.match ? `${e.match} @${e.store}` : ''),
+      cell(e.match ? `${e.match} @${e.store}` : e.via ? `${e.via} -> ${e.open}` : ''),
     )
     tbody.appendChild(tr)
   }
