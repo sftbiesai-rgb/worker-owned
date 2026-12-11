@@ -74,6 +74,12 @@ node scripts/scrape-steam-studios.mjs   # worker-owned game studios, live from S
 node scripts/scrape-pilsen.mjs --merge-only   # Pilsen Community Books (Bookmanager API; drop --merge-only to rescrape, ~10 min)
 # Scheels: use the python snippet above
 
+# 2b. Image and link upkeep (network; safe to run any time)
+node scripts/refresh-shopify-images.mjs            # swap dead Shopify images for current ones (stores re-upload photos)
+node scripts/prune-missing-shopify.mjs --dry-run   # products gone from a store's feed AND whose page is gone; drop --dry-run to remove
+node scripts/fix-squarespace-images.mjs            # Squarespace image URLs saved without a filename
+node scripts/check-featured.mjs                    # every featured product's image + link (Scheels/Boydell 403s are bot blocks, fine)
+
 # 3. Split into category files + search index
 node scripts/split-products.mjs
 
