@@ -1,5 +1,6 @@
 // Test log page: lists what the extension decided on each product page and
-// saves it as a file in Downloads (workerowned-test-log.json).
+// saves it as a file in Downloads (workerowned-test-log.json, or
+// workerowned-test-log-Will.json from Will's own copy).
 
 const cell = (text, className) => {
   const td = document.createElement('td')
@@ -32,7 +33,10 @@ document.getElementById('save').onclick = async () => {
   const blob = new Blob([JSON.stringify(testLog, null, 2)], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = 'workerowned-test-log.json'
+  // An unpacked extension's ID comes from its folder path, so this one is
+  // Will's copy loaded from /Applications/worker-owned/extension
+  const mine = chrome.runtime.id === 'edpmhbnoeohmhihfjjemjlepmjeddmha'
+  a.download = mine ? 'workerowned-test-log-Will.json' : 'workerowned-test-log.json'
   a.click()
 }
 
