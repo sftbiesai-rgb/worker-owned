@@ -151,7 +151,7 @@ function searching(tabId) {
   blinkTimers.set(tabId, timer)
 }
 
-// Found: the check mark blinks fully on and off five times, then stays lit
+// Found: the check mark blinks fully on and off for 10 seconds, then stays lit
 function blink(tabId) {
   stopBlink(tabId)
   if (mode !== 'on') return
@@ -160,7 +160,7 @@ function blink(tabId) {
     n++
     const on = n % 2 === 0
     chrome.action.setBadgeText({ tabId, text: on ? '✓' : '' }).catch(() => stopBlink(tabId))
-    if (n >= 10) stopBlink(tabId)
+    if (n >= 20) stopBlink(tabId)
   }, 500)
   blinkTimers.set(tabId, timer)
 }
