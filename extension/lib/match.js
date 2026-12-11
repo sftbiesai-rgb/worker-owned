@@ -74,6 +74,12 @@ export function tokens(s, { forQuery = false } = {}) {
 export function cleanTitle(title, brand) {
   let t = String(title || '')
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    // Marketplace listing noise (eBay): "Brand New/Sealed", "Factory Sealed",
+    // "Free Shipping", "1 LP" -> "LP"
+    .replace(/\b(brand new|factory sealed|new\s*\/\s*sealed|still sealed|sealed|free shipping|fast shipping|ships free|nm\/nm|vg\+?)\b/gi, ' ')
+    .replace(/\bNEW\b/g, ' ') // shouted "NEW" only; "New Order" stays
+    .replace(/\b\d+\s*(lp|cd|dvd)\b/gi, '$1')
+    .replace(/\s+[-–—|,]\s*(?=[-–—|,]|$)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
   // Keep the first segment if it's descriptive enough on its own, skipping a
@@ -83,12 +89,20 @@ export function cleanTitle(title, brand) {
   // "Zelda: Tears of the Kingdom" isn't any Zelda
   const media = formatOf(title) === 'game' || formatOf(title) === 'video'
   const segs = t.split(media ? /\s+[|–—-]\s+|,\s+/ : /\s+[|–—-]\s+|,\s+|:\s+/)
-  const seg = segs.find(s => { const ws = tokens(s); return ws.length && !ws.every(w => b.has(w)) })
-  if (seg && tokens(seg).length >= 2) t = seg
+  const i = segs.findIndex(s => { const ws = tokens(s); return ws.length && !ws.every(w => b.has(w)) })
+  const seg = segs[i]
+  // "Taylor Swift - Folklore - Vinyl": a short first part followed by another
+  // is usually artist + title, so keep both
+  if (seg && i === 0 && segs.length > 1 && tokens(seg).length <= 3 && /\s[-–—|]\s/.test(t)) t = seg + ' ' + segs[1]
+  else if (seg && tokens(seg).length >= 2) t = seg
   return t
 }
 
+const RECORD_LABEL = /\b(records|recordings|music group|entertainment)\b/i
+
 function brandTokens(brand) {
+  // A record label isn't the artist ("XL Recordings" on an eBay LP)
+  if (RECORD_LABEL.test(brand || '')) return []
   const b = normalize(brand)
     .replace(/^(visit the|brand|by)\s+/, '')
     .replace(/\s+store$/, '')
@@ -221,8 +235,12 @@ export function scoreResult(product, result) {
   // A different number on a game, movie or album is a different work
   // ("Red Dead Redemption 2" vs the first one)
   if (pf && missingNumbers(product, result)) score = Math.min(score, STRONG - 0.05)
+  // A different release of the same title ("Rumours Live", a tribute, karaoke)
+  const variant = OTHER_RELEASE.exec(' ' + normalize(result.title) + ' ')
+  if (variant && !(' ' + normalize(product.title) + ' ').includes(variant[0])) score = Math.min(score, STRONG - 0.05)
   return Math.min(1, score)
 }
+const OTHER_RELEASE = / (live|karaoke|tribute|remixe?s|remixed|demos|instrumentals?|unplugged|reforged|songs of|in the style of|as made famous) /
 
 // The part of a result title that names the item. Bull Moose style titles
 // ("Artist/Title@Format") use the part after the slash; feature lists after
@@ -391,7 +409,7 @@ async function findItem(product, search) {
   // A close match from another brand (Jif -> Once Again peanut butter) is a
   // near match: orange, open the search so there's a choice.
   const pfmt = formatOf(product.title)
-  const brandMiss = product.brand && !PUBLISHED.has(pfmt) && !hasBrand(product, best)
+  const brandMiss = product.brand && !RECORD_LABEL.test(product.brand) && !PUBLISHED.has(pfmt) && !hasBrand(product, best)
   const pp = platformOf(product.title)
   const otherPlatform = pp && platformOf(best.title) && platformOf(best.title) !== pp
   // Borderline scores are often another model from the same brand; only
