@@ -847,6 +847,7 @@
       "match": "\\bcandles?\\b",
       "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b",
       "query": "candle",
+      "cat": "Home Goods & Services",
       "keep": [
         "beeswax",
         "soy",
@@ -864,6 +865,7 @@
       "match": "\\bhoney\\b",
       "exclude": "\\b(mustard|dijon|bbq|barbecue|nut|bunches|graham|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper)\\b",
       "query": "honey",
+      "cat": "Food & Pantry",
       "keep": [
         "raw",
         "local",
@@ -879,6 +881,7 @@
       "match": "\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b",
       "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b",
       "query": "jam",
+      "cat": "Food & Pantry",
       "keep": [
         "strawberry",
         "raspberry",
@@ -944,5 +947,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "4354882781f3"
+  "version": "b061a4b26539"
 }

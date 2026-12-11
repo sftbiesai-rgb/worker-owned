@@ -185,6 +185,7 @@ for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.co
 //   query:   the base search words for the type
 //   keep:    attribute words carried over from the title when present
 //   label:   popup copy
+//   cat:     optional site section the search is limited to
 const SWAP_TYPES = [
   {
     match: '\\b(coffee|espresso)\\b',
@@ -274,6 +275,7 @@ const SWAP_TYPES = [
     match: '\\bcandles?\\b',
     exclude: '\\b(holders?|warmers?|lighters?|snuffers?|wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b',
     query: 'candle',
+    cat: 'Home Goods & Services',
     keep: ['beeswax', 'soy', 'unscented', 'taper', 'pillar', 'lavender', 'pine', 'vanilla', 'balsam'],
     label: 'Candles from worker-owned makers',
   },
@@ -281,6 +283,7 @@ const SWAP_TYPES = [
     match: '\\bhoney\\b',
     exclude: '\\b(mustard|dijon|bbq|barbecue|nut|bunches|graham|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper)\\b',
     query: 'honey',
+    cat: 'Food & Pantry',
     keep: ['raw', 'local', 'wildflower', 'clover', 'buckwheat', 'creamed', 'organic'],
     label: 'Honey from worker-owned shops',
   },
@@ -288,6 +291,7 @@ const SWAP_TYPES = [
     match: '\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b',
     exclude: '\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b',
     query: 'jam',
+    cat: 'Food & Pantry',
     keep: ['strawberry', 'raspberry', 'blueberry', 'peach', 'apricot', 'grape', 'orange', 'fig', 'cherry', 'blackberry'],
     label: 'Jams and preserves from worker-owned shops',
   },

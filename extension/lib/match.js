@@ -307,8 +307,8 @@ export function hasBrand(product, result) {
   return brand.every(w => words.has(w))
 }
 
-export function searchUrl(q) {
-  return `${SITE}/?q=${encodeURIComponent(q)}`
+export function searchUrl(q, cat) {
+  return `${SITE}/?q=${encodeURIComponent(q)}` + (cat ? `&cat=${encodeURIComponent(cat)}` : '')
 }
 
 // Runs the whole match against a search function (q) => results[].
@@ -326,12 +326,13 @@ export async function findMatches(product, swapTypes, search) {
   ])
   if (item?.strong && hasBrand(product, item.matches[0])) return item
   for (const [k, q] of sq.entries()) {
-    const results = swapResults[k]
+    // cat: keep the swap to one site section ("jam" also finds records)
+    const results = swap.cat ? swapResults[k].filter(r => r.site_section === swap.cat) : swapResults[k]
     if (results.length >= 3) {
       return {
         kind: 'swap', strong: true, query: q, label: swap.label,
         matches: results.slice(0, 5).map(r => ({ ...r, score: null })),
-        openUrl: searchUrl(q),
+        openUrl: searchUrl(q, swap.cat),
       }
     }
   }
