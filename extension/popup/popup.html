@@ -40,16 +40,23 @@
 
   <div id="state-idle" class="state">
     <div class="no-match-text">
-      <span id="idle-off" class="idle-off" hidden>Automatic checking is off. Click the icon on a product page to check it.</span>
       <strong>Looking at something to buy?</strong>
-      Open a product page on any store. The icon lights up when a worker-owned shop sells the same thing.
+      Open a product page on any store to find it, or something like it, at a worker-owned shop.
     </div>
     <a class="cta" href="https://www.workerowned.info/" target="_blank">Search workerowned.info</a>
   </div>
 
-  <div class="settings">
-    <label><input type="checkbox" id="set-enabled"> Check product pages</label>
-    <label><input type="checkbox" id="set-animate"> Animate the icon</label>
+  <div id="state-off" class="state">
+    <div class="no-match-text">
+      <strong>Worker Owned is off</strong>
+      It isn't checking any pages. Switch to On or Silent below to start again.
+    </div>
+  </div>
+
+  <div class="modes" role="radiogroup" aria-label="Mode">
+    <button type="button" data-mode="on" role="radio" title="Checks product pages and blinks when there's a match">On</button>
+    <button type="button" data-mode="silent" role="radio" title="Checks quietly; click the icon to see results">Silent</button>
+    <button type="button" data-mode="off" role="radio" title="Does nothing">Off</button>
   </div>
 
   <div class="footer">

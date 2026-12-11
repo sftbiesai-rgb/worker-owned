@@ -22,10 +22,12 @@ function formatPrice(p) {
 
 function renderMatches(result) {
   showState('state-product')
+  const exact = result.kind === 'item' && result.strong
   document.getElementById('product-headline').textContent =
-    result.kind === 'swap' ? result.label : 'Similar items at worker-owned shops'
+    result.kind === 'swap' || result.kind === 'near' ? result.label
+      : exact ? 'This item at a worker-owned shop' : 'Similar items at worker-owned shops'
   document.getElementById('product-subtitle').textContent =
-    result.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
+    exact || result.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
 
   const container = document.getElementById('product-cards')
   container.replaceChildren()
@@ -71,7 +73,15 @@ function renderCategory(result) {
   document.getElementById('category-cta').href = `${SITE}/${s.slug}`
 }
 
+async function getMode() {
+  const s = await chrome.storage.sync.get({ mode: null, enabled: true, animate: true })
+  return ['on', 'silent', 'off'].includes(s.mode) ? s.mode : !s.enabled ? 'off' : !s.animate ? 'silent' : 'on'
+}
+
 async function init() {
+  const mode = await getMode()
+  showMode(mode)
+  if (mode === 'off') return showState('state-off')
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
 
@@ -89,8 +99,8 @@ async function checkNow(tab) {
   const done = (result) => {
     clearTimeout(timer)
     chrome.storage.session.onChanged.removeListener(listen)
-    // Same as a click with checking on: a strong match opens right away
-    if (result.strong && result.openUrl) {
+    // In On mode a strong match opens right away, like clicking a lit icon
+    if (result.strong && result.openUrl && currentMode === 'on') {
       chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
       return window.close()
     }
@@ -107,10 +117,22 @@ async function checkNow(tab) {
   if (now) done(now)
 }
 
-async function showIdle() {
-  const { enabled = true } = await chrome.storage.sync.get({ enabled: true })
-  document.getElementById('idle-off').hidden = enabled
+function showIdle() {
   showState('state-idle')
+}
+
+// Mode switch: On / Silent / Off (also on the icon's right-click menu)
+let currentMode = 'on'
+function showMode(mode) {
+  currentMode = mode
+  for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-checked', String(b.dataset.mode === mode))
+}
+for (const b of document.querySelectorAll('.modes button')) {
+  b.addEventListener('click', async () => {
+    await chrome.storage.sync.set({ mode: b.dataset.mode })
+    showState('state-loading')
+    init()
+  })
 }
 
 function render(result) {
@@ -131,13 +153,3 @@ init()
 chrome.management.getSelf().then(info => {
   if (info.installType === 'development') document.getElementById('test-log').hidden = false
 }).catch(() => {})
-
-// On/off settings (also on the toolbar icon's right-click menu)
-const SETTING_DEFAULTS = { enabled: true, animate: true }
-chrome.storage.sync.get(SETTING_DEFAULTS).then(s => {
-  for (const k of Object.keys(SETTING_DEFAULTS)) {
-    const box = document.getElementById('set-' + k)
-    box.checked = s[k]
-    box.addEventListener('change', () => chrome.storage.sync.set({ [k]: box.checked }))
-  }
-})

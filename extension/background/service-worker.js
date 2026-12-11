@@ -77,35 +77,44 @@ async function getCachedResult(key) {
   return null
 }
 
-// --- settings (on/off), synced across the person's Chrome profiles ---
-// enabled: look for matches on product pages at all
-// animate: searching dots and the found blink (off = the badge just appears)
-const DEFAULTS = { enabled: true, animate: true }
-let settings = { ...DEFAULTS }
-const settingsReady = chrome.storage.sync.get(DEFAULTS).then(s => { settings = s }).catch(() => {})
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'sync') return
-  for (const k of Object.keys(DEFAULTS)) if (changes[k]) settings[k] = changes[k].newValue
+// --- mode, synced across the person's Chrome profiles ---
+// on:     checks product pages, animates while looking, blinks on a match
+// silent: checks product pages quietly; the result shows when the icon is clicked
+// off:    does nothing at all
+const MODES = ['on', 'silent', 'off']
+let mode = 'on'
+const modeReady = chrome.storage.sync.get({ mode: null, enabled: true, animate: true }).then(s => {
+  // Older versions stored two checkboxes
+  mode = MODES.includes(s.mode) ? s.mode : !s.enabled ? 'off' : !s.animate ? 'silent' : 'on'
+}).catch(() => {})
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'sync' || !changes.mode || !MODES.includes(changes.mode.newValue)) return
+  mode = changes.mode.newValue
   syncMenus()
-  if (changes.enabled && !settings.enabled) {
-    chrome.tabs.query({}).then(tabs => tabs.forEach(t => clearTab(t.id))).catch(() => {})
+  // Redraw every tab for the new mode
+  const tabs = await chrome.tabs.query({}).catch(() => [])
+  for (const t of tabs) {
+    const result = (await chrome.storage.session.get('tab_' + t.id))['tab_' + t.id]
+    if (result && mode !== 'off') showResult(t.id, result)
+    else clearTab(t.id)
   }
 })
 
 // Right-click menu on the toolbar icon: reachable even when a click opens a match
+const MODE_TITLES = { on: 'On: blink when found', silent: 'Silent: show when clicked', off: 'Off' }
 function syncMenus() {
-  chrome.contextMenus.update('enabled', { checked: settings.enabled }, () => void chrome.runtime.lastError)
-  chrome.contextMenus.update('animate', { checked: settings.animate }, () => void chrome.runtime.lastError)
+  for (const m of MODES) chrome.contextMenus.update('mode-' + m, { checked: mode === m }, () => void chrome.runtime.lastError)
 }
 chrome.runtime.onInstalled.addListener(async () => {
-  await settingsReady
+  await modeReady
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'enabled', title: 'Check product pages', type: 'checkbox', checked: settings.enabled, contexts: ['action'] })
-    chrome.contextMenus.create({ id: 'animate', title: 'Animate the icon', type: 'checkbox', checked: settings.animate, contexts: ['action'] })
+    for (const m of MODES) chrome.contextMenus.create({ id: 'mode-' + m, title: MODE_TITLES[m], type: 'radio', checked: mode === m, contexts: ['action'] })
   })
 })
 chrome.contextMenus.onClicked.addListener((info) => {
-  if (info.menuItemId in DEFAULTS) chrome.storage.sync.set({ [info.menuItemId]: info.checked })
+  const m = String(info.menuItemId).replace(/^mode-/, '')
+  if (MODES.includes(m)) chrome.storage.sync.set({ mode: m })
 })
 
 // --- per-tab state ---
@@ -122,7 +131,7 @@ function stopBlink(tabId) {
 const SEARCHING = '#6B7280'
 function searching(tabId) {
   stopBlink(tabId)
-  if (!settings.animate) return
+  if (mode !== 'on') return
   const frames = ['·', '··', '···']
   let n = 0
   chrome.action.setBadgeBackgroundColor({ tabId, color: SEARCHING }).catch(() => {})
@@ -139,7 +148,7 @@ function searching(tabId) {
 
 function blink(tabId, color, dim) {
   stopBlink(tabId)
-  if (!settings.animate) return
+  if (mode !== 'on') return
   let on = true
   let n = 0
   const timer = setInterval(() => {
@@ -164,6 +173,13 @@ async function clearTab(tabId) {
 async function showResult(tabId, result) {
   await chrome.storage.session.set({ ['tab_' + tabId]: result })
   stopBlink(tabId)
+  if (mode === 'silent') {
+    // No badge; clicking the icon opens the popup with the result
+    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' }).catch(() => {})
+    await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {})
+    await chrome.action.setTitle({ tabId, title: result.matches.length ? 'Click to see worker-owned options' : 'Worker Owned Alternatives' }).catch(() => {})
+    return
+  }
   if (result.strong) {
     // Clicking the icon goes straight to the match
     await chrome.action.setPopup({ tabId, popup: '' })
@@ -187,9 +203,8 @@ async function showResult(tabId, result) {
 }
 
 async function handleProduct(tabId, product) {
-  await settingsReady
-  // Automatic checking off: only check when the person clicks the icon
-  if (!settings.enabled && !product.force) return clearTab(tabId)
+  await modeReady
+  if (mode === 'off') return clearTab(tabId)
   const map = await loadCategoryMap()
   if (isSkipped(product.site, map)) {
     report(tabId, { outcome: 'skipped', title: product.title })
@@ -279,7 +294,7 @@ chrome.action.onClicked.addListener(async (tab) => {
 const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|itm|listing)\/|[?&]udm=28/i
 let lastWarm = 0
 function warmSearch(url) {
-  if (!settings.enabled || Date.now() - lastWarm < 90000) return
+  if (mode === 'off' || Date.now() - lastWarm < 90000) return
   try { if (!PRODUCT_URL.test(new URL(url).pathname + new URL(url).search)) return } catch { return }
   lastWarm = Date.now()
   fetch(`${API}?warm=1`).catch(() => {})
