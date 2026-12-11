@@ -98,6 +98,7 @@
 
   let lastSent = null
   function check() {
+    if (off) return
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
     // Error pages that still carry product markup ("Product not found")
@@ -135,14 +136,11 @@
 
   // Debug mode: log what the extension decided (see service-worker.js)
   let debug = false
-  chrome.storage.local.get('debug').then(d => { debug = debug || !!d.debug }).catch(() => {})
-  // Loaded unpacked (development): always log, so a test can read results
-  // from the page console. Web Store installs stay quiet.
-  chrome.runtime.sendMessage({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
+
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (debug && msg.action === 'woResult') console.log('[workerowned] ' + JSON.stringify(msg.info))
     // The popup asks for a check of this page (no result yet, or checking is off)
-    if (msg.action === 'woCheckNow') {
+    if (msg.action === 'woCheckNow' && !off) {
       let product = null
       try { product = extract() } catch { /* page did something odd */ }
       if (product?.title) {
@@ -152,25 +150,49 @@
       sendResponse({ found: !!product?.title })
     }
   })
-  // Product-looking URL but no product found: worth knowing when testing
-  // (logged only by unpacked installs; see service-worker.js)
-  const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
-  setTimeout(() => {
-    if (lastSent) return
-    if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
-    if (PRODUCT_URL.test(location.pathname)) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
-  }, 4000)
+  // Off mode: the page isn't looked at at all. Starts (or stops) when the
+  // mode changes, without reloading the page.
+  let off = true
+  let started = false
+  const resolveMode = (st) => ['on', 'silent', 'off'].includes(st.mode) ? st.mode : !st.enabled ? 'off' : !st.animate ? 'silent' : 'on'
+  chrome.storage.sync.get({ mode: null, enabled: true, animate: true }).then(st => {
+    off = resolveMode(st) === 'off'
+    if (!off) start()
+  }).catch(() => { off = false; start() })
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'sync' || !changes.mode) return
+    off = changes.mode.newValue === 'off'
+    if (off) lastSent = null
+    else if (!started) start()
+    else check()
+  })
 
-  // Once at idle, once more for stores that add product data late, then on
-  // client-side navigation (watch the URL)
-  check()
-  setTimeout(check, 1500)
-  let href = location.href
-  setInterval(() => {
-    if (location.href === href) return
-    href = location.href
-    setTimeout(check, 300)
-    setTimeout(check, 1200)
-    setTimeout(check, 2500)
-  }, 400)
+  function start() {
+    started = true
+    // Debug mode: log decisions to the page console (unpacked installs, or
+    // chrome.storage.local debug = true). Web Store installs stay quiet.
+    chrome.storage.local.get('debug').then(d => { debug = debug || !!d.debug }).catch(() => {})
+    chrome.runtime.sendMessage({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
+    // Product-looking URL but no product found: worth knowing when testing
+    // (logged only by unpacked installs; see service-worker.js)
+    const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
+    setTimeout(() => {
+      if (off || lastSent) return
+      if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
+      if (PRODUCT_URL.test(location.pathname)) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
+    }, 4000)
+
+    // Once at idle, once more for stores that add product data late, then on
+    // client-side navigation (watch the URL)
+    check()
+    setTimeout(check, 1500)
+    let href = location.href
+    setInterval(() => {
+      if (location.href === href) return
+      href = location.href
+      setTimeout(check, 300)
+      setTimeout(check, 1200)
+      setTimeout(check, 2500)
+    }, 400)
+  }
 })()
