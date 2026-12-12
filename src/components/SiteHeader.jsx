@@ -3,6 +3,16 @@ import { Search } from 'lucide-react'
 import { SECTIONS } from '../lib/categories'
 import SpreadTheWord from './SpreadTheWord'
 
+// Shorter names so every category fits on one row on a laptop screen
+const NAV_LABELS = {
+  'Media & Publishing': 'Media',
+  'Food & Pantry': 'Food',
+  'Home Goods & Services': 'Home',
+  'Beer & Brewing': 'Beer',
+  'Tech & Software': 'Tech',
+  'Sporting Goods': 'Sports',
+}
+
 // Site-wide header (design #1): navy bar with the logo, product search and,
 // on desktop, the Tell your friends and Quick Tool boxes; then a strip of
 // category links. Search always runs on the homepage (/?q=...&cat=...).
@@ -77,18 +87,18 @@ export default function SiteHeader() {
       </div>
 
       <nav aria-label="Categories" className="bg-[#1b355c]">
-        <div className="max-w-[1600px] mx-auto px-4 flex gap-x-1 overflow-x-auto whitespace-nowrap text-[13px] lg:block lg:overflow-visible lg:whitespace-normal lg:text-balance lg:py-1">
-          <Link to="/" className={`px-2 py-2 lg:py-1 lg:inline-block lg:mr-1 whitespace-nowrap rounded-sm hover:bg-[#9B0620] transition-colors ${onHome ? 'font-bold' : ''}`}>All</Link>
+        <div className="max-w-[1600px] mx-auto px-4 flex gap-x-1 overflow-x-auto whitespace-nowrap text-[13px] lg:justify-between lg:gap-x-0">
+          <Link to="/" className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${onHome ? 'font-bold' : ''}`}>All</Link>
           {SECTIONS.map(s => (
             <Link
               key={s.slug}
               to={`/${s.slug}`}
-              className={`px-2 py-2 lg:py-1 lg:inline-block lg:mr-1 whitespace-nowrap rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === s.slug ? 'font-bold underline underline-offset-4' : ''}`}
+              className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === s.slug ? 'font-bold underline underline-offset-4' : ''}`}
             >
-              {s.label}
+              {NAV_LABELS[s.label] || s.label}
             </Link>
           ))}
-          <Link to="/holiday-gifts" className={`px-2 py-2 lg:py-1 lg:inline-block lg:mr-1 whitespace-nowrap rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === 'holiday-gifts' ? 'font-bold underline underline-offset-4' : ''}`}>🎁 Gift Guide</Link>
+          <Link to="/holiday-gifts" className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === 'holiday-gifts' ? 'font-bold underline underline-offset-4' : ''}`}>🎁 Gift Guide</Link>
         </div>
       </nav>
     </header>
