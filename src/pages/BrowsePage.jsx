@@ -45,7 +45,7 @@ function ShopMap({ shops }) {
     return () => { cancelled = true; if (mapInstanceRef.current) { mapInstanceRef.current.remove(); mapInstanceRef.current = null } }
   }, [shops])
 
-  return <div ref={mapRef} className="w-full h-[400px] rounded-xl overflow-hidden" />
+  return <div ref={mapRef} className="w-full h-[400px] lg:h-[600px] rounded-xl overflow-hidden" />
 }
 
 function BrowsePage({ category }) {
@@ -81,7 +81,7 @@ function BrowsePage({ category }) {
 
   return (
     <div className="bg-[#eaeded] text-gray-800 font-sans flex flex-col min-h-[70vh]">
-      <main className="flex-1 max-w-xl mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
+      <main className="flex-1 max-w-xl lg:max-w-7xl mx-auto w-full px-4 sm:px-5 py-5 flex flex-col">
         <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-8">
 
           <div className="flex items-center justify-center gap-3 mb-6">
@@ -104,7 +104,7 @@ function BrowsePage({ category }) {
             {meta.sub}
           </p>
 
-          <div className="flex gap-2 mb-5">
+          <div className="flex gap-2 mb-5 w-full max-w-xl mx-auto">
             {[
               { to: '/coffee', cat: 'coffee', label: 'Coffee' },
               { to: '/restaurants', cat: 'restaurant', label: 'Restaurants' },
@@ -125,7 +125,7 @@ function BrowsePage({ category }) {
             ))}
           </div>
 
-          <div className="relative mb-4">
+          <div className="relative mb-4 w-full max-w-xl mx-auto">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
@@ -149,9 +149,9 @@ function BrowsePage({ category }) {
           {view === 'map' ? (
             <ShopMap shops={shops} />
           ) : (
-          <div className="space-y-2">
+          <div className="grid lg:grid-cols-2 gap-2 lg:gap-3">
             {shops.map(shop => (
-              <div key={shop.id} className="bg-[#f5f5f7] rounded-xl px-4 py-3">
+              <div key={shop.id} className="bg-[#f5f5f7] rounded-xl px-4 py-3 min-w-0">
                 <div className="flex items-center gap-2">
                   {shop.website ? (
                     <a

@@ -177,7 +177,7 @@
   },
   {
     "id": 19,
-    "name": "La Milpa Caf\u00e9",
+    "name": "La Milpa Café",
     "city": "Santa Ana",
     "state": "CA",
     "location": "1901 W Walnut St, Santa Ana, CA 92703",
@@ -716,7 +716,7 @@
   },
   {
     "id": 80,
-    "name": "Caf\u00e9 Castro",
+    "name": "Café Castro",
     "city": "Santa Fe",
     "state": "NM",
     "location": "2811 Cerrillos Rd, Santa Fe, NM 87507",
@@ -911,17 +911,6 @@
     "category": "coffee",
     "lat": 38.8950982,
     "lng": -77.0363849
-  },
-  {
-    "id": 107,
-    "name": "Cheese Board Collective",
-    "city": "Berkeley",
-    "state": "CA",
-    "location": "1504 Shattuck Ave, Berkeley, CA 94709",
-    "website": "cheeseboardcollective.coop",
-    "category": "coffee",
-    "lat": 37.8708393,
-    "lng": -122.272863
   },
   {
     "id": 108,
@@ -1127,18 +1116,6 @@
     "lng": -117.426
   },
   {
-    "name": "Buehler's Fresh Foods",
-    "city": "Wooster",
-    "state": "OH",
-    "website": "https://www.buehlers.com",
-    "category": "grocery",
-    "ownership_type": "ESOP",
-    "notes": "14 stores in OH",
-    "id": 125,
-    "lat": 40.8051,
-    "lng": -81.9351
-  },
-  {
     "name": "Oliver's Market",
     "city": "Santa Rosa",
     "state": "CA",
@@ -1208,7 +1185,7 @@
     "notes": "19 grocery stores across WA, ID, MT. Employee-owned since 1990.",
     "id": 131,
     "lat": 47.6588,
-    "lng": -117.4260
+    "lng": -117.426
   },
   {
     "name": "Buehler's Fresh Foods",
