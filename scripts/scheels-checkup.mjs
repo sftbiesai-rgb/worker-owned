@@ -3,10 +3,12 @@
 //   node scripts/scheels-checkup.mjs              list visible items worth opening in Chrome
 //   node scripts/scheels-checkup.mjs --all        same, but every visible Scheels item
 //   node scripts/scheels-checkup.mjs --remove A B drop items confirmed gone (the part after /p/)
+//   node scripts/scheels-checkup.mjs --mark       flag every suspect `unsure`, so it lists last
+//   node scripts/scheels-checkup.mjs --live A B   clear the flag on items confirmed for sale
 // "Visible" = homepage picks, popular picks, gift guide, first page of each category.
 // Suspects come from the last scrape (.cache/scheels-missing.json); some are still
 // for sale, so open each page before removing it.
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -42,10 +44,24 @@ if (args[0] === '--remove') {
 }
 
 // Keep the suspect list somewhere /tmp cleanups can't reach
-if (existsSync(CHECKPOINT)) {
+if (existsSync(CHECKPOINT) && (!existsSync(at(CACHE)) || statSync(CHECKPOINT).mtimeMs > statSync(at(CACHE)).mtimeMs)) {
   const seen = new Set(JSON.parse(readFileSync(CHECKPOINT, 'utf8')).products.map(p => p.objectID))
   mkdirSync(at('.cache'), { recursive: true })
   writeFileSync(at(CACHE), JSON.stringify(read(CATALOG).map(code).filter(c => c && !seen.has(c))))
+}
+if (args[0] === '--live') {
+  const ok = new Set(args.slice(1))
+  writeFileSync(at(CACHE), JSON.stringify(read(CACHE).filter(c => !ok.has(c))))
+}
+if (args[0] === '--live' || args[0] === '--mark') {
+  const suspects = new Set(read(CACHE)), products = read(CATALOG)
+  let n = 0
+  for (const p of products) {
+    if (code(p) && suspects.has(code(p))) { p.unsure = true; n++ } else delete p.unsure
+  }
+  writeFileSync(at(CATALOG), JSON.stringify(products))
+  console.log(`${n} listings flagged unsure`)
+  process.exit(0)
 }
 const missing = new Set(existsSync(at(CACHE)) ? read(CACHE) : [])
 const visible = [

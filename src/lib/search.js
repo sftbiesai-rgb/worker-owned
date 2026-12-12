@@ -159,7 +159,9 @@ export function searchProducts(query, products, index) {
   })
   scored.sort((a, b) => b.effective - a.effective)
 
-  return diversifyStores(scored, intent).map(s => s.p)
+  // Listings the store's last scrape couldn't confirm go last
+  const sure = scored.filter(s => !s.p.unsure), unsure = scored.filter(s => s.p.unsure)
+  return [...diversifyStores(sure, intent), ...unsure].map(s => s.p)
 }
 
 // Store variety for the first pages: each item already placed from a store
@@ -304,6 +306,7 @@ export function hydrateSearchData(data) {
       tags,
       available: p[7] !== 0,
     }
+    if (p[7] === 2) product.unsure = true
     if (p[8]) product.formats = p[8]
     return product
   })

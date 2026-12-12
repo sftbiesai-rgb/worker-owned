@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl, dedupeByUrl, interleaveByStore, storeKey } from '../lib/utils'
-import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, isApparelUnmatched } from '../lib/categories'
+import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, stockTiers, isApparelUnmatched } from '../lib/categories'
 import { filterPlaceholder } from '../lib/filterExamples'
 import OwnershipBadge from '../components/OwnershipBadge'
 import CategoryTabs from '../components/CategoryTabs'
@@ -97,14 +97,13 @@ function MarketplacePage() {
   const browse = useMemo(() => {
     if (!section) return { list: [], unmatched: new Set() }
     const all = products.filter(p => p.site_section === section.sectionName)
-    const avail = all.filter(p => p.available !== false), sold = all.filter(p => p.available === false)
     if (category === 'apparel') {
       return {
-        list: [...apparelBrowseOrder(avail, { keepUnmatched: true }), ...apparelBrowseOrder(sold, { keepUnmatched: true })],
+        list: stockTiers(all, l => apparelBrowseOrder(l, { keepUnmatched: true })),
         unmatched: new Set(all.filter(isApparelUnmatched)),
       }
     }
-    return { list: [...browseOrder(category, avail), ...sold], unmatched: new Set() }
+    return { list: stockTiers(all, l => browseOrder(category, l), l => l), unmatched: new Set() }
   }, [products, section, category])
 
   if (!section) return <Navigate to="/" replace />
@@ -137,12 +136,10 @@ function MarketplacePage() {
       })
     : genderFiltered
 
-  const available = filtered.filter(p => p.available !== false)
-  const soldOut = filtered.filter(p => p.available === false)
   const filteredSet = new Set(filtered)
   const sorted = !activeSub
     ? browse.list.filter(p => filteredSet.has(p) && (filterPatterns.length > 0 || !browse.unmatched.has(p)))
-    : [...interleaveByStore(available), ...soldOut]
+    : stockTiers(filtered, l => interleaveByStore(l), l => l)
   const totalPages = prebuilt ? view.totalPages : Math.ceil(sorted.length / PER_PAGE)
   const paged = prebuilt || sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const productCount = prebuilt || (!loaded && view) ? view.total : filtered.length

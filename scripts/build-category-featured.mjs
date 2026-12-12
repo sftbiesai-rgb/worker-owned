@@ -88,7 +88,7 @@ const out = { ...previous }
 for (const [cat, patterns] of Object.entries(PICKS)) {
   if (only.length && !only.includes(cat)) continue
   const products = JSON.parse(readFileSync(resolve(root, `public/data/products-${cat}.json`), 'utf8'))
-    .filter(p => p.site_section === SECTION_NAMES[cat] && p.available !== false && (p.image || isService(p)) && !EXCLUDE.test(p.title))
+    .filter(p => p.site_section === SECTION_NAMES[cat] && p.available !== false && !p.unsure && (p.image || isService(p)) && !EXCLUDE.test(p.title))
   const picks = []
   for (const pattern of patterns) {
     if (picks.length >= MAX_PER_CATEGORY) break

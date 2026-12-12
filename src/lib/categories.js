@@ -443,6 +443,16 @@ export function mixSmallMakers(list, every = 5) {
 // (CORE_ITEM tiers), and within the core tier, popular brands and titles
 // first (rotating brands), then everything else rotating subcategories, with
 // small co-op makers mixed in at about one in five.
+// Orders a category page: in stock first, then listings a store's last scrape
+// couldn't confirm (p.unsure, see scripts/scheels-checkup.mjs), then sold out.
+export function stockTiers(products, order = list => list, orderSold = order) {
+  return [
+    ...order(products.filter(p => p.available !== false && !p.unsure)),
+    ...order(products.filter(p => p.available !== false && p.unsure)),
+    ...orderSold(products.filter(p => p.available === false)),
+  ]
+}
+
 export function browseOrder(category, products) {
   const test = CORE_ITEM[category] || (() => true)
   const tiers = new Map()

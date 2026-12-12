@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { createHash } from 'crypto'
-import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, breweryMerchSection, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
+import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, breweryMerchSection, stockTiers, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
 import { interleaveByStore, storeKey } from '../src/lib/utils.js'
 import { sectionForFood, isFeeListing } from './food-sections.mjs'
 
@@ -202,6 +202,11 @@ function groupProducts(products) {
         for (const t of p.tags) {
           if (!existing.has(t)) { g.tags = [...(g.tags || []), t]; existing.add(t) }
         }
+      }
+      // A confirmed listing wins over an unsure one with the same title
+      if (g.unsure && !p.unsure) {
+        Object.assign(g, { id: p.id, url: p.url, price: p.price, image: p.image || g.image })
+        delete g.unsure
       }
       // Keep available if any format is available
       if (p.available !== false) g.available = true
@@ -467,18 +472,17 @@ for (const slug of Object.values(SECTIONS)) {
   const grouped = JSON.parse(readFileSync(resolve(root, `public/data/products-${slug}.json`), 'utf-8'))
   const dir = resolve(browseDir, slug)
   mkdirSync(dir, { recursive: true })
-  const avail = grouped.filter(p => p.available !== false), sold = grouped.filter(p => p.available === false)
   let list
   if (slug === 'apparel') {
     const unmatched = new Set(grouped.filter(isApparelUnmatched))
-    list = [...apparelBrowseOrder(avail, { keepUnmatched: true }), ...apparelBrowseOrder(sold, { keepUnmatched: true })].filter(p => !unmatched.has(p))
+    list = stockTiers(grouped, l => apparelBrowseOrder(l, { keepUnmatched: true })).filter(p => !unmatched.has(p))
   } else {
-    list = [...browseOrder(slug, avail), ...sold]
+    list = stockTiers(grouped, l => browseOrder(slug, l), l => l)
   }
   const index = { ...writeBrowsePages(dir, 'page', list), stores: [...new Set(grouped.map(p => storeKey(p.store_url)))], subs: {} }
   for (const sub of SUBCATEGORIES[slug] || []) {
     const items = grouped.filter(p => productInSubcategory(p, slug, sub))
-    const subList = [...interleaveByStore(items.filter(p => p.available !== false)), ...items.filter(p => p.available === false)]
+    const subList = stockTiers(items, l => interleaveByStore(l), l => l)
     index.subs[sub.slug] = writeBrowsePages(dir, sub.slug, subList)
   }
   writeFileSync(resolve(browseDir, `${slug}.json`), JSON.stringify(index))
@@ -549,7 +553,7 @@ const tagToId = new Map(tagDict.map((t, i) => [t, i]))
 // - Tags are numeric IDs into searchData.t dictionary
 // - Section is numeric index into searchData.c dictionary
 // - Price is a number (not string)
-// - Available field omitted when true (default)
+// - Available: 0 sold out, 2 unsure (listed last), omitted when true (default)
 // - URLs/images have store prefix stripped (reconstructed client-side)
 const sectionDict = [...new Set(searchGrouped.map(p => p.site_section))]
 const sectionToIdx = new Map(sectionDict.map((s, i) => [s, i]))
@@ -572,6 +576,7 @@ const fullProducts = searchGrouped.map(p => {
     tags.length > 0 ? tags : 0,
   ]
   if (p.available === false) entry.push(0)
+  else if (p.unsure) entry.push(2)
   if (p.formats) {
     if (entry.length < 8) entry.push(1) // available placeholder
     entry.push(p.formats)
@@ -725,7 +730,7 @@ for (const [storeSlug, storeProducts] of byStore) {
 
   // Same order as the category pages (popular items and core products first),
   // applied per site section and then rotated so page one spans the store.
-  const inStockFirst = list => [...list.filter(p => p.available !== false), ...list.filter(p => p.available === false)]
+  const inStockFirst = list => stockTiers(list)
   const bySection = new Map()
   for (const p of storeProducts) {
     if (!bySection.has(p.site_section)) bySection.set(p.site_section, [])
