@@ -8,13 +8,12 @@ import { slugify, faviconUrl, dedupeByUrl, thumbUrl } from '../lib/utils'
 import OwnershipBadge from '../components/OwnershipBadge'
 import ProductCard from '../components/ProductCard'
 import PickRow from '../components/PickRow'
+import { PICK_GROUPS } from '../lib/picks'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
 import SpreadTheWord from '../components/SpreadTheWord'
 
-const PICK_LABELS = { hits: 'The Hits', staff: 'Staff', cool: 'Cool', movement: 'Movement' }
-const PICK_ORDER = ['hits', 'staff', 'cool', 'movement']
 
 // The search API gives no progress events, so the bar eases toward 95% over time
 // (about 40% at 1s, 77% at 3s, 92% at 6s) and disappears when results arrive.
@@ -76,7 +75,7 @@ function pickFeatured(items) {
     }
     result[bucket] = picked
   }
-  return PICK_ORDER.map(b => result[b])
+  return PICK_GROUPS.map(g => result[g.slug])
 }
 
 function MarketplaceIndexPage() {
@@ -459,11 +458,14 @@ function MarketplaceIndexPage() {
             {featured.some(col => col.length > 0) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 {featured.map((col, i) => col.length > 0 && (
-                  <section key={PICK_ORDER[i]} className="bg-white rounded-sm px-4.5 py-4 min-w-0">
-                    <h2 className="text-xl font-bold tracking-tight text-[#0b1f3a] mb-3">{PICK_LABELS[PICK_ORDER[i]]}</h2>
+                  <section key={PICK_GROUPS[i].slug} className="bg-white rounded-sm px-4.5 py-4 min-w-0 flex flex-col">
+                    <h2 className="text-xl font-bold tracking-tight text-[#0b1f3a] mb-3">{PICK_GROUPS[i].label}</h2>
                     <div className="divide-y divide-gray-200">
                       {col.map(p => <PickRow key={p.id} product={p} />)}
                     </div>
+                    <Link to={`/picks/${PICK_GROUPS[i].slug}`} className="mt-auto pt-4 pb-0.5 text-sm font-semibold text-[#003580] hover:text-[#9B0620] transition-colors">
+                      {PICK_GROUPS[i].allLabel}
+                    </Link>
                   </section>
                 ))}
               </div>

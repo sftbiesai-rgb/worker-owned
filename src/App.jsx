@@ -16,6 +16,7 @@ import CoffeeCityPage from './pages/CoffeeCityPage.jsx'
 import FAQPage from './pages/FAQPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import HolidayGiftsPage from './pages/HolidayGiftsPage.jsx'
+import PicksPage from './pages/PicksPage.jsx'
 import SiteHeader from './components/SiteHeader.jsx'
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
       <Route path="/guides/what-is-a-worker-cooperative" element={<WhatIsCoopPage />} />
       <Route path="/guides/worker-owned-coffee/:city" element={<CoffeeCityPage />} />
       <Route path="/holiday-gifts" element={<HolidayGiftsPage />} />
+      <Route path="/picks/:group" element={<PicksPage />} />
       <Route path="/companies" element={<CompaniesPage />} />
       <Route path="/store/:store" element={<StoreDetailPage />} />
       <Route path="/store/:store/:section" element={<StoreProductsPage />} />

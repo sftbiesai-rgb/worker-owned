@@ -13,8 +13,8 @@ const MORE_LABELS = {
   'Sporting Goods & Outdoors': 'sporting goods',
 }
 
-// One homepage pick: whole photo on the left, details on the right
-export default function PickRow({ product: p }) {
+// One pick, on the homepage and /picks pages: whole photo on the left, details on the right
+export default function PickRow({ product: p, showMore = true }) {
   const { name } = displayTitle(p)
   const slug = SECTION_SLUGS[p.site_section]
   const icon = faviconUrl(p.store_url)
@@ -32,7 +32,7 @@ export default function PickRow({ product: p }) {
             <span className="min-w-0">{p.store_name}</span>
           </Link>
         )}
-        {slug && (
+        {showMore && slug && (
           <Link to={`/${slug}`} className="inline-block text-xs text-[#003580] hover:text-[#9B0620] transition-colors mt-0.5">
             More {MORE_LABELS[p.site_section] || p.site_section.toLowerCase()}
           </Link>

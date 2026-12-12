@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { SECTIONS, hasPopularPicks } from '../src/lib/categories.js'
+import { PICK_GROUPS, picksTitle } from '../src/lib/picks.js'
 
 function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -303,6 +304,14 @@ routes.push(...SECTIONS.filter(s => hasPopularPicks(s.slug)).map(s => ({
   title: `Popular Picks: ${s.label} | Worker Owned Marketplace`,
   description: `Popular ${s.label.toLowerCase()} picks from worker cooperatives and employee-owned companies.`,
   canonical: `https://www.workerowned.info/${s.slug}/popular`,
+})))
+
+// Homepage pick groups
+routes.push(...PICK_GROUPS.map(g => ({
+  url: `/picks/${g.slug}`,
+  title: picksTitle(g),
+  description: g.description,
+  canonical: `https://www.workerowned.info/picks/${g.slug}`,
 })))
 
 // Dynamically generate store routes from marketplace.json

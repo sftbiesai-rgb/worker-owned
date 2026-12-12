@@ -218,3 +218,7 @@ https://www.workerowned.info/store/zia-records
 https://www.workerowned.info/tech-software
 https://www.workerowned.info/restaurants
 https://www.workerowned.info/submit
+https://www.workerowned.info/picks/hits
+https://www.workerowned.info/picks/staff
+https://www.workerowned.info/picks/cool
+https://www.workerowned.info/picks/movement
