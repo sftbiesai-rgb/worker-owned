@@ -243,7 +243,26 @@ export function scoreResult(product, result) {
   // A different release of the same title ("Rumours Live", a tribute, karaoke)
   const variant = OTHER_RELEASE.exec(' ' + normalize(result.title) + ' ')
   if (variant && !(' ' + normalize(product.title) + ' ').includes(variant[0])) score = Math.min(score, STRONG - 0.05)
+  // The Spanish edition of an English book isn't the same item
+  if (isTranslation(product, result)) score = Math.min(score, STRONG - 0.05)
   return Math.min(1, score)
+}
+
+// Bookstores list translations as "Author/Translated title / English title"
+// or name the language: "(Spanish Edition)", "[TELUGU LANGUAGE EDITION]". Not
+// a translation when the product page is for that edition too.
+const LANGUAGE = 'spanish|espanol|french|german|italian|portuguese|polish|russian|ukrainian|arabic|hebrew|hindi|telugu|tamil|bengali|urdu|marathi|gujarati|malayalam|kannada|punjabi|chinese|japanese|korean|vietnamese|turkish|greek|dutch|swedish'
+const IN_LANGUAGE = new RegExp(`[(\\[](in )?(${LANGUAGE})( language)?( edition)?[)\\]]|\\b(${LANGUAGE}) (language )?edition\\b|\\ben espa[ñn]ol\\b`, 'i')
+const NAMES_LANGUAGE = new RegExp(` (${LANGUAGE}) `)
+function isTranslation(product, result) {
+  if (result.site_section !== 'Books') return false
+  const title = String(result.title || '')
+  if (NAMES_LANGUAGE.test(' ' + normalize(product.title) + ' ')) return false
+  if (IN_LANGUAGE.test(title)) return true
+  const m = title.match(/^[^/]+\/(\S.*?) \/ /)
+  if (!m) return false
+  const has = new Set(tokens(product.title))
+  return tokens(m[1]).some(w => !has.has(w))
 }
 const OTHER_RELEASE = / (live|karaoke|tribute|remixe?s|remixed|demos|instrumentals?|unplugged|reforged|songs of|in the style of|as made famous) /
 
