@@ -1,20 +1,19 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
-import { SECTIONS, SECTION_SLUGS } from '../lib/categories'
+import { SECTIONS } from '../lib/categories'
 import { searchCompanies, hydrateSearchData } from '../lib/search'
 import marketplaceData from '../data/marketplace.json'
-import { slugify, faviconUrl, dedupeByUrl } from '../lib/utils'
+import { slugify, faviconUrl, dedupeByUrl, thumbUrl } from '../lib/utils'
 import OwnershipBadge from '../components/OwnershipBadge'
 import ProductCard from '../components/ProductCard'
+import PickRow from '../components/PickRow'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
 import SpreadTheWord from '../components/SpreadTheWord'
 
 const PICK_LABELS = { hits: 'The Hits', staff: 'Staff', cool: 'Cool', movement: 'Movement' }
-// Picks share the header's dark blue
-const PICK_NAVY = '#0b1f3a'
 const PICK_ORDER = ['hits', 'staff', 'cool', 'movement']
 
 // The search API gives no progress events, so the bar eases toward 95% over time
@@ -164,17 +163,22 @@ function MarketplaceIndexPage() {
     fetch('/data/featured.json')
       .then(r => r.json())
       .then(async items => {
-        // Validate images before picking: only include items whose images actually load
-        const validated = await Promise.all(items.map(item => {
-          if (!item.image) return Promise.resolve(null)
-          return new Promise(resolve => {
-            const img = new Image()
-            img.onload = () => resolve(item)
-            img.onerror = () => resolve(null)
-            img.src = item.image
-          })
+        // Only show picks whose photos load, but never let one slow store hold
+        // up the whole section: after 2.5s, choose from the photos that have
+        // arrived, or from everything that hasn't failed if that isn't enough.
+        const withImage = items.filter(i => i.image)
+        const loaded = new Set()
+        const failed = new Set()
+        const checks = withImage.map(item => new Promise(resolve => {
+          const img = new Image()
+          img.onload = () => { loaded.add(item); resolve() }
+          img.onerror = () => { failed.add(item); resolve() }
+          img.src = thumbUrl(item.image)
         }))
-        setFeatured(pickFeatured(validated.filter(Boolean)))
+        await Promise.race([Promise.all(checks), new Promise(resolve => setTimeout(resolve, 2500))])
+        const ready = pickFeatured(withImage.filter(i => loaded.has(i)))
+        const full = ready.every(col => col.length === 2)
+        setFeatured(full ? ready : pickFeatured(withImage.filter(i => !failed.has(i))))
       })
       .catch(() => {})
   }, [])
@@ -453,28 +457,15 @@ function MarketplaceIndexPage() {
         ) : (
           <>
             {featured.some(col => col.length > 0) && (
-              <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {featured.map((col, i) => (
-                    <div key={PICK_ORDER[i]}>
-                      <p className={`text-sm font-bold mb-2 text-center text-[#0b1f3a]`}>{PICK_LABELS[PICK_ORDER[i]]}</p>
-                      <div className="space-y-3">
-                        {col.map(p => (
-                          <div key={p.id} className="flex flex-col">
-                            <div className="flex-1">
-                              <ProductCard product={p} compact borderColor={PICK_NAVY} />
-                            </div>
-                            {p.site_section && SECTION_SLUGS[p.site_section] && (
-                              <Link to={`/${SECTION_SLUGS[p.site_section]}`} className="text-[10px] text-[#003580] hover:text-[#9B0620] transition-colors mt-1 text-center block">
-                                Browse more {p.site_section.toLowerCase()} &rarr;
-                              </Link>
-                            )}
-                          </div>
-                        ))}
-                      </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                {featured.map((col, i) => col.length > 0 && (
+                  <section key={PICK_ORDER[i]} className="bg-white rounded-sm px-4.5 py-4 min-w-0">
+                    <h2 className="text-xl font-bold tracking-tight text-[#0b1f3a] mb-3">{PICK_LABELS[PICK_ORDER[i]]}</h2>
+                    <div className="divide-y divide-gray-200">
+                      {col.map(p => <PickRow key={p.id} product={p} />)}
                     </div>
-                  ))}
-                </div>
+                  </section>
+                ))}
               </div>
             )}
 

@@ -16,7 +16,7 @@ export function ImagePlaceholder({ title }) {
   )
 }
 
-export default function ProductImage({ src, alt, productUrl }) {
+export default function ProductImage({ src, alt, productUrl, contain = false }) {
   const [stage, setStage] = useState(src ? 'saved' : 'none')
   if (stage === 'none') return <ImagePlaceholder title={alt} />
   const url = stage === 'saved'
@@ -26,5 +26,5 @@ export default function ProductImage({ src, alt, productUrl }) {
     if (stage === 'saved' && productUrl && SHOPIFY_PRODUCT.test(productUrl)) setStage('fresh')
     else setStage('none')
   }
-  return <img key={stage} src={url} alt={alt} className="w-full h-full object-cover" loading="lazy" onError={onError} />
+  return <img key={stage} src={url} alt={alt} className={`w-full h-full ${contain ? 'object-contain' : 'object-cover'}`} loading="lazy" onError={onError} />
 }
