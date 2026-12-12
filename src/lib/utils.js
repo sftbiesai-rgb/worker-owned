@@ -143,7 +143,10 @@ export function displayTitle(p) {
 }
 
 // Some stores' scraped prices already include the currency symbol.
-export const formatPrice = price => `$${String(price).replace(/^\$/, '')}`
+export const formatPrice = price => {
+  const n = String(price).replace(/^\$/, '')
+  return '$' + (/^[\d,]+\.\d$/.test(n) ? n + '0' : n) // "24.5" -> $24.50
+}
 
 // Compare stores by domain so "www.", "shop." and http/https differences between
 // the directory and scraped product URLs don't matter.

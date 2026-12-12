@@ -2,11 +2,15 @@
 // Compares our Scheels listings with a fresh scrape and drops the dead ones.
 // 1. node scripts/scheels-api-search.mjs --dry-run   (~45 min, saves a checkpoint)
 // 2. node scripts/audit-scheels.mjs                  (report only)
-// 3. node scripts/audit-scheels.mjs --write          (apply to products.json)
+// 3. node scripts/audit-scheels.mjs --prices         (update prices only, deletes nothing)
+//    node scripts/audit-scheels.mjs --write          (also remove the dead ones)
+// A missing item isn't always dead: the scraper reads ~10,000 per category and
+// skips some live ones, so spot-check before using --write.
 // Keeps our section assignments and updates prices; removes anything that is no
 // longer in stock online. New products are counted but not added.
 import { readFileSync, writeFileSync } from 'fs'
 
+const PRICES = process.argv.includes('--prices')
 const WRITE = process.argv.includes('--write')
 const FILE = new URL('../public/data/products.json', import.meta.url)
 const FEATURED = new URL('../public/data/featured.json', import.meta.url)
@@ -32,7 +36,17 @@ const done = new Set(cp.completedCategories)
 const subcats = new Set(cp.products.flatMap(p => p.categories?.categories3 || []))
 const missing = [...subcats].filter(c => !done.has(`c3:${c}`))
 console.log(`Subcategories scraped: ${subcats.size - missing.length} of ${subcats.size}${missing.length ? ' (NOT FINISHED, run the scraper again with --resume)' : ''}`)
-if (WRITE) {
+if (PRICES) {
+  if (ageHours > 48) { console.error('Refusing to write: the scrape is old'); process.exit(1) }
+  writeFileSync(FILE, JSON.stringify(all))
+  const picks = JSON.parse(readFileSync(FEATURED, 'utf8'))
+  for (const p of picks) {
+    const f = fresh.get(p.id)
+    if (f) p.price = String(f.salePrice || f.price)
+  }
+  writeFileSync(FEATURED, JSON.stringify(picks))
+  console.log('Updated prices in products.json and featured.json')
+} else if (WRITE) {
   // A partial scrape would look like mass deletions
   if (ageHours > 48 || fresh.size < 80000 || missing.length || dead.size > ours.length * 0.2) { console.error('Refusing to write: the scrape is old, incomplete, or marks over 20% as dead'); process.exit(1) }
   writeFileSync(FILE, JSON.stringify(all.filter(p => !dead.has(p.id))))
