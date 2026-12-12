@@ -27,9 +27,14 @@ for (const p of ours) {
 console.log(`Fresh scrape: ${fresh.size} products, ${ageHours.toFixed(1)}h old`)
 console.log(`Ours: ${ours.length} | dead: ${dead.size} (${(100 * dead.size / ours.length).toFixed(1)}%) | price changes: ${repriced} | new on Scheels: ${[...fresh.keys()].filter(id => !ourIds.has(id)).length}`)
 console.log('Dead featured picks:', JSON.parse(readFileSync(FEATURED, 'utf8')).filter(p => dead.has(p.id)).map(p => `${p.pick}: ${p.title}`))
+// The scraper's last pass goes through every subcategory; without it thousands of live items look dead.
+const done = new Set(cp.completedCategories)
+const subcats = new Set(cp.products.flatMap(p => p.categories?.categories3 || []))
+const missing = [...subcats].filter(c => !done.has(`c3:${c}`))
+console.log(`Subcategories scraped: ${subcats.size - missing.length} of ${subcats.size}${missing.length ? ' (NOT FINISHED, run the scraper again with --resume)' : ''}`)
 if (WRITE) {
   // A partial scrape would look like mass deletions
-  if (ageHours > 48 || fresh.size < 80000) { console.error('Refusing to write: the scrape is old or incomplete'); process.exit(1) }
+  if (ageHours > 48 || fresh.size < 80000 || missing.length || dead.size > ours.length * 0.2) { console.error('Refusing to write: the scrape is old, incomplete, or marks over 20% as dead'); process.exit(1) }
   writeFileSync(FILE, JSON.stringify(all.filter(p => !dead.has(p.id))))
   console.log('Wrote products.json')
 }
