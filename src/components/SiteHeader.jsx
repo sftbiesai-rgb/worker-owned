@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
-import { SECTIONS } from '../lib/categories'
+import { SECTIONS, SUBCATEGORIES } from '../lib/categories'
 import SpreadTheWord from './SpreadTheWord'
 
 // Shorter names so every category fits on one row on a laptop screen
@@ -9,6 +10,39 @@ const NAV_LABELS = {
   'Home Goods & Services': 'Home',
   'Tech & Software': 'Tech',
   'Sporting Goods': 'Sports',
+}
+
+// Second, lighter strip with the current category's subcategories.
+function SubcategoryBar({ slug, activeSub }) {
+  const barRef = useRef(null)
+
+  // On phones the strip scrolls sideways; keep the current one in view
+  useEffect(() => {
+    const bar = barRef.current
+    const link = bar?.querySelector('[aria-current]')
+    if (link) bar.scrollLeft = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2
+  }, [slug, activeSub])
+
+  const items = [{ slug: '', label: 'All' }, ...SUBCATEGORIES[slug]]
+  return (
+    <nav aria-label="Subcategories" className="bg-[#3b659f]">
+      <div ref={barRef} className="relative max-w-[1600px] mx-auto px-4 flex gap-x-1 lg:gap-x-3 overflow-x-auto whitespace-nowrap text-[13px]">
+        {items.map(s => {
+          const active = s.slug === activeSub
+          return (
+            <Link
+              key={s.slug}
+              to={s.slug ? `/${slug}/${s.slug}` : `/${slug}`}
+              aria-current={active ? 'page' : undefined}
+              className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${active ? 'font-bold underline underline-offset-4' : ''}`}
+            >
+              {s.label}
+            </Link>
+          )
+        })}
+      </div>
+    </nav>
+  )
 }
 
 // Site-wide header (design #1): navy bar with the logo, product search and,
@@ -37,7 +71,7 @@ export default function SiteHeader() {
     navigate(next.toString() ? `/?${next}` : '/')
   }
 
-  const activeSlug = location.pathname.split('/')[1]
+  const [, activeSlug, activeSub = ''] = location.pathname.split('/')
 
   return (
     <header className="text-white">
@@ -98,6 +132,7 @@ export default function SiteHeader() {
           <Link to="/holiday-gifts" className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${activeSlug === 'holiday-gifts' ? 'font-bold underline underline-offset-4' : ''}`}>🎁 Gift Guide</Link>
         </div>
       </nav>
+      {SUBCATEGORIES[activeSlug] && <SubcategoryBar slug={activeSlug} activeSub={activeSub} />}
     </header>
   )
 }

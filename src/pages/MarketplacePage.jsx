@@ -160,42 +160,13 @@ function MarketplacePage() {
 
 
         <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-6 mb-3">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 text-center mb-4">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 text-center">
             {section.label}{activeSub ? `: ${activeSub.label}` : ''}
           </h1>
 
-          {/* Subcategory chips */}
-          {subs && (
-            <div className="flex flex-wrap gap-1.5 justify-center">
-              <Link
-                to={`/${category}`}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
-                  !activeSub
-                    ? 'bg-gray-700 text-white border-gray-700'
-                    : 'bg-white text-gray-500 border-gray-200 hover:text-[#003580] hover:border-[#003580]'
-                }`}
-              >
-                All
-              </Link>
-              {subs.map(s => (
-                <Link
-                  key={s.slug}
-                  to={`/${category}/${s.slug}`}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
-                    s.slug === subcategory
-                      ? 'bg-gray-700 text-white border-gray-700'
-                      : 'bg-white text-gray-500 border-gray-200 hover:text-[#003580] hover:border-[#003580]'
-                  }`}
-                >
-                  {s.label}
-                </Link>
-              ))}
-            </div>
-          )}
-
           {/* Gender filters */}
           {GENDER_FILTER_CATEGORIES.has(category) && (
-            <div className="flex flex-wrap gap-1.5 justify-center mt-2">
+            <div className="flex flex-wrap gap-1.5 justify-center mt-4">
               {GENDER_FILTERS.map(g => (
                 <button
                   key={g.slug}
@@ -214,7 +185,7 @@ function MarketplacePage() {
 
           {/* Format filters */}
           {categoryFilters && (
-            <div className="flex flex-wrap gap-1.5 justify-center mt-2">
+            <div className="flex flex-wrap gap-1.5 justify-center mt-3">
               {categoryFilters.map(f => (
                 <button
                   key={f.tag}
