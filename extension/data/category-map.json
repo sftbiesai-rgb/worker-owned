@@ -45,7 +45,7 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 1046,
+      "count": 1043,
       "storeCount": 18,
       "stores": [
         {
@@ -77,7 +77,7 @@
     },
     "food-pantry": {
       "label": "Food & Drink",
-      "count": 4846,
+      "count": 4845,
       "storeCount": 19,
       "stores": [
         {
@@ -173,7 +173,7 @@
     },
     "home-goods": {
       "label": "Home Goods & Services",
-      "count": 22512,
+      "count": 22509,
       "storeCount": 27,
       "stores": [
         {
@@ -205,7 +205,7 @@
     },
     "sporting-goods": {
       "label": "Sporting Goods & Outdoors",
-      "count": 56141,
+      "count": 56129,
       "storeCount": 6,
       "stores": [
         {
@@ -237,7 +237,7 @@
     },
     "apparel": {
       "label": "Apparel",
-      "count": 54497,
+      "count": 54466,
       "storeCount": 30,
       "stores": [
         {
@@ -301,7 +301,7 @@
     },
     "games": {
       "label": "Games",
-      "count": 5914,
+      "count": 5912,
       "storeCount": 15,
       "stores": [
         {
@@ -333,7 +333,7 @@
     },
     "tech-software": {
       "label": "Tech & Software",
-      "count": 7121,
+      "count": 7113,
       "storeCount": 15,
       "stores": [
         {
@@ -923,5 +923,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "91d881aa54db"
+  "version": "c9808f2fb9b6"
 }

@@ -1193,25 +1193,6 @@
     "blurb": "Headlamps, tools, and winter gear from employee-owned Scheels.",
     "products": [
       {
-        "id": "166-scheels-4678-E102AB00",
-        "title": "Petzl Swift LT 380 Lumen Headlamp",
-        "price": "54.95",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/40700001469?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/4678-E102AB00",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Home Goods & Services",
-        "tags": [
-          "petzl",
-          "activities > camp & hike > portable power & lighting > headlamps",
-          "black",
-          "camping",
-          "headlamps"
-        ]
-      },
-      {
         "id": "166-scheels-37447-831181",
         "title": "Leatherman Super Tool 300 Multi-Tool",
         "price": "119.99",
@@ -1231,7 +1212,7 @@
       {
         "id": "166-scheels-4017-SW011493",
         "title": "Smartwool Patch Beanie",
-        "price": "22.99",
+        "price": "26.99",
         "available": true,
         "image": "https://cdn.media.amplience.net/i/scheelspoc/19543701883?w=400&fmt=webp",
         "url": "https://www.scheels.com/p/4017-SW011493",
@@ -1250,7 +1231,7 @@
       {
         "id": "166-scheels-1486-NF0A88JQ",
         "title": "The North Face Montana Puffer Mittens",
-        "price": "65",
+        "price": "70",
         "available": true,
         "image": "https://cdn.media.amplience.net/i/scheelspoc/19706498919?w=400&fmt=webp",
         "url": "https://www.scheels.com/p/1486-NF0A88JQ",
@@ -1306,43 +1287,6 @@
         ]
       },
       {
-        "id": "166-scheels-812436-LP1513",
-        "title": "LuxPro LP1513 Rechargeable Dual-Power 940 Lumen LED Lantern",
-        "price": "44.99",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/81243601057?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/812436-LP1513",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Sporting Goods & Outdoors",
-        "tags": [
-          "lux pro",
-          "activities > camp & hike > portable power & lighting > camping lanterns",
-          "camping",
-          "camping lanterns"
-        ]
-      },
-      {
-        "id": "166-scheels-9947-61511619",
-        "title": "Liberty Mountain KELTY Camp Chairs Chair",
-        "price": "29.95",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/72788085809?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/9947-61511619",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Sporting Goods & Outdoors",
-        "tags": [
-          "liberty mountain",
-          "activities > camp & hike > camp furniture > camping chairs",
-          "fallen rock",
-          "camping",
-          "camping chairs"
-        ]
-      },
-      {
         "id": "166-scheels-25725-52983C1",
         "title": "Franklin Signature Elongated Pickleball Paddle",
         "price": "79.99",
@@ -1364,7 +1308,7 @@
       {
         "id": "166-scheels-729343-44158",
         "title": "Old World Christmas Pickleball Paddle Ornament",
-        "price": "21.99",
+        "price": "11",
         "available": true,
         "image": "https://cdn.media.amplience.net/i/scheelspoc/72934344158?w=400&fmt=webp",
         "url": "https://www.scheels.com/p/729343-44158",
@@ -1376,25 +1320,6 @@
           "old world christmas",
           "home & yard > home decor > ornaments & stockings",
           "ornaments & stockings"
-        ]
-      },
-      {
-        "id": "166-scheels-847706-502796",
-        "title": "LED Lenser HF6R Core Headlamp",
-        "price": "69.95",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/84770610333?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/847706-502796",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Sporting Goods & Outdoors",
-        "tags": [
-          "led lenser",
-          "activities > camp & hike > portable power & lighting > headlamps",
-          "black",
-          "camping",
-          "headlamps"
         ]
       },
       {
@@ -1456,25 +1381,6 @@
         ]
       },
       {
-        "id": "166-scheels-1259-768",
-        "title": "Men's Minnetonka Double Bottom Hardsole Slippers",
-        "price": "84.95",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/74764705774?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/1259-768",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Apparel",
-        "tags": [
-          "minnetonka",
-          "shoes > slippers",
-          "brown",
-          "men",
-          "slippers"
-        ]
-      },
-      {
         "id": "3-wc-51740",
         "title": "Thread Coffee™ Socks | Made in USA | Wool Blend",
         "price": "12.50",
@@ -1485,46 +1391,6 @@
         "ownership_type": "worker co-op",
         "site_section": "Coffee & Tea",
         "tags": []
-      },
-      {
-        "id": "166-scheels-642249-6131",
-        "title": "Women's Darn Tough Tinsel Lifestyle Light Cushion Crew Hiking Socks",
-        "price": "25",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/64224922949?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/642249-6131",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Apparel",
-        "tags": [
-          "darn tough",
-          "activities > camp & hike > hiking footwear > hiking socks",
-          "eclipse",
-          "women",
-          "hiking",
-          "hiking",
-          "socks"
-        ]
-      },
-      {
-        "id": "166-scheels-33977-1000229",
-        "title": "Women's MUK LUKS Natalie Nancy Slippers",
-        "price": "69.99",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/03397763524?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/33977-1000229",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Apparel",
-        "tags": [
-          "muk luks",
-          "shoes > slippers",
-          "dark brown",
-          "women",
-          "slippers"
-        ]
       },
       {
         "id": "128-10479225995583",
@@ -1538,25 +1404,6 @@
         "ownership_type": "employee-owned",
         "site_section": "Apparel",
         "tags": []
-      },
-      {
-        "id": "166-scheels-4017-SW018120",
-        "title": "Smartwool Chair Lift Beanie",
-        "price": "40",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/19780374403?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/4017-SW018120",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Apparel",
-        "tags": [
-          "smartwool",
-          "accessories > hats & caps",
-          "arctic green",
-          "men",
-          "hats & caps"
-        ]
       },
       {
         "id": "2-10265343230244",
@@ -2175,26 +2022,6 @@
         "ownership_type": "employee-owned",
         "site_section": "Food & Drink",
         "tags": []
-      },
-      {
-        "id": "166-scheels-717153-557025",
-        "title": "Penn 40 Outdoor Pickleballs - 3 Pack",
-        "price": "9.99",
-        "available": true,
-        "image": "https://cdn.media.amplience.net/i/scheelspoc/72642321458?w=400&fmt=webp",
-        "url": "https://www.scheels.com/p/717153-557025",
-        "store_name": "Scheels All Sports",
-        "store_url": "https://www.scheels.com",
-        "ownership_type": "ESOP",
-        "site_section": "Sporting Goods & Outdoors",
-        "tags": [
-          "head/penn racquet sports",
-          "activities > pickleball gear > pickleballs",
-          "yellow",
-          "pickleball",
-          "pickleball",
-          "pickleballs"
-        ]
       },
       {
         "id": "9-8366327038142",
