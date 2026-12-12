@@ -176,10 +176,15 @@
     // Product-looking URL but no product found: worth knowing when testing
     // (logged only by unpacked installs; see service-worker.js)
     const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
+    // Only on pages that sell something: an Instagram post or a blog article
+    // can have the same kind of address.
+    const sells = () => /(^|\.)(amazon|walmart)\./.test(location.hostname) ||
+      [...document.querySelectorAll('button, [role="button"], input[type="submit"], a')].some(b =>
+        /^\s*(add to (cart|bag|basket|trolley)|buy (it )?now)\b/i.test(b.value || b.getAttribute('aria-label') || b.textContent || ''))
     setTimeout(() => {
       if (off || lastSent) return
       if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
-      if (PRODUCT_URL.test(location.pathname)) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
+      if (PRODUCT_URL.test(location.pathname) && sells()) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
     }, 4000)
 
     // Once at idle, once more for stores that add product data late, then on

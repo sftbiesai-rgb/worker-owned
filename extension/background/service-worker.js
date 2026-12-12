@@ -215,12 +215,12 @@ async function showResult(tabId, result) {
   }
 }
 
-async function handleProduct(tabId, product) {
+async function handleProduct(tabId, product, pageUrl) {
   await modeReady
   if (mode === 'off') return clearTab(tabId)
   const map = await loadCategoryMap()
   if (isSkipped(product.site, map)) {
-    report(tabId, { outcome: 'skipped', title: product.title })
+    report(tabId, { outcome: 'skipped', title: product.title }, pageUrl)
     return clearTab(tabId)
   }
 
@@ -234,7 +234,7 @@ async function handleProduct(tabId, product) {
     try {
       m = await findMatches(product, map.swapTypes || [], q => { tried.push(q); return search(q) })
     } catch (e) {
-      report(tabId, { outcome: 'error', title: product.title, error: String(e) })
+      report(tabId, { outcome: 'error', title: product.title, error: String(e) }, pageUrl)
       return clearTab(tabId) // network trouble: stay quiet, try again on the next page
     }
     result = {
@@ -250,6 +250,7 @@ async function handleProduct(tabId, product) {
   // The tab may have moved on while we searched
   const current = await chrome.tabs.get(tabId).catch(() => null)
   if (!current) return
+  if (mode === 'off') return clearTab(tabId) // switched off while we searched
   await showResult(tabId, result)
   const top = result.matches[0]
   report(tabId, {
@@ -261,28 +262,47 @@ async function handleProduct(tabId, product) {
     source: product.source || null, price: product.price || null, categories: product.categories || [],
     ms: Date.now() - started, cached, searches: tried,
     candidates: (result.matches || []).slice(0, 3).map(m => ({ title: m.title, store: m.store_name, score: m.score ?? null })),
-  })
+  }, pageUrl)
 }
 
 // Debug mode (chrome.storage.local debug = true): the content script logs
 // each result to the page console, for scripts/test-extension-browser.mjs
-function report(tabId, info) {
+function report(tabId, info, pageUrl) {
   chrome.tabs.sendMessage(tabId, { action: 'woResult', info }).catch(() => {})
-  logResult(tabId, info)
+  logResult(tabId, info, pageUrl)
 }
 
 // Unpacked installs also keep a log of every product page they decided on,
 // shown on log/log.html, so testing on sites that block automation (Amazon)
 // is just normal browsing followed by "Save log". Kept on this computer only.
 let isDevInstall = null
-async function logResult(tabId, info) {
+
+// Addresses are saved without the part after "?" (ad, email and account
+// codes), except what identifies the product, or a Google Shopping search.
+const PRODUCT_PARAMS = ['variant', 'ean', 'pid', 'sku', 'skuId', 'productId']
+function logUrl(raw) {
+  let u
+  try { u = new URL(raw) } catch { return '' }
+  const shopping = /(^|\.)google\.[a-z.]+$/.test(u.hostname) && u.pathname === '/search' &&
+    (u.searchParams.get('udm') === '28' || u.searchParams.get('tbm') === 'shop')
+  const kept = new URLSearchParams()
+  for (const k of shopping ? ['q', 'udm', 'tbm'] : PRODUCT_PARAMS) {
+    if (u.searchParams.has(k)) kept.set(k, u.searchParams.get(k))
+  }
+  return u.origin + u.pathname + (kept.size ? '?' + kept : '')
+}
+
+async function logResult(tabId, info, pageUrl) {
+  await modeReady
+  if (mode === 'off') return // Off: nothing is logged, even a lookup already under way
   if (isDevInstall === null) {
     isDevInstall = await chrome.management.getSelf().then(i => i.installType === 'development').catch(() => false)
   }
   if (!isDevInstall) return
-  const tab = await chrome.tabs.get(tabId).catch(() => null)
+  // pageUrl: the page that was checked (the tab may have moved on since)
+  const url = logUrl(pageUrl || (await chrome.tabs.get(tabId).catch(() => null))?.url)
   const { testLog = [] } = await chrome.storage.local.get('testLog')
-  testLog.push({ time: new Date().toISOString(), version: chrome.runtime.getManifest().version, url: tab?.url || '', mode, ...info })
+  testLog.push({ time: new Date().toISOString(), version: chrome.runtime.getManifest().version, url, mode, ...info })
   const kept = testLog.slice(-2000)
   await chrome.storage.local.set({ testLog: kept })
   // Hand the whole log to scripts/extension-log-server.mjs when it's running
@@ -299,13 +319,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   const tabId = sender.tab?.id
   if (message.action === 'logClick') {
-    logResult(message.tabId, { outcome: 'clicked', via: message.via, title: message.title, open: message.url })
+    // Only on pages with a product: links clicked elsewhere aren't logged
+    const key = 'tab_' + message.tabId
+    chrome.storage.session.get(key).then(s => {
+      if (s[key]) logResult(message.tabId, { outcome: 'clicked', via: message.via, title: message.title, open: message.url })
+    })
     return
   }
   if (!tabId) return
-  if (message.action === 'checkProduct') handleProduct(tabId, message)
+  if (message.action === 'checkProduct') handleProduct(tabId, message, sender.tab.url)
   if (message.action === 'clearProduct') clearTab(tabId)
-  if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title })
+  if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title }, sender.tab.url)
 })
 
 // Strong match: the popup is turned off for the tab, so a click lands here
