@@ -243,8 +243,12 @@ export function scoreResult(product, result) {
   // A different release of the same title ("Rumours Live", a tribute, karaoke)
   const variant = OTHER_RELEASE.exec(' ' + normalize(result.title) + ' ')
   if (variant && !(' ' + normalize(product.title) + ' ').includes(variant[0])) score = Math.min(score, STRONG - 0.05)
-  // The Spanish edition of an English book isn't the same item
-  if (isTranslation(product, result)) score = Math.min(score, STRONG - 0.05)
+  // The Spanish edition of an English book isn't the same item, or a useful
+  // suggestion: keep it out of the popup too
+  if (isTranslation(product, result)) score = Math.min(score, WEAK - 0.05)
+  // One meaningful word in common and a different brand is a coincidence:
+  // OLIPOP "Orange Cream" soda and a deodorant cream
+  if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   return Math.min(1, score)
 }
 
