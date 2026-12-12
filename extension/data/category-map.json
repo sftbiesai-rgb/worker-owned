@@ -45,9 +45,13 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 728,
-      "storeCount": 12,
+      "count": 1046,
+      "storeCount": 18,
       "stores": [
+        {
+          "name": "Scheels All Sports",
+          "ownershipType": "ESOP"
+        },
         {
           "name": "Equal Exchange",
           "ownershipType": "worker co-op"
@@ -65,39 +69,35 @@
           "ownershipType": "worker co-op"
         },
         {
-          "name": "Rock City Coffee",
-          "ownershipType": "worker co-op"
-        },
-        {
-          "name": "Cafe Campesino",
-          "ownershipType": "cooperative affiliated"
+          "name": "Frontier Co-op",
+          "ownershipType": "member co-op (retailers as members)"
         }
       ],
       "url": "/coffee-tea"
     },
     "food-pantry": {
       "label": "Food & Drink",
-      "count": 6465,
-      "storeCount": 20,
+      "count": 4846,
+      "storeCount": 19,
       "stores": [
         {
           "name": "Scheels All Sports",
           "ownershipType": "ESOP"
         },
         {
-          "name": "Sow True Seed",
-          "ownershipType": "employee-owned"
-        },
-        {
           "name": "Frontier Co-op",
           "ownershipType": "member co-op (retailers as members)"
         },
         {
-          "name": "King Arthur Baking Company",
+          "name": "Sow True Seed",
           "ownershipType": "employee-owned"
         },
         {
           "name": "Mast General Store",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "King Arthur Baking Company",
           "ownershipType": "employee-owned"
         },
         {
@@ -141,8 +141,8 @@
     },
     "books": {
       "label": "Books",
-      "count": 53086,
-      "storeCount": 13,
+      "count": 53159,
+      "storeCount": 18,
       "stores": [
         {
           "name": "Microcosm Publishing",
@@ -173,8 +173,8 @@
     },
     "home-goods": {
       "label": "Home Goods & Services",
-      "count": 21704,
-      "storeCount": 17,
+      "count": 22512,
+      "storeCount": 27,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -205,7 +205,7 @@
     },
     "sporting-goods": {
       "label": "Sporting Goods & Outdoors",
-      "count": 56111,
+      "count": 56141,
       "storeCount": 6,
       "stores": [
         {
@@ -237,8 +237,8 @@
     },
     "apparel": {
       "label": "Apparel",
-      "count": 54353,
-      "storeCount": 21,
+      "count": 54497,
+      "storeCount": 30,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -269,8 +269,8 @@
     },
     "personal-care": {
       "label": "Personal Care",
-      "count": 6014,
-      "storeCount": 7,
+      "count": 6207,
+      "storeCount": 12,
       "stores": [
         {
           "name": "Thrifty White Pharmacy",
@@ -301,8 +301,8 @@
     },
     "games": {
       "label": "Games",
-      "count": 5882,
-      "storeCount": 13,
+      "count": 5914,
+      "storeCount": 15,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -923,5 +923,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "94f18c8c7771"
+  "version": "91d881aa54db"
 }

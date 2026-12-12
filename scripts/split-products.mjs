@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url'
 import { createHash } from 'crypto'
 import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, breweryMerchSection, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
 import { interleaveByStore, storeKey } from '../src/lib/utils.js'
+import { sectionForFood, isFeeListing } from './food-sections.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -373,6 +374,34 @@ for (const p of products) {
 }
 if (breweryMerchMoved > 0) console.log(`Moved ${breweryMerchMoved} brewery shirts, glasses and merch out of Food & Drink`)
 
+// Food & Drink also collects mugs, medicine, tools and T-shirts from food shops.
+let foodMoved = 0
+for (const p of products) {
+  if (p.site_section !== 'Food & Drink') continue
+  const section = sectionForFood(p)
+  if (section && section !== 'Food & Drink') {
+    p.site_section = section
+    foodMoved++
+  }
+}
+for (const p of products) {
+  // Scarves from a soap co-op
+  if (p.site_section === 'Personal Care' && /\bkufiya\b/i.test(p.title || '')) {
+    p.site_section = 'Apparel'
+    foodMoved++
+  }
+}
+if (foodMoved > 0) console.log(`Moved ${foodMoved} products out of Food & Drink and Personal Care`)
+
+// Service fees, order protection and donation add-ons aren't products.
+let feesRemoved = 0
+for (let i = products.length - 1; i >= 0; i--) {
+  if (!isFeeListing(products[i])) continue
+  products.splice(i, 1)
+  feesRemoved++
+}
+if (feesRemoved > 0) console.log(`Removed ${feesRemoved} fee and donation listings`)
+
 let apparelMoved = 0
 for (const p of products) {
   if (p.site_section !== 'Apparel') continue
@@ -391,7 +420,7 @@ for (const p of products) {
 }
 if (apparelMoved > 0) console.log(`Moved ${apparelMoved} non-clothing products out of Apparel`)
 
-if (idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0 || breweryMerchMoved > 0) {
+if (idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0 || breweryMerchMoved > 0 || foodMoved > 0 || feesRemoved > 0) {
   writeFileSync(resolve(root, 'public/data/products.json'), JSON.stringify(products))
 }
 
