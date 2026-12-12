@@ -50,7 +50,7 @@ const AMAZON_TO_SECTION = {
   'Girls\' Fashion': 'apparel',
   'Boys\' Fashion': 'apparel',
   'Luggage': 'apparel',
-  // Food & Pantry
+  // Food & Drink
   'Grocery & Gourmet Food': 'food-pantry',
   'Pantry Staples': 'food-pantry',
   // Coffee & Tea
@@ -68,8 +68,7 @@ const AMAZON_TO_SECTION = {
   'Arts, Crafts & Sewing': 'home-goods',
   'Handmade Products': 'home-goods',
   'Garden & Outdoor': 'home-goods',
-  // Beer & Brewing
-  'Beer, Wine & Spirits': 'beer-brewing',
+  'Beer, Wine & Spirits': 'food-pantry',
   // Tech & Software
   'Software': 'tech-software',
   'Apps & Games': 'tech-software',
@@ -81,14 +80,13 @@ const SECTION_LABELS = {
   'media-publishing': 'Media & Publishing',
   'books': 'Books',
   'movies-tv': 'Movies & TV',
-  'food-pantry': 'Food & Pantry',
+  'food-pantry': 'Food & Drink',
   'apparel': 'Apparel',
   'art-prints': 'Art & Prints',
   'music': 'Music',
   'home-goods': 'Home Goods & Services',
   'personal-care': 'Personal Care',
   'games': 'Games',
-  'beer-brewing': 'Beer & Brewing',
   'tech-software': 'Tech & Software',
   'sporting-goods': 'Sporting Goods & Outdoors',
 }
@@ -99,14 +97,13 @@ const SECTION_NAMES = {
   'media-publishing': 'Media & Publishing',
   'books': 'Books',
   'movies-tv': 'Movies & TV',
-  'food-pantry': 'Food & Pantry',
+  'food-pantry': 'Food & Drink',
   'apparel': 'Apparel',
   'art-prints': 'Art & Prints',
   'music': 'Music',
   'home-goods': 'Home Goods & Services',
   'personal-care': 'Personal Care',
   'games': 'Games',
-  'beer-brewing': 'Beer & Brewing',
   'tech-software': 'Tech & Software',
   'sporting-goods': 'Sporting Goods & Outdoors',
 }
@@ -283,7 +280,7 @@ const SWAP_TYPES = [
     match: '\\bhoney\\b',
     exclude: '\\b(mustard|dijon|bbq|barbecue|nut|nuts|bunches|graham|grahams|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper|granola|bars?|oats|cereal|crackers?|cheerios|yogurt|tea|bread|wheat|chicken|wings|sauce|dressing)\\b',
     query: 'honey',
-    cat: 'Food & Pantry',
+    cat: 'Food & Drink',
     keep: ['raw', 'local', 'wildflower', 'clover', 'buckwheat', 'creamed', 'organic'],
     label: 'Honey from worker-owned shops',
   },
@@ -291,7 +288,7 @@ const SWAP_TYPES = [
     match: '\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b',
     exclude: '\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b',
     query: 'jam',
-    cat: 'Food & Pantry',
+    cat: 'Food & Drink',
     keep: ['strawberry', 'raspberry', 'blueberry', 'peach', 'apricot', 'grape', 'orange', 'fig', 'cherry', 'blackberry'],
     label: 'Jams and preserves from worker-owned shops',
   },

@@ -184,7 +184,7 @@
     "ships": "Northeast US only (New England + NY, NJ, PA)",
     "status": "verified active",
     "notes": "Greenfield MA worker co-op. Organic pickles, sauerkraut, kimchi, hot sauce. Direct online store with bulk pricing. Northeast distribution only.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 20,
@@ -195,7 +195,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Nunda NY ESOP. Organic peanut, almond, cashew, sunflower butters. Widely available online and in stores.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 21,
@@ -206,7 +206,7 @@
     "ships": "in-store only (ME to NJ region, Whole Foods New England)",
     "status": "no online shipping — in-store only",
     "notes": "Biddeford ME worker co-op. Plastic-free fermentation. No direct online sales — perishable product. Find at Whole Foods New England and natural food stores.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 24,
@@ -217,7 +217,7 @@
     "ships": "taproom — Boston MA (possible online merch)",
     "status": "verified active",
     "notes": "100% worker-owned brewery and pub in Boston MA since 2018. 'Fermenting rebellion.' Craft beer, scratch-made food. Has online shop — check site for current offerings.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 94,
@@ -228,7 +228,7 @@
     "ships": "taproom only — Marquette MI",
     "status": "verified active",
     "notes": "One of nine cooperative breweries in the US, the only one in Michigan. Taproom and beer garden in Marquette MI. Worker co-op since founding.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 25,
@@ -437,7 +437,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Member-owned co-op since 1976. Herbs, spices, teas, seasonings. NOTE: member co-op (stores are members), not worker co-op — flag distinction on site.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 66,
@@ -559,7 +559,7 @@
     "ships": "Local (Spokane WA)",
     "status": "verified active",
     "notes": "Worker and farmer-owned cooperative brewery and bakery in Spokane WA. Uses regionally grown grain. Taproom open Wed–Sun.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 96,
@@ -570,7 +570,7 @@
     "ships": "Local (Los Alamos NM)",
     "status": "verified active",
     "notes": "Cooperative brewery in Los Alamos NM with both worker and consumer members. Named for historic Manhattan Project bathtubs repurposed as brewing tanks.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 101,
@@ -603,7 +603,7 @@
     "ships": "US",
     "status": "site down",
     "notes": "Worker co-op since 1981 in Petaluma, CA. Organic sprouted grain breads, tortillas, and bagels. Sold nationwide at grocery stores and direct online. NOTE: Online store behind password page as of July 2026.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 103,
@@ -614,7 +614,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Worker co-op in Greenfield, MA. Makes Katalyst Kombucha, Ginger Libation ginger beer, and Draft Mead. Sold regionally and online.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 104,
@@ -625,7 +625,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Farmer-owned cooperative (part of Agri-Mark) representing 800+ farm families across New England and NY. First dairy co-op to earn B Corp certification (2012). Cheddar, butter, yogurt, sour cream.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 105,
@@ -636,7 +636,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Farmer-owned cooperative of ~80 farm families in Tillamook, OR. B Corp certified 2020. Cheese, ice cream, butter, sour cream, yogurt. Major national brand.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 106,
@@ -658,7 +658,7 @@
     "ships": "WA / verify",
     "status": "verified active",
     "notes": "Estate winery on a cooperative farm on Bainbridge Island, WA. First B Corp winery in Washington state. Organic estate-grown wines, direct-to-consumer and regional retail.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 108,
@@ -713,7 +713,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Premium Fairtrade chocolate. 20% owned by Kuapa Kokoo, a Ghanaian farmer cooperative of 100,000+ cacao farmers. B Corp certified (score 114.9). Widely available online and in grocery stores.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 99,
@@ -724,7 +724,7 @@
     "ships": "Local (Minneapolis MN)",
     "status": "verified active",
     "notes": "Minneapolis brewery where workers and community members can become owner-members. Taproom in NE Minneapolis with rotating craft beers.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 114,
@@ -735,7 +735,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned since 2010 when founder Bob Moore gifted the company to his workers on his 81st birthday. Whole grains, stone-ground flours, oats, baking mixes, and cereals.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 115,
@@ -746,7 +746,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned since 2004. Vermont-based company selling premium flours, baking mixes, tools, and ingredients. Also a B Corporation.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 116,
@@ -757,7 +757,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Worker-owned cooperative with equal pay for all worker-owners. Specializes in heirloom and open-pollinated seeds adapted to the Mid-Atlantic region. Over 800 varieties.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 117,
@@ -790,7 +790,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Farmer-owned cooperative in Pearcy, AR. Sells grass-fed beef, pastured pork, and pasture-raised poultry direct to consumers. Founded by small family farms committed to regenerative agriculture.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 120,
@@ -812,7 +812,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP) since 2020. Longmont, CO. Known for Milk Stout Nitro. Online shop sells hats, shirts, glassware, and accessories.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 123,
@@ -845,7 +845,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP) since 2020. Founded 1989 in Fort Collins, CO. Known for 90 Shilling, IPA, and Rupture Flex IPA. Online shop sells hats, apparel, and accessories.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 127,
@@ -856,7 +856,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP). Founded 1988 in Bend, OR. Known for Black Butte Porter and Mirror Pond Pale Ale. Sells beer and branded merch online.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 128,
@@ -900,7 +900,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP). Started 48% ESOP in 2014, completed full employee ownership in 2024. Founded 1986 in Boston, MA. Also brews in Windsor, VT. Known for UFO White and Leviathan Imperial Stout.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 133,
@@ -911,7 +911,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP) since 2017. Based in Hancock, ME. Harvests and processes wild Maine seaweeds: dulse, kelp, nori, wakame, Irish moss, sea lettuce, and blends. Also sells seaweed seasonings, teas, and supplements.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 134,
@@ -922,7 +922,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Employee-owned (ESOP). Based in Asheville, NC. Sells heirloom vegetable, herb, flower, and cover crop seeds. Also sells gardening tools, books, and gifts. Certified by Certified EO.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 135,
@@ -933,7 +933,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Worker cooperative since 2021. Based in Berkeley, CA. Whole-animal butchery sourcing from small local farms. Online shop sells meat, charcuterie, sauces, and pantry items. Certified EO listed.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 136,
@@ -955,7 +955,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP) since 2020. Based in Tucson, AZ. Founded 1991 by Dennis Arnold; one of Arizona's oldest craft breweries. Online shop sells branded merch — hats, glassware, shirts, anniversary items. WooCommerce store.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 138,
@@ -988,7 +988,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Employee-owned (ESOP) since 1974. Based in Saratoga Springs, NY. Iconic Upstate New York convenience store chain with 340+ locations. Online shop sells branded merchandise, private-label jams, coffee, and accessories. Employees own ~40% through ESOP.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 141,
@@ -1010,7 +1010,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "Employee-owned (ESOP) since 2020. Based in Baltimore, MD. Handcrafted small-batch ice cream inspired by Baltimore culture and traditions. Known for flavors like Salted Honey Graham and Non-Dairy Chocolate Love. Named after a Nubian pharaoh. Mission-driven company employing returning citizens.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 144,
@@ -1032,7 +1032,7 @@
     "ships": "US, Canada",
     "status": "verified active",
     "notes": "Canada's first certified organic and fair trade coffee roaster, founded 1995 as a worker co-op in Hortonville, Nova Scotia. Roasts to order. Known for social justice mission and direct trade with farming co-ops. 83 products including coffee, tea, and gift items.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 150,
@@ -1271,7 +1271,7 @@
     "ships": "US (limited)",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP since 2017). First Vermont brewery with an ESOP. Founded 2002 in Burlington, VT. Brews ales, lagers, and N.A. beer. Also produces spirits. Online store ships beer, spirits, and merchandise.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 173,
@@ -1282,7 +1282,7 @@
     "ships": "US",
     "status": "verified active",
     "notes": "100% employee-owned (ESOP since 2014, started at 30% in 2006). Based in Sandpoint, ID. Makes salad dressings, dips, freeze-dried herbs, cheeses, and sauces. Also operates Organicville and Sky Valley Foods brands. Certified EO. Sells online via own site and Amazon/Walmart.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 175,
@@ -1527,7 +1527,7 @@
     "ships": "Kitchener ON (taproom + online)",
     "status": "verified active",
     "notes": "Worker cooperative brewery in Kitchener, Ontario. 6 worker-owners. Certified living wage employer, no-tip establishment. Founded 2013, opened 2016. Sells cans online at shop.twbbrewing.com.",
-    "site_section": "Beer & Brewing"
+    "site_section": "Food & Drink"
   },
   {
     "id": 197,
@@ -1604,7 +1604,7 @@
     "ships": "local only — Athens OH",
     "status": "verified active",
     "notes": "40+ year old worker-owned cooperative in Athens, OH. Mexican-inspired food. One of the longest-running worker co-ops in the US. Online ordering and gift cards available.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 204,
@@ -1626,7 +1626,7 @@
     "ships": "local only — Portland OR",
     "status": "verified active",
     "notes": "BIPOC worker-owned, 100% vegan, tipless Sri Lankan restaurant and drinks in Portland, OR. Online ordering available.",
-    "site_section": "Food & Pantry"
+    "site_section": "Food & Drink"
   },
   {
     "id": 206,

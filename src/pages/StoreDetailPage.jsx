@@ -8,6 +8,7 @@ import ProductImage from '../components/ProductImage'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import Breadcrumbs from '../components/Breadcrumbs'
+import { dataUrl } from '../lib/dataUrl'
 
 const ALL_STORES = dedupeByUrl(marketplaceData)
 // Build slug lookup from ALL entries (before dedup) so that every name variant resolves.
@@ -67,7 +68,7 @@ function StoreDetailPage() {
   // stores/<slug>/all-<n>.json holds each page of all the store's products.
   useEffect(() => {
     if (!entry) return
-    fetch(`/data/stores/${store}.json`)
+    fetch(dataUrl(`stores/${store}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => setLoadedIndex({ store, data, missing: false }))
       .catch(() => setLoadedIndex({ store, data: null, missing: true }))
@@ -75,7 +76,7 @@ function StoreDetailPage() {
 
   useEffect(() => {
     if (!storeIndex?.totalPages) return
-    fetch(`/data/stores/${store}/all-${page}.json`)
+    fetch(dataUrl(`stores/${store}/all-${page}.json`))
       .then(r => r.json())
       .then(data => setLoadedPage({ key: `${store}|${page}`, data }))
       .catch(() => {})

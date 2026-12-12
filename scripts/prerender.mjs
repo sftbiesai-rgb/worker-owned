@@ -87,8 +87,8 @@ const routes = [
   },
   {
     url: '/food-pantry',
-    title: 'Worker Owned Food & Pantry Online | Worker Owned Marketplace',
-    description: 'Shop worker owned food brands online. Cooperatively owned nut butters, pickles, chocolate, olive oil, and pantry staples.',
+    title: 'Worker Owned Food, Beer & Pantry Goods Online | Worker Owned Marketplace',
+    description: 'Shop worker owned food and drink online. Nut butters, pickles, chocolate, olive oil, pantry staples, and beer from employee-owned breweries.',
     canonical: 'https://www.workerowned.info/food-pantry',
   },
   {
@@ -128,12 +128,6 @@ const routes = [
     canonical: 'https://www.workerowned.info/games',
   },
   {
-    url: '/beer-brewing',
-    title: 'Worker Owned Breweries & Craft Beer | Worker Owned Marketplace',
-    description: 'Find worker owned and cooperatively owned breweries. Craft beer made by and for the workers who brew it.',
-    canonical: 'https://www.workerowned.info/beer-brewing',
-  },
-  {
     url: '/books',
     title: 'Worker Owned Bookstores Online | Worker Owned Marketplace',
     description: 'Buy books from worker owned bookstores and publishing cooperatives. Independent, cooperatively owned alternatives to Amazon for books.',
@@ -164,7 +158,7 @@ const routes = [
   // Category directory pages
   { url: '/coffee-tea/directory', title: 'Coffee & Tea Companies — Worker Owned Directory', description: 'Browse all worker and employee owned coffee and tea companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/coffee-tea/directory' },
   { url: '/media-publishing/directory', title: 'Media & Publishing Companies — Worker Owned Directory', description: 'Browse all worker and employee owned media and publishing companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/media-publishing/directory' },
-  { url: '/food-pantry/directory', title: 'Food & Pantry Companies — Worker Owned Directory', description: 'Browse all worker and employee owned food and pantry companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/food-pantry/directory' },
+  { url: '/food-pantry/directory', title: 'Food & Drink Companies — Worker Owned Directory', description: 'Browse all worker and employee owned food, drink and brewery companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/food-pantry/directory' },
   { url: '/apparel/directory', title: 'Apparel Companies — Worker Owned Directory', description: 'Browse all worker and employee owned clothing and apparel companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/apparel/directory' },
   { url: '/art-prints/directory', title: 'Art & Prints Companies — Worker Owned Directory', description: 'Browse all worker and employee owned art and print companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/art-prints/directory' },
   { url: '/books/directory', title: 'Book Companies — Worker Owned Directory', description: 'Browse all worker and employee owned bookstores and publishers. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/books/directory' },
@@ -173,7 +167,6 @@ const routes = [
   { url: '/home-goods/directory', title: 'Home Goods Companies — Worker Owned Directory', description: 'Browse all worker and employee owned home goods companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/home-goods/directory' },
   { url: '/personal-care/directory', title: 'Personal Care Companies — Worker Owned Directory', description: 'Browse all worker and employee owned personal care companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/personal-care/directory' },
   { url: '/games/directory', title: 'Games Companies — Worker Owned Directory', description: 'Browse all worker and employee owned game companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/games/directory' },
-  { url: '/beer-brewing/directory', title: 'Beer & Brewing Companies — Worker Owned Directory', description: 'Browse all worker and employee owned breweries. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/beer-brewing/directory' },
   { url: '/tech-software/directory', title: 'Tech & Software Companies — Worker Owned Directory', description: 'Browse all worker and employee owned tech and software companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/tech-software/directory' },
   { url: '/sporting-goods/directory', title: 'Sporting Goods Companies — Worker Owned Directory', description: 'Browse all worker and employee owned sporting goods companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/sporting-goods/directory' },
   {
@@ -284,11 +277,12 @@ const subcategoryRoutes = [
   { cat: 'home-goods', sub: 'ceramics', label: 'Ceramics & Pottery', parent: 'Home Goods' },
   { cat: 'home-goods', sub: 'decor', label: 'Candles & Decor', parent: 'Home Goods' },
   { cat: 'home-goods', sub: 'paper', label: 'Paper Goods', parent: 'Home Goods' },
-  { cat: 'food-pantry', sub: 'seeds', label: 'Seeds & Garden', parent: 'Food & Pantry' },
-  { cat: 'food-pantry', sub: 'cheese', label: 'Cheese & Dairy', parent: 'Food & Pantry' },
-  { cat: 'food-pantry', sub: 'meat', label: 'Meat & Butcher', parent: 'Food & Pantry' },
-  { cat: 'food-pantry', sub: 'chocolate', label: 'Chocolate & Sweets', parent: 'Food & Pantry' },
-  { cat: 'food-pantry', sub: 'pantry', label: 'Pantry Staples', parent: 'Food & Pantry' },
+  { cat: 'food-pantry', sub: 'seeds', label: 'Seeds & Garden', parent: 'Food & Drink' },
+  { cat: 'food-pantry', sub: 'cheese', label: 'Cheese & Dairy', parent: 'Food & Drink' },
+  { cat: 'food-pantry', sub: 'meat', label: 'Meat & Butcher', parent: 'Food & Drink' },
+  { cat: 'food-pantry', sub: 'chocolate', label: 'Chocolate & Sweets', parent: 'Food & Drink' },
+  { cat: 'food-pantry', sub: 'pantry', label: 'Pantry Staples', parent: 'Food & Drink' },
+  { cat: 'food-pantry', sub: 'beer', label: 'Beer', parent: 'Food & Drink' },
 ].map(s => ({
   url: `/${s.cat}/${s.sub}`,
   title: `${s.label} — Worker Owned ${s.parent} | Worker Owned Marketplace`,

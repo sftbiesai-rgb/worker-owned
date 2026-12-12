@@ -6,9 +6,8 @@ import ProductImage from './ProductImage'
 // Short category names for the "More ..." link
 const MORE_LABELS = {
   'Media & Publishing': 'media',
-  'Food & Pantry': 'food',
+  'Food & Drink': 'food & drink',
   'Home Goods & Services': 'home goods',
-  'Beer & Brewing': 'beer',
   'Tech & Software': 'tech',
   'Sporting Goods & Outdoors': 'sporting goods',
 }

@@ -138,7 +138,7 @@ export function searchProducts(query, products, index) {
     .map(r => ({ r, p: products[r.id], head: queryHeads.has(headTerm(products[r.id].title || '')) }))
 
   // Category intent: the sections where the query word is the item itself
-  // (not a brand or color). "honey" -> Food & Pantry, not Mabel + Honey onesies.
+  // (not a brand or color). "honey" -> Food & Drink, not Mabel + Honey onesies.
   const headSections = new Map()
   let headTotal = 0
   for (const it of items) {

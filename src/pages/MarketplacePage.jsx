@@ -10,6 +10,7 @@ import FilterInput from '../components/FilterInput'
 import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
+import { dataUrl } from '../lib/dataUrl'
 
 const PER_PAGE = 60 // keep in sync with BROWSE_PER_PAGE in scripts/split-products.mjs
 const NO_PRODUCTS = []
@@ -44,7 +45,7 @@ function MarketplacePage() {
 
   useEffect(() => {
     if (!section) return
-    fetch(`/data/browse/${section.slug}.json`)
+    fetch(dataUrl(`browse/${section.slug}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => setBrowseIndex({ slug: section.slug, data, missing: false }))
       .catch(() => setBrowseIndex({ slug: section.slug, data: null, missing: true }))
@@ -53,7 +54,7 @@ function MarketplacePage() {
   useEffect(() => {
     if (!section || !view || needsFull || page > view.prebuiltPages) return
     const key = `${section.slug}/${activeSub ? activeSub.slug : 'page'}-${page}`
-    fetch(`/data/browse/${key}.json`)
+    fetch(dataUrl(`browse/${key}.json`))
       .then(r => r.json())
       .then(data => setBrowsePage({ key, data }))
       .catch(() => {})
@@ -61,7 +62,7 @@ function MarketplacePage() {
 
   useEffect(() => {
     if (!section || !needsFull || full.slug === section.slug) return
-    fetch(`/data/products-${section.slug}.json`)
+    fetch(dataUrl(`products-${section.slug}.json`))
       .then(r => r.json())
       .then(list => setFull({ slug: section.slug, list }))
       .catch(() => setFull({ slug: section.slug, list: [] }))

@@ -4,6 +4,7 @@ import { SECTIONS } from '../lib/categories'
 import { PICK_GROUPS, picksTitle } from '../lib/picks'
 import PickRow from '../components/PickRow'
 import Footer from '../components/Footer'
+import { dataUrl } from '../lib/dataUrl'
 
 // 1 column on phones, 2 on tablets, 3 on laptops
 function useColumnCount() {
@@ -43,7 +44,7 @@ export default function PicksPage() {
   const columnCount = useColumnCount()
 
   useEffect(() => {
-    fetch('/data/featured.json')
+    fetch(dataUrl('featured.json'))
       .then(r => r.json())
       .then(setItems)
       .catch(() => setItems([]))

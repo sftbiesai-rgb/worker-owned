@@ -13,6 +13,7 @@ import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import FilterSidebar from '../components/FilterSidebar'
 import SpreadTheWord from '../components/SpreadTheWord'
+import { dataUrl } from '../lib/dataUrl'
 
 
 // The search API gives no progress events, so the bar eases toward 95% over time
@@ -159,7 +160,7 @@ function MarketplaceIndexPage() {
   }, [preloadSearch])
 
   useEffect(() => {
-    fetch('/data/featured.json')
+    fetch(dataUrl('featured.json'))
       .then(r => r.json())
       .then(async items => {
         // Only show picks whose photos load, but never let one slow store hold

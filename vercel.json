@@ -24,6 +24,16 @@
       "source": "/halloween-candy",
       "destination": "/food-pantry/chocolate",
       "permanent": false
+    },
+    {
+      "source": "/beer-brewing",
+      "destination": "/food-pantry/beer",
+      "permanent": true
+    },
+    {
+      "source": "/beer-brewing/:path*",
+      "destination": "/food-pantry/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [

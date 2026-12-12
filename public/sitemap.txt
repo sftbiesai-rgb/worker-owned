@@ -22,11 +22,11 @@ https://www.workerowned.info/apparel/pants
 https://www.workerowned.info/apparel/shirts
 https://www.workerowned.info/apparel/shoes
 https://www.workerowned.info/art-prints
-https://www.workerowned.info/beer-brewing
 https://www.workerowned.info/books
 https://www.workerowned.info/coffee-tea
 https://www.workerowned.info/companies
 https://www.workerowned.info/food-pantry
+https://www.workerowned.info/food-pantry/beer
 https://www.workerowned.info/food-pantry/cheese
 https://www.workerowned.info/food-pantry/chocolate
 https://www.workerowned.info/food-pantry/meat

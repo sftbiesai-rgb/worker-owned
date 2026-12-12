@@ -3,7 +3,7 @@ import { interleaveByStore } from './utils.js'
 export const SECTIONS = [
   { slug: 'coffee-tea',       label: 'Coffee & Tea',          sectionName: 'Coffee & Tea',          title: 'Worker Owned Coffee & Tea Online | Worker Owned Marketplace',                          description: 'Shop worker owned coffee roasters and tea brands online. Cooperatively owned coffee roasted and shipped direct to your door.',              image: 'https://cdn.shopify.com/s/files/1/0262/2413/files/StampedeFairTradeOrganicCoffee.png' },
   { slug: 'media-publishing', label: 'Media & Publishing',    sectionName: 'Media & Publishing',    title: 'Worker Owned Media, News & Publishers Online | Worker Owned Marketplace',              description: 'Read and support worker owned journalism, newsletters, podcasts, and book publishers. Independent media owned by the people who make it.',  image: 'https://cdn.shopify.com/s/files/1/0569/3869/2669/files/getimage_d5cc5bf7-652d-4f27-9f0a-6600b7443adb.jpg' },
-  { slug: 'food-pantry',      label: 'Food & Pantry',         sectionName: 'Food & Pantry',         title: 'Worker Owned Food & Pantry Online | Worker Owned Marketplace',                         description: 'Shop worker owned food brands online. Cooperatively owned nut butters, pickles, chocolate, olive oil, and pantry staples.',                image: 'https://cdn.shopify.com/s/files/1/0251/4242/7745/files/once-again-protein-sunflower-butter-packets-10-count-1250973263.jpg' },
+  { slug: 'food-pantry',      label: 'Food & Drink',         sectionName: 'Food & Drink',         title: 'Worker Owned Food, Beer & Pantry Goods Online | Worker Owned Marketplace',                         description: 'Shop worker owned food and drink online. Nut butters, pickles, chocolate, olive oil, pantry staples, and beer from employee-owned breweries.',                image: 'https://cdn.shopify.com/s/files/1/0251/4242/7745/files/once-again-protein-sunflower-butter-packets-10-count-1250973263.jpg' },
   { slug: 'apparel',          label: 'Apparel',               sectionName: 'Apparel',               title: 'Worker Owned Clothing & Apparel Online | Worker Owned Marketplace',                    description: 'Shop worker owned clothing and apparel brands online. Cooperatively owned, USA-made, fair labor fashion.',                                 image: 'https://cdn.shopify.com/s/files/1/0277/0239/4940/files/Sauron_2x-8.png' },
   { slug: 'art-prints',       label: 'Art & Prints',          sectionName: 'Art & Prints',          title: 'Worker Owned Art Prints & Posters Online | Worker Owned Marketplace',                  description: 'Buy art prints and posters from worker owned artist cooperatives. Political, social movement, and activist art ships worldwide.' },
   { slug: 'books',            label: 'Books',                 sectionName: 'Books',                 title: 'Worker Owned Books & Publishers Online | Worker Owned Marketplace',                    description: 'Shop books from worker owned publishers and cooperatives. Fiction, nonfiction, graphic novels, and more from independent presses.' },
@@ -12,7 +12,6 @@ export const SECTIONS = [
   { slug: 'home-goods',       label: 'Home Goods & Services', sectionName: 'Home Goods & Services', title: 'Worker Owned Home Goods & Services | Worker Owned Marketplace',                        description: 'Shop worker owned home goods and services. Cooperatively made ceramics, textiles, candles, and worker owned home services.',               image: 'https://cdn.shopify.com/s/files/1/0762/3806/1868/files/Wncgwdg3K3.jpg' },
   { slug: 'personal-care',    label: 'Personal Care',         sectionName: 'Personal Care',         title: 'Worker Owned Soap & Personal Care Online | Worker Owned Marketplace',                  description: 'Shop worker owned soaps and personal care products online. Cooperatively made with natural ingredients.',                                  image: 'https://cdn.shopify.com/s/files/1/0579/2369/8848/files/IMG_2523_2.jpg' },
   { slug: 'games',            label: 'Games',                 sectionName: 'Games',                 title: 'Worker Owned Games & Video Games Online | Worker Owned Marketplace',                   description: 'Shop video games, board games, and trading cards from worker owned companies. PS5, Switch, Xbox, and tabletop games.',                     image: 'https://cdn.shopify.com/s/files/1/0465/1991/0550/files/4055FF5688575AF11091603CAB995EBF_1.jpg' },
-  { slug: 'beer-brewing',     label: 'Beer & Brewing',        sectionName: 'Beer & Brewing',        title: 'Worker Owned Breweries & Craft Beer | Worker Owned Marketplace',                       description: 'Find worker owned and cooperatively owned breweries. Craft beer made by and for the workers who brew it.',                                 image: 'https://cdn.shopify.com/s/files/1/0696/0712/9224/files/Spigleau_SQ.png' },
   { slug: 'tech-software',    label: 'Tech & Software',       sectionName: 'Tech & Software',       title: 'Worker Owned Tech & Software | Worker Owned Marketplace',                             description: 'Worker owned technology companies, software co-ops, and platform cooperatives. Tech built by the people who make it.' },
   { slug: 'sporting-goods',   label: 'Sporting Goods',        sectionName: 'Sporting Goods & Outdoors', title: 'Worker Owned Sporting Goods & Outdoors | Worker Owned Marketplace',               description: 'Shop sporting goods and outdoor gear from worker and employee owned companies. Bikes, cycling components, and outdoor equipment.' },
 ]
@@ -61,6 +60,7 @@ export const SUBCATEGORIES = {
     { slug: 'meat', label: 'Meat & Butcher', keywords: ['beef', 'chicken', 'pork', 'meat', 'sausage', 'bacon', 'steak', 'butcher'] },
     { slug: 'chocolate', label: 'Chocolate & Sweets', keywords: ['chocolate', 'candy', 'sweet', 'cocoa', 'truffle', 'toffee', 'fudge', 'caramel'] },
     { slug: 'pantry', label: 'Pantry Staples', keywords: ['olive oil', 'nut butter', 'jam', 'honey', 'spice', 'seasoning', 'sauce', 'vinegar', 'flour', 'grain', 'seaweed', 'kelp'] },
+    { slug: 'beer', label: 'Beer', match: p => isBeer(p) },
   ],
   'personal-care': [
     { slug: 'skin-care', label: 'Skin Care', keywords: ['lotion', 'moisturizer', 'cream', 'sunscreen', 'face wash', 'cleanser', 'serum', 'body butter', 'body wash', 'exfoliat', 'toner', 'skin'] },
@@ -189,6 +189,7 @@ export function productInSubcategory(p, category, sub) {
   if (EXCLUSIVE_SUBCATEGORIES.has(category)) {
     return exclusiveSubcategory(p, SUBCATEGORIES[category]) === sub.slug
   }
+  if (sub.match) return sub.match(p)
   return keywordStartRegex(sub.keywords).test(p.title + ' ' + (p.tags || []).join(' '))
 }
 
@@ -307,12 +308,19 @@ const GAME_GEAR = /\b(cables?|controllers?|chargers?|adapters?|cases?|stands?|me
 const SHOP_MERCH = /\b(t-?shirts?|tees?|hoodies?|sweatshirts?|totes?|stickers?|keychains?|lanyards?|gift cards?|can coolers?|decals?)\b|^donate\b/i
 const isFanGear = p => (p.tags || []).some(t => /^fan shop >/i.test(t))
 
-const BEER_WEAR = /\b(t-?shirts?|shirts?|tees?|hoodies?|hats?|caps?|beanies?|flannel|shacket|crewneck|sweatshirts?|polo|jersey|tanks?|long sleeve|bandana|sunglasses|fanny pack|scarf|mittens?|socks?|stickers?|koozies?|playing cards|lens cloth|tackers?|poop bag|collar|leash|coin|bags?|tops?|ornaments?|toys?|gift cards?)\b/i
-const BAR_GEAR = /\b(glass(es)?|goblet|stein|mugs?|growlers?|tap handles?|bottle openers?|can coolers?|tumblers?|corkscrew|water ?bottles?)\b/i
-const BEER_STYLE = /\b(ipa|ale|lager|stout|porter|pilsner|cider|sour|quad|saison|shandy|hard lemonade|750ml)\b/i
-// Deschutes ships its beer; its beer names (Jubelale, Dissident) don't say "beer".
-const isBeer = p => !BEER_WEAR.test(p.title) && !BAR_GEAR.test(p.title) &&
-  (BEER_STYLE.test(p.title) || (p.store_name === 'Deschutes Brewery' && !/membership|society -|gift card|barrel|staves/i.test(p.title)))
+// Breweries sell more shirts and pint glasses than beer. Their clothing goes to
+// Apparel and the rest of the merch to Home Goods (see split-products), so only
+// beer, cider and wine stay in Food & Drink.
+const BREWERIES = new Set(['Deschutes Brewery', 'Left Hand Brewing Company', 'Odell Brewing Company', 'Harpoon Brewery'])
+const BEER_WEAR = /\b(t-?shirts?|shirts?|tees?|hoodies?|hats?|caps?|beanies?|flannel(?! friday)|shacket|crewneck|sweatshirts?|polo|jersey|tanks?|crop top|long sleeve|bandana|sunglasses|fanny pack|scarf|mittens?|socks?)\b/i
+const BEER_GEAR = /\b(glass(es)?|goblet|stein|mugs?|growlers?|tap handles?|bottle openers?|coolers?|tumblers?|corkscrew|water ?bottles?|cycling bottle|stickers?|koozies?|playing cards|lens cloth|tackers?|poop bag|collar|leash|coin|bags?|ornaments?|toys?|gift cards?|barrel|staves)\b/i
+export function breweryMerchSection(p) {
+  if (!BREWERIES.has(p.store_name)) return null
+  if (BEER_WEAR.test(p.title)) return 'Apparel'
+  return BEER_GEAR.test(p.title) ? 'Home Goods & Services' : null
+}
+// Beer names (Jubelale, Dissident) don't say "beer", so go by the brewery.
+const isBeer = p => BREWERIES.has(p.store_name) && !breweryMerchSection(p) && !/membership|society|wine project/i.test(p.title)
 // Replacement bolts, springs and service kits that bury whole bikes and gear.
 const SMALL_PARTS = /\b(bolts?|screws?|springs?|washers?|bearings?|replacement|service kits?|rebuild kits?|hardware|valve stems?|spacers?|seals?|o-?rings?|end caps?|pistons?|bushings?|knobs?|clamps?|brackets?|adaptors?|adapters?|axles?|lever blades|mounts?)\b/i
 
@@ -327,8 +335,6 @@ const CORE_ITEM = {
   // Records, CDs and tapes before band shirts, posters and slipmats.
   music: p => !MERCH.test((p.title || '').split('/')[0]),
   'movies-tv': p => !MERCH.test((p.title || '').split('/')[0]) && !/sticky note|masking tape/i.test(p.title),
-  // Beer first, then glassware, growlers and tap handles, then apparel.
-  'beer-brewing': p => isBeer(p) ? 0 : BAR_GEAR.test(p.title) ? 1 : 2,
   'sporting-goods': p => !isFanGear(p) && !SMALL_PARTS.test(p.title),
   // Co-op services, then devices, then accessories and team-logo gadgets.
   'tech-software': p => (p.tags || []).includes('service') ? 0 : (TECH_ACCESSORY.test(p.title) || isFanGear(p)) ? 2 : 1,

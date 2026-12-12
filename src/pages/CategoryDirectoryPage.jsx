@@ -7,6 +7,7 @@ import OwnershipBadge from '../components/OwnershipBadge'
 import CategoryTabs from '../components/CategoryTabs'
 import FilterInput from '../components/FilterInput'
 import Footer from '../components/Footer'
+import { dataUrl } from '../lib/dataUrl'
 
 function CategoryDirectoryPage() {
   const { category } = useParams()
@@ -16,7 +17,7 @@ function CategoryDirectoryPage() {
 
   useEffect(() => {
     if (!section) return
-    fetch(`/data/products-${section.slug}.json`)
+    fetch(dataUrl(`products-${section.slug}.json`))
       .then(r => r.json())
       .then(data => {
         const counts = {}

@@ -34,8 +34,8 @@ export const PICKS = {
     '^organic vanilla chai tea', '^organic extreme earl grey', '^rishi lavender mint', '^about coffee - leftist',
   ],
   'food-pantry': [
-    '^creamy organic peanut butter', '^dill pickles$', '^award-winning butter', '^chocolate love$', '^all beef hot dogs', '^everything bagels',
-    '^cacao fruit chocolate bar', "^dark chocolate lover's gift box", '^sauerkraut$', '^saf red instant yeast', '^vermont maple cream', '^pasture raised chicken broth',
+    '^creamy organic peanut butter', '^dill pickles$', '^award-winning butter', '^chocolate love$', '^black butte porter$', '^all beef hot dogs', '^everything bagels',
+    '^cacao fruit chocolate bar', "^dark chocolate lover's gift box", '^sauerkraut$', '^fresh squeezed ipa$', '^saf red instant yeast', '^vermont maple cream', '^pasture raised chicken broth',
     '^frontier co-op adobo seasoning', '^red pepper hot sauce', '^butter pecan$', '^gluten-free pancake mix',
   ],
   games: [
@@ -56,11 +56,6 @@ export const PICKS = {
     'lodge .*cast iron skillet', "^zwilling four star 7-inch chef", "^designer'?s choice", 'sunflower .chocolate cherry',
     '^oxo 3 piece mixing bowl set', '^hydro flask 20 ounce', '^wusthof', '^kong armor bone', '^anchor hocking', '^miracle led', '^maze 65 gallon compost tumbler',
     '^small fork salad set', '^bamboo salt box', '^stainless steel bottle stoppers', 'loose knit scarf',
-  ],
-  'beer-brewing': [
-    '^black butte porter$', '^mirror pond pale ale$', '^fresh squeezed ipa$', '^obsidian stout$', '^jubelale$', '^king crispy pilsner$',
-    '^non-alcoholic fresh squeezed ipa$', '^patagonia provisions organic lager$', '^speigelau ipa glass', '^16oz nitro pub glass', '^64oz insulated growler', '^harpoon ipa willi glass',
-    '^oktoberfest stein', '^winter warmer knit beanie', '^odell western flannel', '^tap handle$',
   ],
   'sporting-goods': [
     '^trek marlin [4-8] ', '^trek fx', '^stock 52 steel gravel royale', '^eebrakes gecko', '^invert enduro$', '^osprey talon 22',

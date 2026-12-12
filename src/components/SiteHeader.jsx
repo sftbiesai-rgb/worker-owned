@@ -6,9 +6,7 @@ import SpreadTheWord from './SpreadTheWord'
 // Shorter names so every category fits on one row on a laptop screen
 const NAV_LABELS = {
   'Media & Publishing': 'Media',
-  'Food & Pantry': 'Food',
   'Home Goods & Services': 'Home',
-  'Beer & Brewing': 'Beer',
   'Tech & Software': 'Tech',
   'Sporting Goods': 'Sports',
 }

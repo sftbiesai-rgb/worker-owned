@@ -7,6 +7,7 @@ import ProductImage from '../components/ProductImage'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import Breadcrumbs from '../components/Breadcrumbs'
+import { dataUrl } from '../lib/dataUrl'
 
 const STORE_BY_SLUG = Object.fromEntries(
   [...marketplaceData].reverse().map(s => [slugify(s.name), s])
@@ -57,7 +58,7 @@ function StoreProductsPage() {
   useEffect(() => {
     if (!entry) return
     // Load section info from store summary to get the display label
-    fetch(`/data/stores/${store}.json`)
+    fetch(dataUrl(`stores/${store}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => {
         const si = (data.sectionIndex || []).find(s => s.slug === section)
@@ -68,7 +69,7 @@ function StoreProductsPage() {
 
   useEffect(() => {
     if (!entry) return
-    fetch(`/data/stores/${store}/${section}-${page}.json`)
+    fetch(dataUrl(`stores/${store}/${section}-${page}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => {
         setProducts(data.products)

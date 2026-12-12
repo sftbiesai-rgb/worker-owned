@@ -4,6 +4,7 @@ import { SECTIONS, hasPopularPicks, mixSmallMakers } from '../lib/categories'
 import CategoryTabs from '../components/CategoryTabs'
 import ProductCard from '../components/ProductCard'
 import Footer from '../components/Footer'
+import { dataUrl } from '../lib/dataUrl'
 
 // Curated picks for one category (edit them in scripts/featured-picks.mjs)
 export default function PopularPicksPage() {
@@ -12,7 +13,7 @@ export default function PopularPicksPage() {
   const [featured, setFeatured] = useState(null)
 
   useEffect(() => {
-    fetch('/data/featured-categories.json')
+    fetch(dataUrl('featured-categories.json'))
       .then(r => r.json())
       .then(setFeatured)
       .catch(() => setFeatured({}))

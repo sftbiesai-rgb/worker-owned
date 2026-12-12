@@ -91,14 +91,13 @@ function SubmitPage() {
                   <option value="Restaurant">Restaurant</option>
                   <option value="Coffee & Tea (online)">Coffee & Tea (online)</option>
                   <option value="Media & Publishing">Media & Publishing</option>
-                  <option value="Food & Pantry">Food & Pantry</option>
+                  <option value="Food & Drink">Food & Drink</option>
                   <option value="Apparel">Apparel</option>
                   <option value="Art & Prints">Art & Prints</option>
                   <option value="Music">Music</option>
                   <option value="Home Goods & Services">Home Goods & Services</option>
                   <option value="Personal Care">Personal Care</option>
                   <option value="Games">Games</option>
-                  <option value="Beer & Brewing">Beer & Brewing</option>
                   <option value="Other">Other</option>
                 </select>
               </div>

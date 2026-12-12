@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { createHash } from 'crypto'
-import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
+import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, breweryMerchSection, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
 import { interleaveByStore, storeKey } from '../src/lib/utils.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -53,8 +53,9 @@ function normalizeTitle(title) {
 const REMAP = {
   'Home & Garden': 'Home Goods & Services',
   'Home Goods': 'Home Goods & Services',
-  'Chocolate & Sweets': 'Food & Pantry',
-  'Food & Pantry': 'Food & Pantry',
+  'Chocolate & Sweets': 'Food & Drink',
+  'Food & Pantry': 'Food & Drink',
+  'Beer & Brewing': 'Food & Drink',
   'Books & Media': 'Books',
   'Sporting Goods': 'Sporting Goods & Outdoors',
   'Beauty & Personal Care': 'Personal Care',
@@ -69,12 +70,12 @@ const REMAP = {
 // that say more than the store-level section does. First matching prefix wins.
 const CATEGORY_PATH_RULES = [
   ['accessories > bath & body', 'Personal Care'],
-  ['home & yard > food & drink', 'Food & Pantry'],
+  ['home & yard > food & drink', 'Food & Drink'],
   ['home & yard > toys & games > game room', 'Sporting Goods & Outdoors'],
   ['home & yard > toys & games > outdoor play', 'Sporting Goods & Outdoors'],
   ['home & yard > toys & games', 'Games'],
-  ['home & yard > outdoor cooking > seasonings, spices & sauces', 'Food & Pantry'],
-  ['home & yard > food processing > seasonings & kits', 'Food & Pantry'],
+  ['home & yard > outdoor cooking > seasonings, spices & sauces', 'Food & Drink'],
+  ['home & yard > food processing > seasonings & kits', 'Food & Drink'],
   ['home & yard > outdoor cooking', 'Home Goods & Services'],
   ['home & yard > electronics', 'Tech & Software'],
 ]
@@ -104,7 +105,7 @@ const MAST_TITLE_RULES = [
   [/\b(cookbooks?|books?|guide|handbook|almanac|calendar)\b/i, 'Books'],
   [/\b(toys?|putty|slinky|puzzles?|playing cards|kites?|yo-?yo)\b/i, 'Games'],
   [/\b(knife|knives|axe|hatchet|flashlights?|headlamps?|tents?|hammocks?|trekking|hiking|poles?|carabiners?|stoves?|coolers?|compass|whistle|sharpeners?|multi-?tool|maps?|binoculars?|fishing)\b/i, 'Sporting Goods & Outdoors'],
-  [/\b(pancake|mix|preserves|grits|salsa|gum|mints|cornmeal)\b/i, 'Food & Pantry'],
+  [/\b(pancake|mix|preserves|grits|salsa|gum|mints|cornmeal)\b/i, 'Food & Drink'],
   [/\b(cologne|perfume|razor|shave|lip balm)\b/i, 'Personal Care'],
 ]
 
@@ -115,14 +116,13 @@ const SECTIONS = {
   'Media & Publishing': 'media-publishing',
   'Books': 'books',
   'Movies & TV': 'movies-tv',
-  'Food & Pantry': 'food-pantry',
+  'Food & Drink': 'food-pantry',
   'Apparel': 'apparel',
   'Art & Prints': 'art-prints',
   'Music': 'music',
   'Home Goods & Services': 'home-goods',
   'Personal Care': 'personal-care',
   'Games': 'games',
-  'Beer & Brewing': 'beer-brewing',
   'Tech & Software': 'tech-software',
   'Sporting Goods & Outdoors': 'sporting-goods',
 }
@@ -136,7 +136,7 @@ const SECTIONS = {
 const PRODUCT_CATEGORY_RULES = [
   { match: /\b(multivitamins?|vitamins?|multi ?gummies|gummies(?![^]*\bcandy)|dietary|wound|dressings|elderberry|immune|supplements?|probiotics?|omega|calcium|zinc|magnesium|biotin|melatonin|collagen|fiber|medicines?|ear candles?|tylenol|advil|ibuprofen|aspirin|antacids?|allergy|cough|pain relief|first aid|bandages?|gauze|thermometers?)\b/i, section: 'Personal Care' },
   { match: /\b(mugs?|tumblers?|cups?|(shot|wine|pint|drinking) glass(es)?|glassware|plates?|bowls?|cast iron|skillets?|pans?|dutch ovens?|candles?|candle holders?|ornaments?|magnets?|stickers?|signs?|frames?|coasters?|towels?|blankets?|pillows?|vases?|planters?|decor)\b/i, section: 'Home Goods & Services' },
-  { match: /\b(cand(y|ies)|gumm(y|ies)|chocolates?|pez|snacks?|jerky|cookies?|fudge|jams?|jell(y|ies)|honey|sauces?|seasonings?|spices?|syrups?|maple (syrup|cream|candy|sugar)|butter|pretzels?|chips|popcorn|salt|sugar|pickles?|relish|mustard|dressing|vinegar|nuts|trail mix|granola|cereal|food|baking|flour|olive oil|bbq|rubs?|marinades?|coffee|teas?)\b/i, section: 'Food & Pantry' },
+  { match: /\b(cand(y|ies)|gumm(y|ies)|chocolates?|pez|snacks?|jerky|cookies?|fudge|jams?|jell(y|ies)|honey|sauces?|seasonings?|spices?|syrups?|maple (syrup|cream|candy|sugar)|butter|pretzels?|chips|popcorn|salt|sugar|pickles?|relish|mustard|dressing|vinegar|nuts|trail mix|granola|cereal|food|baking|flour|olive oil|bbq|rubs?|marinades?|coffee|teas?)\b/i, section: 'Food & Drink' },
   { match: /\b(soaps?|lotions?|creams?|shampoos?|conditioners?|balms?|lip (balm|gloss|butter)|sunscreen|deodorants?|bath|body wash|moisturi\w+|cleansers?|serums?|toners?|face wash|skin ?care|shav(e|ing))\b/i, section: 'Personal Care' },
   { match: /\b(toys?|games?|puzzles?|dolls?|stuffed|plush|lego|playsets?|action figures?)\b/i, section: 'Games' },
   { match: /\b(books?|journals?|notebooks?|novels?)\b/i, section: 'Books' },
@@ -337,7 +337,7 @@ if (collectiblesMoved > 0) console.log(`Moved ${collectiblesMoved} fan collectib
 const COFFEE_STORES = new Set(['Gimme! Coffee', 'Just Us! Coffee Roasters'])
 let coffeeMoved = 0
 for (const p of products) {
-  if (COFFEE_STORES.has(p.store_name) && p.site_section === 'Food & Pantry') {
+  if (COFFEE_STORES.has(p.store_name) && p.site_section === 'Food & Drink') {
     p.site_section = 'Coffee & Tea'
     coffeeMoved++
   }
@@ -363,6 +363,16 @@ if (recategorized > 0) {
   console.log(`Recategorized ${recategorized} products from multi-category stores`)
 }
 
+let breweryMerchMoved = 0
+for (const p of products) {
+  const section = breweryMerchSection(p)
+  if (section && p.site_section !== section) {
+    p.site_section = section
+    breweryMerchMoved++
+  }
+}
+if (breweryMerchMoved > 0) console.log(`Moved ${breweryMerchMoved} brewery shirts, glasses and merch out of Food & Drink`)
+
 let apparelMoved = 0
 for (const p of products) {
   if (p.site_section !== 'Apparel') continue
@@ -381,7 +391,7 @@ for (const p of products) {
 }
 if (apparelMoved > 0) console.log(`Moved ${apparelMoved} non-clothing products out of Apparel`)
 
-if (idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0) {
+if (idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0 || breweryMerchMoved > 0) {
   writeFileSync(resolve(root, 'public/data/products.json'), JSON.stringify(products))
 }
 
