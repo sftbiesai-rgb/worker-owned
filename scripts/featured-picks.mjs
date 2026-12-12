@@ -1,4 +1,4 @@
-// Curated "popular picks" shown at the top of category pages. Each pick is a
+// Curated "popular picks" shown on each category's /popular page. Each pick is a
 // case-insensitive regex tested against product titles (Bull Moose and Zia
 // titles look like "Artist/Album@Format"). build-category-featured.mjs picks
 // the best in-stock match for each one. Edit these lists to change the picks.

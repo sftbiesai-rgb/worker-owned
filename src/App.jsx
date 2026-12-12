@@ -9,6 +9,7 @@ import StoreDetailPage from './pages/StoreDetailPage.jsx'
 import StoreProductsPage from './pages/StoreProductsPage.jsx'
 import CompaniesPage from './pages/CompaniesPage.jsx'
 import CategoryDirectoryPage from './pages/CategoryDirectoryPage.jsx'
+import PopularPicksPage from './pages/PopularPicksPage.jsx'
 import AlternativesPage from './pages/AlternativesPage.jsx'
 import WhatIsCoopPage from './pages/WhatIsCoopPage.jsx'
 import CoffeeCityPage from './pages/CoffeeCityPage.jsx'
@@ -43,6 +44,7 @@ export default function App() {
       <Route path="/marketplace/*" element={<Navigate to="/" replace />} />
       {/* Catch-all category routes must come AFTER all named routes */}
       <Route path="/:category/directory" element={<CategoryDirectoryPage />} />
+      <Route path="/:category/popular" element={<PopularPicksPage />} />
       <Route path="/:category/:subcategory" element={<MarketplacePage />} />
       <Route path="/:category" element={<MarketplacePage />} />
     </Routes>

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { SECTIONS, hasPopularPicks } from '../src/lib/categories.js'
 
 function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -295,6 +296,14 @@ const subcategoryRoutes = [
 }))
 
 routes.push(...subcategoryRoutes)
+
+// Popular picks pages (titles match src/pages/PopularPicksPage.jsx)
+routes.push(...SECTIONS.filter(s => hasPopularPicks(s.slug)).map(s => ({
+  url: `/${s.slug}/popular`,
+  title: `Popular Picks: ${s.label} | Worker Owned Marketplace`,
+  description: `Popular ${s.label.toLowerCase()} picks from worker cooperatives and employee-owned companies.`,
+  canonical: `https://www.workerowned.info/${s.slug}/popular`,
+})))
 
 // Dynamically generate store routes from marketplace.json
 const marketplaceData = JSON.parse(readFileSync(resolve(root, 'src/data/marketplace.json'), 'utf-8'))

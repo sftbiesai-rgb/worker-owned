@@ -17,6 +17,10 @@ export const SECTIONS = [
   { slug: 'sporting-goods',   label: 'Sporting Goods',        sectionName: 'Sporting Goods & Outdoors', title: 'Worker Owned Sporting Goods & Outdoors | Worker Owned Marketplace',               description: 'Shop sporting goods and outdoor gear from worker and employee owned companies. Bikes, cycling components, and outdoor equipment.' },
 ]
 
+// These two have no curated list in scripts/featured-picks.mjs, so no tab
+const NO_POPULAR_PICKS = new Set(['media-publishing', 'art-prints'])
+export const hasPopularPicks = (slug) => !NO_POPULAR_PICKS.has(slug)
+
 export const SECTION_SLUGS = Object.fromEntries(
   SECTIONS.map(s => [s.sectionName, s.slug])
 )

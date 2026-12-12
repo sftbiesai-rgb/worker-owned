@@ -2,8 +2,11 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl, dedupeByUrl, interleaveByStore, storeKey } from '../lib/utils'
-import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, isApparelUnmatched, mixSmallMakers } from '../lib/categories'
+import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, isApparelUnmatched } from '../lib/categories'
+import { filterPlaceholder } from '../lib/filterExamples'
 import OwnershipBadge from '../components/OwnershipBadge'
+import CategoryTabs from '../components/CategoryTabs'
+import FilterInput from '../components/FilterInput'
 import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
@@ -26,7 +29,6 @@ function MarketplacePage() {
   const [filter, setFilter] = useState('')
   const [activeFilter, setActiveFilter] = useState(null)
   const [gender, setGender] = useState(null)
-  const [featured, setFeatured] = useState({})
   const categoryFilters = FILTERS[category] || null
 
   const products = full.slug === category ? full.list : NO_PRODUCTS
@@ -64,13 +66,6 @@ function MarketplacePage() {
       .then(list => setFull({ slug: section.slug, list }))
       .catch(() => setFull({ slug: section.slug, list: [] }))
   }, [section, needsFull, full.slug])
-
-  useEffect(() => {
-    fetch('/data/featured-categories.json')
-      .then(r => r.json())
-      .then(setFeatured)
-      .catch(() => {})
-  }, [])
 
   useEffect(() => {
     if (!section) return
@@ -151,9 +146,6 @@ function MarketplacePage() {
   const paged = prebuilt || sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE)
   const productCount = prebuilt || (!loaded && view) ? view.total : filtered.length
   const ready = !!prebuilt || loaded
-
-  const showFeatured = !activeSub && !filter && !activeFilter && !gender && page === 1
-  const featuredPicks = showFeatured ? mixSmallMakers(featured[category] || []).slice(0, 12) : []
 
   // Companies listed under this category, plus any store with products in it.
   const productStores = new Set(loaded ? sectionProducts.map(p => storeKey(p.store_url)) : index?.stores || [])
@@ -240,26 +232,10 @@ function MarketplacePage() {
 
         </div>
 
-        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 py-3 mb-3 flex justify-center items-center gap-0 text-sm font-bold uppercase tracking-wide">
-          <span className="text-[#9B0620]">Products</span>
-          <span className="text-gray-300 mx-2">|</span>
-          <Link to={`/${category}/directory`} className="text-[#003580] hover:text-[#002660] transition-colors">Directory</Link>
-        </div>
-
-        {/* Popular picks: only on the unfiltered first page */}
-        {featuredPicks.length > 0 && (
-          <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
-            <h2 className="text-sm font-bold text-gray-700 mb-3">Popular picks</h2>
-            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-              {featuredPicks.map(p => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        )}
+        <CategoryTabs category={category} active="products" />
 
         {/* Products grid */}
-        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5 mb-3">
+        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 sm:px-6 py-5 mb-3">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-gray-700">{activeSub ? activeSub.label : section.label}</h2>
             <p className="text-xs text-gray-400">
@@ -267,12 +243,11 @@ function MarketplacePage() {
             </p>
           </div>
           {(view ? view.total : subFiltered.length) > 20 && (
-            <input
-              type="text"
+            <FilterInput
               value={filter}
-              onChange={e => { setFilter(e.target.value); setPage(1) }}
-              placeholder={`Filter ${(activeSub ? activeSub.label : section.label).toLowerCase()}…`}
-              className="w-full mb-4 px-3 py-2 text-sm border border-[#003580]/40 rounded-lg bg-white focus:outline-none focus:border-[#003580] focus:ring-1 focus:ring-[#003580] placeholder-gray-500"
+              onChange={v => { setFilter(v); setPage(1) }}
+              placeholder={filterPlaceholder(category, activeSub?.slug)}
+              label={`Filter ${activeSub ? activeSub.label : section.label}`}
             />
           )}
 

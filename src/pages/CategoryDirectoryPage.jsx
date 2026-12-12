@@ -4,6 +4,8 @@ import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl, dedupeByUrl, storeKey } from '../lib/utils'
 import { SECTIONS } from '../lib/categories'
 import OwnershipBadge from '../components/OwnershipBadge'
+import CategoryTabs from '../components/CategoryTabs'
+import FilterInput from '../components/FilterInput'
 import Footer from '../components/Footer'
 
 function CategoryDirectoryPage() {
@@ -95,20 +97,15 @@ function CategoryDirectoryPage() {
 
         </div>
 
-        <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 py-3 mb-3 flex justify-center items-center gap-0 text-sm font-bold uppercase tracking-wide">
-          <Link to={`/${category}`} className="text-[#9B0620] hover:text-[#700518] transition-colors">Products</Link>
-          <span className="text-gray-300 mx-2">|</span>
-          <span className="text-[#003580]">Directory</span>
-        </div>
+        <CategoryTabs category={category} active="directory" />
 
         <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
           {entries.length > 10 && (
-            <input
-              type="text"
+            <FilterInput
               value={filter}
-              onChange={e => setFilter(e.target.value)}
+              onChange={setFilter}
               placeholder={`Filter ${section.label.toLowerCase()} companies…`}
-              className="w-full mb-4 px-3 py-2 text-sm border border-[#003580]/40 rounded-lg bg-white focus:outline-none focus:border-[#003580] focus:ring-1 focus:ring-[#003580] placeholder-gray-500"
+              label={`Filter ${section.label} companies`}
             />
           )}
 
