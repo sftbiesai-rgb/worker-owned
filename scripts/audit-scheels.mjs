@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Compares our Scheels listings with a fresh scrape and drops the dead ones.
+// 1. node scripts/scheels-api-search.mjs --dry-run   (~45 min, saves a checkpoint)
+// 2. node scripts/audit-scheels.mjs                  (report only)
+// 3. node scripts/audit-scheels.mjs --write          (apply to products.json)
+// Keeps our section assignments and updates prices; removes anything that is no
+// longer in stock online. New products are counted but not added.
+import { readFileSync, writeFileSync } from 'fs'
+
+const WRITE = process.argv.includes('--write')
+const FILE = new URL('../public/data/products.json', import.meta.url)
+const FEATURED = new URL('../public/data/featured.json', import.meta.url)
+const cp = JSON.parse(readFileSync('/tmp/scheels-api-checkpoint.json', 'utf8'))
+const ageHours = (Date.now() - new Date(cp.timestamp)) / 36e5
+const fresh = new Map(cp.products.filter(p => p.title && p.price).map(p => [`166-scheels-${p.objectID}`, p]))
+const all = JSON.parse(readFileSync(FILE, 'utf8'))
+const ours = all.filter(p => p.store_name === 'Scheels All Sports')
+const dead = new Set(ours.filter(p => !fresh.has(p.id)).map(p => p.id))
+const ourIds = new Set(ours.map(p => p.id))
+let repriced = 0
+for (const p of ours) {
+  const f = fresh.get(p.id)
+  if (!f) continue
+  const price = String(f.salePrice || f.price)
+  if (price !== p.price) { p.price = price; repriced++ }
+}
+console.log(`Fresh scrape: ${fresh.size} products, ${ageHours.toFixed(1)}h old`)
+console.log(`Ours: ${ours.length} | dead: ${dead.size} (${(100 * dead.size / ours.length).toFixed(1)}%) | price changes: ${repriced} | new on Scheels: ${[...fresh.keys()].filter(id => !ourIds.has(id)).length}`)
+console.log('Dead featured picks:', JSON.parse(readFileSync(FEATURED, 'utf8')).filter(p => dead.has(p.id)).map(p => `${p.pick}: ${p.title}`))
+if (WRITE) {
+  // A partial scrape would look like mass deletions
+  if (ageHours > 48 || fresh.size < 80000) { console.error('Refusing to write: the scrape is old or incomplete'); process.exit(1) }
+  writeFileSync(FILE, JSON.stringify(all.filter(p => !dead.has(p.id))))
+  console.log('Wrote products.json')
+}

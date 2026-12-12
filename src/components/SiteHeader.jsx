@@ -88,7 +88,6 @@ export default function SiteHeader() {
 
       <nav aria-label="Categories" className="bg-[#1b355c]">
         <div className="max-w-[1600px] mx-auto px-4 flex gap-x-1 overflow-x-auto whitespace-nowrap text-[13px] lg:justify-between lg:gap-x-0">
-          <Link to="/" className={`px-2 lg:px-1 xl:px-2 py-2 shrink-0 rounded-sm hover:bg-[#9B0620] transition-colors ${onHome ? 'font-bold' : ''}`}>All</Link>
           {SECTIONS.map(s => (
             <Link
               key={s.slug}

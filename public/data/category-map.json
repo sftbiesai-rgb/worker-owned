@@ -237,7 +237,7 @@
     },
     "apparel": {
       "label": "Apparel",
-      "count": 54236,
+      "count": 54232,
       "storeCount": 17,
       "stores": [
         {
@@ -947,5 +947,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "225dd0a06f2d"
+  "version": "6b6f2911d798"
 }
