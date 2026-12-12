@@ -102,7 +102,7 @@
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
     // Error pages that still carry product markup ("Product not found")
-    if (product && /^(product |page )?not found|^404\b|^sorry|unavailable$/i.test(product.title.trim())) product = null
+    if (product && /^(product |page )?not found|^404\b|^sorry|unavailable$|^(we )?(couldn|can|could ?no|can ?no).{0,2}t find (this|that|the|your) (page|item|product)/i.test(product.title.trim())) product = null
     if (!product || !product.title) {
       if (lastSent) {
         lastSent = null
