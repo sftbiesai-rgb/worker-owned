@@ -45,7 +45,7 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 1043,
+      "count": 921,
       "storeCount": 18,
       "stores": [
         {
@@ -57,28 +57,92 @@
           "ownershipType": "worker co-op"
         },
         {
-          "name": "Dean's Beans Organic Coffee",
-          "ownershipType": "worker co-op"
-        },
-        {
           "name": "Just Us! Coffee Roasters",
           "ownershipType": "worker co-op"
         },
         {
-          "name": "Gimme Coffee Cooperative",
+          "name": "Dean's Beans Organic Coffee",
           "ownershipType": "worker co-op"
         },
         {
           "name": "Frontier Co-op",
           "ownershipType": "member co-op (retailers as members)"
+        },
+        {
+          "name": "Gimme Coffee Cooperative",
+          "ownershipType": "worker co-op"
         }
       ],
       "url": "/coffee-tea"
     },
+    "home-goods": {
+      "label": "Home Goods & Services",
+      "count": 23251,
+      "storeCount": 44,
+      "stores": [
+        {
+          "name": "Scheels All Sports",
+          "ownershipType": "ESOP"
+        },
+        {
+          "name": "Mast General Store",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Artisans Cooperative",
+          "ownershipType": "multi-stakeholder co-op"
+        },
+        {
+          "name": "Gardener's Supply Company",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Best Brushes",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Thrifty White Pharmacy",
+          "ownershipType": "ESOP"
+        }
+      ],
+      "url": "/home-goods"
+    },
+    "apparel": {
+      "label": "Apparel",
+      "count": 54769,
+      "storeCount": 48,
+      "stores": [
+        {
+          "name": "Scheels All Sports",
+          "ownershipType": "ESOP"
+        },
+        {
+          "name": "Tradehome Shoes",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Mast General Store",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Eileen Fisher",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Dansko",
+          "ownershipType": "employee-owned"
+        },
+        {
+          "name": "Landry's Bicycles",
+          "ownershipType": "employee-owned"
+        }
+      ],
+      "url": "/apparel"
+    },
     "food-pantry": {
       "label": "Food & Drink",
-      "count": 4845,
-      "storeCount": 19,
+      "count": 4892,
+      "storeCount": 22,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -109,13 +173,9 @@
     },
     "media-publishing": {
       "label": "Media & Publishing",
-      "count": 109,
-      "storeCount": 22,
+      "count": 25,
+      "storeCount": 21,
       "stores": [
-        {
-          "name": "RADIX",
-          "ownershipType": "worker co-op"
-        },
         {
           "name": "Strange Matters Magazine",
           "ownershipType": "worker co-op"
@@ -135,14 +195,18 @@
         {
           "name": "Aftermath",
           "ownershipType": "worker co-op"
+        },
+        {
+          "name": "Hell Gate",
+          "ownershipType": "worker co-op"
         }
       ],
       "url": "/media-publishing"
     },
     "books": {
       "label": "Books",
-      "count": 53159,
-      "storeCount": 18,
+      "count": 52666,
+      "storeCount": 22,
       "stores": [
         {
           "name": "Microcosm Publishing",
@@ -171,42 +235,10 @@
       ],
       "url": "/books"
     },
-    "home-goods": {
-      "label": "Home Goods & Services",
-      "count": 22509,
-      "storeCount": 27,
-      "stores": [
-        {
-          "name": "Scheels All Sports",
-          "ownershipType": "ESOP"
-        },
-        {
-          "name": "Mast General Store",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Artisans Cooperative",
-          "ownershipType": "multi-stakeholder co-op"
-        },
-        {
-          "name": "Gardener's Supply Company",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Best Brushes",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Handwork — Ithaca's Artisan Cooperative",
-          "ownershipType": "worker co-op"
-        }
-      ],
-      "url": "/home-goods"
-    },
     "sporting-goods": {
       "label": "Sporting Goods & Outdoors",
-      "count": 56129,
-      "storeCount": 6,
+      "count": 56104,
+      "storeCount": 7,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -235,42 +267,10 @@
       ],
       "url": "/sporting-goods"
     },
-    "apparel": {
-      "label": "Apparel",
-      "count": 54466,
-      "storeCount": 30,
-      "stores": [
-        {
-          "name": "Scheels All Sports",
-          "ownershipType": "ESOP"
-        },
-        {
-          "name": "Tradehome Shoes",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Mast General Store",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Eileen Fisher",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Dansko",
-          "ownershipType": "employee-owned"
-        },
-        {
-          "name": "Landry's Bicycles",
-          "ownershipType": "employee-owned"
-        }
-      ],
-      "url": "/apparel"
-    },
     "personal-care": {
       "label": "Personal Care",
-      "count": 6207,
-      "storeCount": 12,
+      "count": 5468,
+      "storeCount": 14,
       "stores": [
         {
           "name": "Thrifty White Pharmacy",
@@ -301,8 +301,8 @@
     },
     "games": {
       "label": "Games",
-      "count": 5912,
-      "storeCount": 15,
+      "count": 6206,
+      "storeCount": 16,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -333,8 +333,8 @@
     },
     "tech-software": {
       "label": "Tech & Software",
-      "count": 7113,
-      "storeCount": 15,
+      "count": 7156,
+      "storeCount": 18,
       "stores": [
         {
           "name": "Markertek",
@@ -345,27 +345,27 @@
           "ownershipType": "ESOP"
         },
         {
+          "name": "Thrifty White Pharmacy",
+          "ownershipType": "ESOP"
+        },
+        {
           "name": "AVID Products",
           "ownershipType": "ESOP"
         },
         {
-          "name": "508.dev",
-          "ownershipType": "worker co-op"
+          "name": "Bull Moose",
+          "ownershipType": "employee-owned"
         },
         {
-          "name": "JMP.chat",
-          "ownershipType": "worker co-op"
-        },
-        {
-          "name": "Agaric",
-          "ownershipType": "worker co-op"
+          "name": "Mast General Store",
+          "ownershipType": "employee-owned"
         }
       ],
       "url": "/tech-software"
     },
     "music": {
       "label": "Music",
-      "count": 14419,
+      "count": 14013,
       "storeCount": 4,
       "stores": [
         {
@@ -389,19 +389,39 @@
     },
     "art-prints": {
       "label": "Art & Prints",
-      "count": 126,
-      "storeCount": 1,
+      "count": 431,
+      "storeCount": 7,
       "stores": [
+        {
+          "name": "Microcosm Publishing",
+          "ownershipType": "worker-owned"
+        },
         {
           "name": "PM Press",
           "ownershipType": "worker co-op"
+        },
+        {
+          "name": "Handwork — Ithaca's Artisan Cooperative",
+          "ownershipType": "worker co-op"
+        },
+        {
+          "name": "Artisans Cooperative",
+          "ownershipType": "multi-stakeholder co-op"
+        },
+        {
+          "name": "RADIX",
+          "ownershipType": "worker co-op"
+        },
+        {
+          "name": "Deutsche Optik",
+          "ownershipType": "employee-owned"
         }
       ],
       "url": "/art-prints"
     },
     "movies-tv": {
       "label": "Movies & TV",
-      "count": 4728,
+      "count": 4862,
       "storeCount": 3,
       "stores": [
         {
@@ -923,5 +943,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "c9808f2fb9b6"
+  "version": "9d0595d84b39"
 }

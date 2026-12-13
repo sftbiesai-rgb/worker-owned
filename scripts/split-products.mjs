@@ -5,6 +5,7 @@ import { createHash } from 'crypto'
 import { SUBCATEGORIES, SECTION_SLUGS, productInSubcategory, browseOrder, breweryMerchSection, stockTiers, apparelBrowseOrder, isApparelUnmatched } from '../src/lib/categories.js'
 import { interleaveByStore, storeKey } from '../src/lib/utils.js'
 import { sectionForFood, isFeeListing } from './food-sections.mjs'
+import { sectionForMisfiled } from './merch-sections.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = resolve(__dirname, '..')
@@ -425,7 +426,18 @@ for (const p of products) {
 }
 if (apparelMoved > 0) console.log(`Moved ${apparelMoved} non-clothing products out of Apparel`)
 
-if (idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0 || breweryMerchMoved > 0 || foodMoved > 0 || feesRemoved > 0) {
+// Runs last so it has the final say over the store and keyword rules above.
+let misfiledMoved = 0
+for (const p of products) {
+  const section = sectionForMisfiled(p)
+  if (section && section !== p.site_section) {
+    p.site_section = section
+    misfiledMoved++
+  }
+}
+if (misfiledMoved > 0) console.log(`Moved ${misfiledMoved} misfiled products (merch, toys, supplies) to the right category`)
+
+if (misfiledMoved > 0 || idsAdded > 0 || remapped > 0 || servicesAdded > 0 || mediaMoved > 0 || coffeeMoved > 0 || collectiblesMoved > 0 || pathRemapped > 0 || recategorized > 0 || apparelMoved > 0 || breweryMerchMoved > 0 || foodMoved > 0 || feesRemoved > 0) {
   writeFileSync(resolve(root, 'public/data/products.json'), JSON.stringify(products))
 }
 

@@ -7,7 +7,7 @@ const EXAMPLES = {
   'coffee-tea/coffee': 'decaf, espresso, dark roast',
   'coffee-tea/tea': 'matcha, chai, green',
   'coffee-tea/chocolate': 'dark, cocoa, bar',
-  'media-publishing': 'news, magazine, mug',
+  'media-publishing': 'news, magazine, podcast',
   'food-pantry': 'bread, cheese, cookies',
   'food-pantry/seeds': 'tomato, lettuce, herb',
   'food-pantry/cheese': 'cheddar, butter, cream',

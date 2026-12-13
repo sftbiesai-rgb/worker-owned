@@ -118,7 +118,6 @@ export const SUBCATEGORIES = {
   ],
   'media-publishing': [
     { slug: 'news-journalism', label: 'News & Journalism', keywords: ['news-subscription'] },
-    { slug: 'maps-prints', label: 'Maps & Prints', keywords: ['map', 'poster', 'print', 'wall map', 'sticker', 'patch', 'button'] },
   ],
 }
 
