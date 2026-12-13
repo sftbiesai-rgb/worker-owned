@@ -460,12 +460,14 @@ function MarketplaceIndexPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                 {featured.map((col, i) => col.length > 0 && (
                   <section key={PICK_GROUPS[i].slug} className="bg-white rounded-sm px-4.5 py-4 min-w-0 flex flex-col">
-                    <h2 className="text-xl font-bold tracking-tight text-[#0b1f3a] mb-3">{PICK_GROUPS[i].label}</h2>
+                    <h2 className="text-xl font-bold tracking-tight text-[#0b1f3a] mb-3">
+                      <Link to={`/picks/${PICK_GROUPS[i].slug}`} className="hover:text-[#9B0620] transition-colors">{PICK_GROUPS[i].label}</Link>
+                    </h2>
                     <div className="divide-y divide-gray-200">
                       {col.map(p => <PickRow key={p.id} product={p} />)}
                     </div>
-                    <Link to={`/picks/${PICK_GROUPS[i].slug}`} className="mt-auto pt-4 pb-0.5 text-sm font-semibold text-[#003580] hover:text-[#9B0620] transition-colors">
-                      {PICK_GROUPS[i].allLabel}
+                    <Link to={`/picks/${PICK_GROUPS[i].slug}`} aria-label={`See More: ${PICK_GROUPS[i].label}`} className="mt-auto pt-4 pb-0.5 text-sm font-semibold text-[#003580] hover:text-[#9B0620] transition-colors">
+                      See More
                     </Link>
                   </section>
                 ))}
