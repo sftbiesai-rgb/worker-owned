@@ -78,11 +78,13 @@ async function getMode() {
   return ['on', 'silent', 'off'].includes(s.mode) ? s.mode : !s.enabled ? 'off' : !s.animate ? 'silent' : 'on'
 }
 
+let pageTabId = null // the tab this popup is about
 async function init() {
   const mode = await getMode()
   showMode(mode)
   if (mode === 'off') return showState('state-off')
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  pageTabId = tab?.id ?? null
   const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
 
   if (!result) return checkNow(tab)
@@ -101,6 +103,7 @@ async function checkNow(tab) {
     chrome.storage.session.onChanged.removeListener(listen)
     // In On mode a strong match opens right away, like clicking a lit icon
     if (result.strong && result.openUrl && currentMode === 'on') {
+      countClick(tab.id)
       chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
       return window.close()
     }
@@ -116,6 +119,18 @@ async function checkNow(tab) {
   const now = (await chrome.storage.session.get(key))[key]
   if (now) done(now)
 }
+
+// Anonymous daily counts (see lib/counts.js)
+function countClick(tabId) {
+  chrome.runtime.sendMessage({ action: 'countClick', tabId }).catch(() => {})
+}
+const share = document.getElementById('share-counts')
+chrome.storage.sync.get({ shareCounts: true }).then(s => { share.checked = s.shareCounts })
+share.addEventListener('change', () => chrome.storage.sync.set({ shareCounts: share.checked }))
+document.getElementById('state-product').addEventListener('click', (e) => {
+  // Sent right away: the popup closes as the link opens
+  if (e.target.closest('a') && pageTabId != null) countClick(pageTabId)
+})
 
 function showIdle() {
   showState('state-idle')

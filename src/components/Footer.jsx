@@ -14,6 +14,7 @@ export default function Footer({ showSources = false }) {
           <Link to="/guides/alternatives" className={link}>Alternatives guide</Link>
           <Link to="/guides/what-is-a-worker-cooperative" className={link}>What is a worker co-op?</Link>
           <Link to="/faq" className={link}>FAQ</Link>
+          <Link to="/privacy" className={link}>Privacy</Link>
           <Link to="/contact" className={link}>Contact</Link>
         </nav>
         {showSources && (

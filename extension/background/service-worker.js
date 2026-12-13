@@ -9,6 +9,7 @@
 //   nothing       -> no badge
 
 import { findMatches, SITE } from '../lib/match.js'
+import { countCheck, countClick, sendCounts } from '../lib/counts.js'
 
 const API = `${SITE}/api/search`
 const MAP_URL = `${SITE}/data/category-map.json`
@@ -252,6 +253,8 @@ async function handleProduct(tabId, product, pageUrl) {
   if (!current) return
   if (mode === 'off') return clearTab(tabId) // switched off while we searched
   await showResult(tabId, result)
+  countCheck(result, mode)
+  sendCounts()
   const top = result.matches[0]
   report(tabId, {
     outcome: result.strong ? (result.kind === 'item' ? 'green' : 'orange') : result.matches.length ? 'popup' : 'quiet',
@@ -318,6 +321,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
   const tabId = sender.tab?.id
+  if (message.action === 'countClick') return void modeReady.then(() => countClick(message.tabId, mode))
   if (message.action === 'logClick') {
     // Only on pages with a product: links clicked elsewhere aren't logged
     const key = 'tab_' + message.tabId
@@ -337,6 +341,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   const result = (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
   if (result?.openUrl) {
     chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
+    modeReady.then(() => countClick(tab.id, mode))
     logResult(tab.id, { outcome: 'clicked', via: 'icon', title: result.product?.title || null, open: result.openUrl })
   }
 })
@@ -367,6 +372,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 // Old per-product results pile up in local storage; prune once a day
 chrome.runtime.onStartup.addListener(async () => {
+  modeReady.then(() => { if (mode !== 'off') sendCounts() })
   const all = await chrome.storage.local.get(null)
   const stale = Object.keys(all).filter(k => k.startsWith('r_') && Date.now() - all[k].timestamp > RESULT_TTL)
   if (stale.length) await chrome.storage.local.remove(stale)

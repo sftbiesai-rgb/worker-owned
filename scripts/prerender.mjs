@@ -170,6 +170,12 @@ const routes = [
   { url: '/tech-software/directory', title: 'Tech & Software Companies — Worker Owned Directory', description: 'Browse all worker and employee owned tech and software companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/tech-software/directory' },
   { url: '/sporting-goods/directory', title: 'Sporting Goods Companies — Worker Owned Directory', description: 'Browse all worker and employee owned sporting goods companies. Directory of cooperatives and employee-owned businesses.', canonical: 'https://www.workerowned.info/sporting-goods/directory' },
   {
+    url: '/privacy',
+    title: 'Privacy | Worker Owned',
+    description: 'What workerowned.info and the Worker Owned browser extension send and keep, and how to turn it off.',
+    canonical: 'https://www.workerowned.info/privacy',
+  },
+  {
     url: '/guides/alternatives',
     title: 'Worker-Owned Alternatives to Amazon, Etsy & More | Worker Owned Marketplace',
     description: 'Skip Amazon and Etsy. Shop worker-owned and employee-owned stores for outdoor gear, music, books, shoes, pharmacy, groceries, and more. Every purchase supports worker ownership.',
