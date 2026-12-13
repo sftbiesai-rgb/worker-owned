@@ -560,7 +560,7 @@ const tagDict = [...tagFreq.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]
 const tagToId = new Map(tagDict.map((t, i) => [t, i]))
 
 // Full product data — used to hydrate search results for display
-// Format: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?]
+// Format: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?, priceFrom?]
 // - ID is implicit (array index)
 // - Tags are numeric IDs into searchData.t dictionary
 // - Section is numeric index into searchData.c dictionary
@@ -592,6 +592,11 @@ const fullProducts = searchGrouped.map(p => {
   if (p.formats) {
     if (entry.length < 8) entry.push(1) // available placeholder
     entry.push(p.formats)
+  }
+  if (p.priceFrom) {
+    if (entry.length < 8) entry.push(1)
+    if (entry.length < 9) entry.push(0) // no formats
+    entry.push(1)
   }
   return entry
 })

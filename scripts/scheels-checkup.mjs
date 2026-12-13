@@ -27,7 +27,7 @@ if (args[0] === '--remove') {
   const products = read(CATALOG)
   const kept = products.filter(keep)
   const byId = new Map(kept.map(p => [p.id, p]))
-  const fresh = p => (code(p) && byId.has(p.id) ? { ...p, price: byId.get(p.id).price } : p)
+  const fresh = p => (code(p) && byId.has(p.id) ? { ...p, price: byId.get(p.id).price, priceFrom: byId.get(p.id).priceFrom } : p)
   const tidy = list => list.filter(keep).map(fresh)
   const gifts = read(GIFTS), popular = read(POPULAR)
   for (const s of gifts) s.products = tidy(s.products)

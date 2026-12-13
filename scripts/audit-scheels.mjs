@@ -21,12 +21,22 @@ const all = JSON.parse(readFileSync(FILE, 'utf8'))
 const ours = all.filter(p => p.store_name === 'Scheels All Sports')
 const dead = new Set(ours.filter(p => !fresh.has(p.id)).map(p => p.id))
 const ourIds = new Set(ours.map(p => p.id))
+// Our price is the lowest color or size. Show it as "from" when others cost
+// more: some are on sale, or the regular price has a range (maxPrice, saved by
+// scrapes after Dec 2026; without it, keep whatever the item already says).
+const setPrice = (p, f) => {
+  const low = f.salePrice || f.price
+  p.price = String(low)
+  if ((f.maxPrice || f.price) > low) p.priceFrom = true
+  else if (f.maxPrice) delete p.priceFrom
+}
 let repriced = 0
 for (const p of ours) {
   const f = fresh.get(p.id)
   if (!f) continue
-  const price = String(f.salePrice || f.price)
-  if (price !== p.price) { p.price = price; repriced++ }
+  const before = p.price
+  setPrice(p, f)
+  if (p.price !== before) repriced++
 }
 console.log(`Fresh scrape: ${fresh.size} products, ${ageHours.toFixed(1)}h old`)
 console.log(`Ours: ${ours.length} | dead: ${dead.size} (${(100 * dead.size / ours.length).toFixed(1)}%) | price changes: ${repriced} | new on Scheels: ${[...fresh.keys()].filter(id => !ourIds.has(id)).length}`)
@@ -42,7 +52,7 @@ if (PRICES) {
   const picks = JSON.parse(readFileSync(FEATURED, 'utf8'))
   for (const p of picks) {
     const f = fresh.get(p.id)
-    if (f) p.price = String(f.salePrice || f.price)
+    if (f) setPrice(p, f)
   }
   writeFileSync(FEATURED, JSON.stringify(picks))
   console.log('Updated prices in products.json and featured.json')

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { slugify, faviconUrl, displayTitle, formatPrice, storeKey } from '../lib/utils'
+import { slugify, faviconUrl, displayTitle, formatPrice, priceLabel, storeKey } from '../lib/utils'
 import OwnershipBadge from './OwnershipBadge'
 import ProductImage from './ProductImage'
 
@@ -33,7 +33,7 @@ export default function ProductCard({ product: p, showStore = true }) {
         <div className="px-3 pt-2 pb-1">
           <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2">{name} <span className="text-gray-400 font-normal">↗</span></p>
           {detail && <p className="text-[11px] text-gray-500 leading-snug truncate mt-0.5">{detail}</p>}
-          {p.price && <p className="text-xs font-semibold text-[#003580] mt-0.5">{formatPrice(p.price)}{p.priceSuffix}</p>}
+          {p.price && <p className="text-xs font-semibold text-[#003580] mt-0.5">{priceLabel(p)}{p.priceSuffix}</p>}
         </div>
       </a>
       {p.formats && p.formats.length > 1 && (

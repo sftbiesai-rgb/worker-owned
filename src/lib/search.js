@@ -288,7 +288,7 @@ export function searchCompanies(inputValue, companies) {
   return scored.map(s => s.c)
 }
 
-// Expand compact search.json: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?]
+// Expand compact search.json: [title, price, image, url, storeIdx, sectionIdx, tagIds, available?, formats?, priceFrom?]
 // ID = array index; tags are numeric IDs into data.t; section is index into data.c
 export function hydrateSearchData(data) {
   const stores = data.s
@@ -308,6 +308,7 @@ export function hydrateSearchData(data) {
     }
     if (p[7] === 2) product.unsure = true
     if (p[8]) product.formats = p[8]
+    if (p[9]) product.priceFrom = true
     return product
   })
 }

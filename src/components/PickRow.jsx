@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SECTION_SLUGS } from '../lib/categories'
-import { slugify, faviconUrl, displayTitle, formatPrice } from '../lib/utils'
+import { slugify, faviconUrl, displayTitle, priceLabel } from '../lib/utils'
 import ProductImage from './ProductImage'
 
 // Short category names for the "More ..." link
@@ -24,7 +24,7 @@ export default function PickRow({ product: p, showMore = true }) {
       </a>
       <div className="min-w-0">
         <a href={p.url} target="_blank" rel="noopener" className="text-sm leading-snug text-gray-900 hover:text-[#9B0620] transition-colors line-clamp-2">{name}</a>
-        {p.price && <p className="text-base font-bold text-gray-900 mt-0.5">{formatPrice(p.price)}</p>}
+        {p.price && <p className="text-base font-bold text-gray-900 mt-0.5">{priceLabel(p)}</p>}
         {p.store_name && (
           <Link to={`/store/${slugify(p.store_name)}`} className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-[#9B0620] transition-colors mt-0.5">
             {icon && <img src={icon} alt="" className="w-3.5 h-3.5 shrink-0" loading="lazy" />}

@@ -148,6 +148,9 @@ export const formatPrice = price => {
   return '$' + (/^[\d,]+\.\d$/.test(n) ? n + '0' : n) // "24.5" -> $24.50
 }
 
+// Some items cost more in other colors or sizes; p.price is the lowest one.
+export const priceLabel = p => (p.priceFrom ? 'from ' : '') + formatPrice(p.price)
+
 // Compare stores by domain so "www.", "shop." and http/https differences between
 // the directory and scraped product URLs don't matter.
 export function storeKey(url) {

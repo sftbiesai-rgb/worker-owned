@@ -1226,7 +1226,8 @@
           "black",
           "men",
           "hats & caps"
-        ]
+        ],
+        "priceFrom": true
       },
       {
         "id": "166-scheels-1486-NF0A88JQ",
@@ -1303,7 +1304,8 @@
           "black",
           "pickleball",
           "pickleball paddles"
-        ]
+        ],
+        "priceFrom": true
       },
       {
         "id": "166-scheels-729343-44158",
@@ -1320,7 +1322,8 @@
           "old world christmas",
           "home & yard > home decor > ornaments & stockings",
           "ornaments & stockings"
-        ]
+        ],
+        "priceFrom": true
       },
       {
         "id": "166-scheels-13658-31-003566",
