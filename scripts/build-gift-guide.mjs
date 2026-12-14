@@ -72,8 +72,8 @@ const SECTIONS = [
     blurb: 'Box sets, journals, and books from worker-owned publishers.',
     ids: [
       '176-bm-4812727', '176-bm-5366072', '176-bm-34483551', '128-10479873917247',
-      '176-bm-1837666', '15-microcosm-11131', '176-bm-29915437', '176-bm-37912703',
-      '15-microcosm-6598', '15-microcosm-58225', '15-microcosm-64058',
+      '15-microcosm-11131', '176-bm-29915437', '176-bm-37912703',
+      '15-microcosm-58225', '15-microcosm-64058',
       // backups if the picks above aren't in stock
       '176-bm-9305936', '176-bm-36321163', '176-bm-38122980', '176-bm-16186639',
       '15-microcosm-55266', '15-microcosm-38112', '15-microcosm-30166', '128-10397282500927',
@@ -135,8 +135,8 @@ const SECTIONS = [
     title: 'Handmade & Decor',
     blurb: 'Ornaments, pottery, textiles, and jewelry from artisan co-ops and makers.',
     ids: [
-      '41-cs-19728', '43-10280815657209', '128-10285490471231', '136-10598885851192',
-      '41-cs-19537', '128-10285458751807', '43-10280815100153', '25-15758621016224',
+      '43-10280815657209', '128-10285490471231', '136-10598885851192',
+      '41-cs-19537', '128-10285458751807', '25-15758621016224',
       '41-cs-1470', '128-10285490209087', '41-cs-19514', '136-10575236825144',
       '41-cs-29722', '41-cs-1985',
       // backups

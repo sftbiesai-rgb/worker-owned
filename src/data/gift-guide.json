@@ -838,22 +838,6 @@
         "tags": []
       },
       {
-        "id": "176-bm-1837666",
-        "title": "Art Spiegelman/Maus I & II Paperback Boxed Set",
-        "price": "25.97",
-        "available": true,
-        "image": "https://cache.fieldstackintelligence.com/images/248/1242035-T.JPG",
-        "url": "https://www.bullmoose.com/p/1837666/art-spiegelman-maus-i-ii-paperback-boxed-set",
-        "store_name": "Bull Moose",
-        "store_url": "https://www.bullmoose.com",
-        "ownership_type": "employee-owned",
-        "site_section": "Books",
-        "tags": [
-          "books",
-          "book - paperback"
-        ]
-      },
-      {
         "id": "15-microcosm-11131",
         "title": "1 Minute Journal: Take a Moment. Write It Down.",
         "price": "14.99",
@@ -866,21 +850,6 @@
         "site_section": "Books",
         "tags": [
           "journals"
-        ]
-      },
-      {
-        "id": "15-microcosm-6598",
-        "title": "$20 Superpack: Get on Your Bike and Ride!",
-        "price": "20.00",
-        "available": true,
-        "image": "https://microcosmpublishing.com/previews/ruby-bike-umbrella.JPG_lg.jpg",
-        "url": "https://microcosmpublishing.com/catalog/bundle/6598",
-        "store_name": "Microcosm Publishing",
-        "store_url": "https://microcosmpublishing.com",
-        "ownership_type": "worker-owned",
-        "site_section": "Books",
-        "tags": [
-          "bundle"
         ]
       },
       {
@@ -1720,19 +1689,6 @@
     "blurb": "Ornaments, pottery, textiles, and jewelry from artisan co-ops and makers.",
     "products": [
       {
-        "id": "41-cs-19728",
-        "title": "Snowflake Suncatcher",
-        "price": "40.00",
-        "available": true,
-        "image": "https://shop.artisans.coop/images/thumbnails/400/400/detailed/37/suncatchers-snowflake-suncatcher-handmade-snowflake-suncatcher-winter-window-decor-emaloe-s-thingys-1199278882_ydiq-qx.jpg",
-        "url": "https://shop.artisans.coop/snowflake-suncatcher/",
-        "store_name": "Artisans Cooperative",
-        "store_url": "https://shop.artisans.coop",
-        "ownership_type": "multi-stakeholder co-op",
-        "site_section": "Home Goods & Services",
-        "tags": []
-      },
-      {
         "id": "43-10280815657209",
         "title": "Rusty Red and Cream Ceramic Mug",
         "price": "45.00",
@@ -1826,22 +1782,6 @@
         "ownership_type": "employee-owned",
         "site_section": "Home Goods & Services",
         "tags": []
-      },
-      {
-        "id": "43-10280815100153",
-        "title": "Orange and Green Round Belly Mug",
-        "price": "45.00",
-        "available": true,
-        "image": "https://cdn.shopify.com/s/files/1/0411/4949/7497/files/TIP.MUG45-OG-TIP_6-1.png?v=1789591118",
-        "url": "https://www.handwork.coop/products/orange-and-green-round-belly-mug",
-        "store_name": "Handwork — Ithaca's Artisan Cooperative",
-        "store_url": "https://www.handwork.coop",
-        "ownership_type": "worker co-op",
-        "site_section": "Home Goods & Services",
-        "tags": [
-          "Mug",
-          "Pottery"
-        ]
       },
       {
         "id": "25-15758621016224",
