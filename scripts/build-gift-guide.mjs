@@ -71,7 +71,8 @@ const SECTIONS = [
     title: 'For the Reader',
     blurb: 'Box sets, journals, and books from worker-owned publishers.',
     ids: [
-      '176-bm-4812727', '176-bm-5366072', '176-bm-34483551', '128-10479873917247',
+      '179-pilsen-4TN18-EytcRrNfIA0i0gKw', '176-bm-18475226', '176-bm-16125462',
+      '176-bm-4812727', '176-bm-5366072', '128-10479873917247',
       '15-microcosm-11131', '176-bm-29915437', '176-bm-37912703',
       '15-microcosm-58225', '15-microcosm-64058',
       // backups if the picks above aren't in stock

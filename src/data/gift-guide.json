@@ -809,19 +809,52 @@
     "blurb": "Box sets, journals, and books from worker-owned publishers.",
     "products": [
       {
-        "id": "176-bm-34483551",
-        "title": "Frank Herbert/Dune Saga 3-Book Boxed Set@Dune, Dune Messiah, and Children of Dune",
-        "price": "24.97",
+        "id": "179-pilsen-4TN18-EytcRrNfIA0i0gKw",
+        "title": "Leo Tolstoy/Anna Karenina: (Penguin Classics Deluxe Edition)",
+        "price": "22.00",
         "available": true,
-        "image": "https://cache.fieldstackintelligence.com/images/1798/8993514-T.JPG",
-        "url": "https://www.bullmoose.com/p/34483551/frank-herbert-dune-saga-3-book-boxed-set-dune-dune-messiah-and-children-of-dune",
+        "image": "https://cdn1.bookmanager.com/i/n?b=4TN18-EytcRrNfIA0i0gKw&cb=1793157030",
+        "url": "https://pilsencommunitybooks.com/item/4TN18-EytcRrNfIA0i0gKw",
+        "store_name": "Pilsen Community Books",
+        "store_url": "https://www.pilsencommunitybooks.com",
+        "ownership_type": "worker co-op",
+        "site_section": "Books",
+        "tags": [
+          "books",
+          "book - paperback",
+          "subject-fiction"
+        ]
+      },
+      {
+        "id": "176-bm-18475226",
+        "title": "Howard Zinn/A People's History of the United States",
+        "price": "17.97",
+        "available": true,
+        "image": "https://cache.fieldstackintelligence.com/images/677/3389920-T.JPG",
+        "url": "https://www.bullmoose.com/p/18475226/howard-zinn-a-peoples-history-of-the-united-states",
         "store_name": "Bull Moose",
         "store_url": "https://www.bullmoose.com",
         "ownership_type": "employee-owned",
         "site_section": "Books",
         "tags": [
           "books",
-          "book - mass market paperback"
+          "book - paperback"
+        ]
+      },
+      {
+        "id": "176-bm-16125462",
+        "title": "N. K. Jemisin/The Fifth Season",
+        "price": "12.97",
+        "available": true,
+        "image": "https://cache.fieldstackintelligence.com/images/555/2778035-T.JPG",
+        "url": "https://www.bullmoose.com/p/16125462/n-k-jemisin-the-fifth-season",
+        "store_name": "Bull Moose",
+        "store_url": "https://www.bullmoose.com",
+        "ownership_type": "employee-owned",
+        "site_section": "Books",
+        "tags": [
+          "books",
+          "book - paperback"
         ]
       },
       {
