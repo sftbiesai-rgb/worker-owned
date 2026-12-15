@@ -182,22 +182,18 @@
         ]
       },
       {
-        "id": "113-9535118967113",
-        "title": "Dark Chocolate Lover's Bundle - 7 Pack",
-        "price": "20.99",
+        "id": "128-10647505043775",
+        "title": "Carolina Candy Company Dark Chocolate Almond Toffee Candy",
+        "price": "12.99",
         "available": true,
-        "image": "https://cdn.shopify.com/s/files/1/0900/1205/7929/files/DarkChocolateLover_sBundle7-pack.png?v=1768235849",
-        "url": "https://divinechocolate.com/products/dark-chocolate-lovers-bundle-large",
-        "store_name": "Divine Chocolate",
-        "store_url": "https://divinechocolate.com",
-        "ownership_type": "farmer co-op stake",
+        "image": "https://cdn.shopify.com/s/files/1/0874/7237/4079/files/194351.jpg?v=1793371050",
+        "url": "https://www.mastgeneralstore.com/products/dark-chocolate-almond-toffee-8-oz-12-ct",
+        "store_name": "Mast General Store",
+        "store_url": "https://www.mastgeneralstore.com",
+        "ownership_type": "employee-owned",
         "site_section": "Food & Drink",
         "tags": [
-          "Bundle Promo",
-          "Dark Chocolate",
-          "Gifting",
-          "Sharing Bar",
-          "Tasting Pack"
+          "badge:made in usa"
         ]
       }
     ]
@@ -1192,7 +1188,7 @@
   {
     "id": "outdoors",
     "title": "For the Outdoorsy",
-    "blurb": "Headlamps, tools, and winter gear from employee-owned Scheels.",
+    "blurb": "Sweaters, beanies, headlamps, tools, and winter gear.",
     "products": [
       {
         "id": "166-scheels-37447-831181",
@@ -1343,6 +1339,59 @@
           "activities > hunting > knives & tools > multi tools",
           "multi-tools"
         ]
+      },
+      {
+        "id": "166-scheels-15171-50655",
+        "title": "Men's Patagonia Recycled Wool-Blend Pullover Sweater",
+        "price": "159.00",
+        "available": true,
+        "image": "https://cdn.media.amplience.net/i/scheelspoc/19174312114?w=400&fmt=webp",
+        "url": "https://www.scheels.com/p/15171-50655",
+        "store_name": "Scheels All Sports",
+        "store_url": "https://www.scheels.com",
+        "ownership_type": "ESOP",
+        "site_section": "Apparel",
+        "tags": [
+          "patagonia",
+          "clothing > tops > sweaters & cardigans",
+          "classic navy",
+          "men",
+          "sweaters & cardigans"
+        ],
+        "unsure": true
+      },
+      {
+        "id": "41-cs-3447",
+        "title": "Handspun Wool Scarf in Blues",
+        "price": "76.00",
+        "available": true,
+        "image": "https://shop.artisans.coop/images/thumbnails/400/400/detailed/17/PsO6HyDfgD.jpg",
+        "url": "https://shop.artisans.coop/handspun-wool-scarf-in-blues/",
+        "store_name": "Artisans Cooperative",
+        "store_url": "https://shop.artisans.coop",
+        "ownership_type": "multi-stakeholder co-op",
+        "site_section": "Home Goods & Services",
+        "tags": []
+      },
+      {
+        "id": "166-scheels-35481-A18",
+        "title": "Carhartt Knit Cuffed Beanie",
+        "price": "19.99",
+        "available": true,
+        "image": "https://cdn.media.amplience.net/i/scheelspoc/03548101537_F?w=400&fmt=webp",
+        "url": "https://www.scheels.com/p/35481-A18",
+        "store_name": "Scheels All Sports",
+        "store_url": "https://www.scheels.com",
+        "ownership_type": "ESOP",
+        "site_section": "Apparel",
+        "tags": [
+          "carhartt",
+          "activities > workwear > work accessories > work hats & caps",
+          "black",
+          "men",
+          "work",
+          "hats & caps"
+        ]
       }
     ]
   },
@@ -1351,6 +1400,25 @@
     "title": "Cozy Gifts",
     "blurb": "Slippers, socks, beanies, and sweatshirts.",
     "products": [
+      {
+        "id": "166-scheels-17857-PDP-8099",
+        "title": "Women's Glyder Cloud Robe",
+        "price": "88.00",
+        "available": true,
+        "image": "https://cdn.media.amplience.net/i/scheelspoc/84039138467?w=400&fmt=webp",
+        "url": "https://www.scheels.com/p/17857-PDP-8099",
+        "store_name": "Scheels All Sports",
+        "store_url": "https://www.scheels.com",
+        "ownership_type": "ESOP",
+        "site_section": "Apparel",
+        "tags": [
+          "glyder",
+          "athleisure > athleisure clothing > athleisure tops > athleisure shirts",
+          "washed blue toile",
+          "women",
+          "shirts"
+        ]
+      },
       {
         "id": "166-scheels-39161-41188-00267",
         "title": "Women's Dearfoams Hannah Festive Knit Slippers",

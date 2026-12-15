@@ -20,7 +20,7 @@ const SECTIONS = [
       '130-8529157816569', '20-6678972498017', '128-10285535756607', '104-7126433333305',
       // backups
       '130-8810770497785', '113-9530495074633',
-      '113-9535118967113',
+      '128-10647505043775',
     ],
   },
   {
@@ -94,8 +94,9 @@ const SECTIONS = [
   {
     id: 'outdoors',
     title: 'For the Outdoorsy',
-    blurb: 'Headlamps, tools, and winter gear from employee-owned Scheels.',
+    blurb: 'Sweaters, beanies, headlamps, tools, and winter gear.',
     ids: [
+      '166-scheels-15171-50655', '41-cs-3447', '166-scheels-35481-A18',
       '166-scheels-4678-E102AB00', '166-scheels-37447-831181', '166-scheels-4017-SW011493',
       '166-scheels-1486-NF0A88JQ', '166-scheels-645397-NEB-HLP-1005', '166-scheels-642249-8028',
       '166-scheels-812436-LP1513', '166-scheels-9947-61511619', '166-scheels-25725-52983C1',
@@ -108,6 +109,7 @@ const SECTIONS = [
     title: 'Cozy Gifts',
     blurb: 'Slippers, socks, beanies, and sweatshirts.',
     ids: [
+      '166-scheels-17857-PDP-8099',
       '166-scheels-39161-41188-00267', '128-10479221932351', '166-scheels-1259-768',
       '3-wc-51740', '166-scheels-642249-6131', '9-8749293404350', '166-scheels-33977-1000229',
       '128-10479225995583', '166-scheels-4017-SW018120', '2-10265343230244',
