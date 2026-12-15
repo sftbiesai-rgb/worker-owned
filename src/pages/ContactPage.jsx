@@ -35,6 +35,11 @@ function ContactPage() {
       setFormError('Email and message are required.')
       return
     }
+    // Directory-blasting bot (Nov-Dec 2026): pretend success, send nothing
+    if (/@thereisnomoat\.fyi$/i.test(formEmail.trim())) {
+      setSubmitted(true)
+      return
+    }
     try {
       const res = await fetch('https://formspree.io/f/mjglzgwl', {
         method: 'POST',

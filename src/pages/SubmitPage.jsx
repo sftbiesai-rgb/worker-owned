@@ -40,6 +40,11 @@ function SubmitPage() {
       setFormError('Business name and email are required.')
       return
     }
+    // Directory-blasting bot (Nov-Dec 2026): pretend success, send nothing
+    if (/@thereisnomoat\.fyi$/i.test(formEmail.trim()) || /utm_source=workerowned-info/i.test(formWebsite)) {
+      setSubmitted(true)
+      return
+    }
     try {
       const res = await fetch('https://formspree.io/f/mjglzgwl', {
         method: 'POST',
