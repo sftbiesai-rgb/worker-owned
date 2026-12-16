@@ -70,7 +70,7 @@ for (const b of BRANDS) {
     seen.add(key)
     matched.push(p)
   }
-  if (!matched.length) { console.warn(`brand ${b.name}: no products, skipped`); continue }
+  if (matched.length < 8) { console.warn(`brand ${b.name}: only ${matched.length} products, skipped`); continue }
 
   // Variety inside each store (one of each kind of thing in turn), then stores in turn
   const byStore = new Map()
@@ -101,7 +101,7 @@ for (const b of BRANDS) {
 
   const slug = brandSlug(b.name)
   fs.writeFileSync(resolve(outDir, `${slug}.json`), JSON.stringify({ name: b.name, slug, stores: storeList, products: picked }))
-  index.push({ name: b.name, slug, stores: storeList.map(s => s.name), image: picked[0].image })
+  index.push({ name: b.name, slug, cats: b.cats, stores: storeList.map(s => s.name), image: picked[0].image })
 }
 
 index.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))

@@ -11,4 +11,17 @@ export const brandDescription = b => {
 }
 
 export const BRANDS_TITLE = 'Big Brands from Employee-Owned Stores, Not Amazon | Worker Owned'
-export const BRANDS_DESCRIPTION = 'Nike, Patagonia, YETI, Carhartt, LEGO and more, sold by stores owned by their employees. Skip Amazon: every link goes straight to the store.'
+export const BRANDS_DESCRIPTION = 'Nike, Patagonia, YETI, Neutrogena, Nature Made, Big Green Egg, LEGO and more, sold by stores owned by their employees. Skip Amazon: every link goes straight to the store.'
+
+// Sections of /brands, in order. A brand can sit in several.
+export const BRAND_CATEGORIES = [
+  { slug: 'clothing', label: 'Clothing & shoes' },
+  { slug: 'outdoor', label: 'Outdoors & sports' },
+  { slug: 'sunglasses', label: 'Sunglasses' },
+  { slug: 'kitchen', label: 'Kitchen & grilling' },
+  { slug: 'food', label: 'Food & drink' },
+  { slug: 'health', label: 'Health & pharmacy' },
+  { slug: 'beauty', label: 'Beauty & personal care' },
+  { slug: 'kids', label: 'Toys & kids' },
+  { slug: 'tech', label: 'Electronics & home' },
+]

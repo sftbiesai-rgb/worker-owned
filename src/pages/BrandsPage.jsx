@@ -4,7 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import Footer from '../components/Footer'
 import { dataUrl } from '../lib/dataUrl'
 import { getPageData } from '../lib/pageData'
-import { BRANDS_TITLE, BRANDS_DESCRIPTION } from '../lib/brands'
+import { BRANDS_TITLE, BRANDS_DESCRIPTION, BRAND_CATEGORIES } from '../lib/brands'
 
 // Every brand page (/brand/<slug>), from public/data/brands/index.json
 export default function BrandsPage() {
@@ -31,19 +31,35 @@ export default function BrandsPage() {
             The brands you'd look for on Amazon, sold by stores their employees own. Every link goes straight to the store.
           </p>
           {brands ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 mt-5">
-              {brands.map(b => (
-                <Link key={b.slug} to={`/brand/${b.slug}`} className="group bg-[#f5f5f7] rounded-xl overflow-hidden hover:opacity-90 transition-opacity">
-                  <div className="aspect-square bg-white flex items-center justify-center overflow-hidden">
-                    <img src={b.image} alt="" className="max-h-full max-w-full object-contain" loading="lazy" />
-                  </div>
-                  <div className="px-3 py-2">
-                    <p className="text-sm font-semibold text-gray-900 group-hover:text-[#9B0620] transition-colors">{b.name}</p>
-                    <p className="text-[11px] text-gray-500 leading-snug">{b.stores.join(', ')}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <>
+              <nav className="flex flex-wrap gap-2 mt-4">
+                {BRAND_CATEGORIES.map(c => (
+                  <a key={c.slug} href={`#${c.slug}`} className="text-xs font-medium text-[#003580] bg-[#f5f5f7] hover:bg-gray-200 rounded-full px-3 py-1">{c.label}</a>
+                ))}
+              </nav>
+              {BRAND_CATEGORIES.map(c => {
+                const list = brands.filter(b => (b.cats || []).includes(c.slug))
+                if (!list.length) return null
+                return (
+                  <section key={c.slug} id={c.slug} className="mt-8 scroll-mt-4">
+                    <h2 className="text-lg font-bold text-[#0b1f3a]">{c.label}</h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3 mt-3">
+                      {list.map(b => (
+                        <Link key={b.slug} to={`/brand/${b.slug}`} className="group bg-[#f5f5f7] rounded-xl overflow-hidden hover:opacity-90 transition-opacity">
+                          <div className="aspect-square bg-white flex items-center justify-center overflow-hidden">
+                            <img src={b.image} alt="" className="max-h-full max-w-full object-contain" loading="lazy" />
+                          </div>
+                          <div className="px-3 py-2">
+                            <p className="text-sm font-semibold text-gray-900 group-hover:text-[#9B0620] transition-colors">{b.name}</p>
+                            <p className="text-[11px] text-gray-500 leading-snug">{b.stores.join(', ')}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+            </>
           ) : (
             <p className="text-sm text-gray-400 animate-pulse mt-5">Loading…</p>
           )}
