@@ -3,6 +3,7 @@
 //   public/data/brands/<slug>.json  products + stores for one brand
 //   public/data/brands/index.json   every brand, for /brands and the prerender
 // Runs in `npm run build` after split-products.
+import { SECTIONS } from '../src/lib/categories.js'
 import fs from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -20,6 +21,15 @@ const raw = JSON.parse(fs.readFileSync(productsPath, 'utf8'))
 const products = Array.isArray(raw) ? raw : raw.products
 const directory = JSON.parse(fs.readFileSync(resolve(root, 'src/data/marketplace.json'), 'utf8'))
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+// A brand shows under each site category that holds a real share of its products
+const SECTION_SLUG = Object.fromEntries(SECTIONS.map(s => [s.sectionName, s.slug]))
+function brandCats(list) {
+  const n = new Map()
+  for (const p of list) { const c = SECTION_SLUG[p.site_section]; if (c) n.set(c, (n.get(c) || 0) + 1) }
+  const top = Math.max(...n.values())
+  return SECTIONS.map(s => s.slug).filter(c => n.get(c) >= Math.max(3, top * 0.25, list.length * 0.1))
+}
 
 const PREFIX = /^(?:(?:Men's|Mens|Women's|Womens|Kids'|Kid's|Boys'|Girls'|Youth|Unisex|Toddler|Infant|Adult|Baby|Big Kids'|Little Kids')\s+)*/i
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -101,7 +111,7 @@ for (const b of BRANDS) {
 
   const slug = brandSlug(b.name)
   fs.writeFileSync(resolve(outDir, `${slug}.json`), JSON.stringify({ name: b.name, slug, stores: storeList, products: picked }))
-  index.push({ name: b.name, slug, cats: b.cats, stores: storeList.map(s => s.name), image: picked[0].image })
+  index.push({ name: b.name, slug, cats: brandCats(matched), stores: storeList.map(s => s.name), image: picked[0].image })
 }
 
 index.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))

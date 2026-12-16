@@ -4,7 +4,8 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import Footer from '../components/Footer'
 import { dataUrl } from '../lib/dataUrl'
 import { getPageData } from '../lib/pageData'
-import { BRANDS_TITLE, BRANDS_DESCRIPTION, BRAND_CATEGORIES } from '../lib/brands'
+import { BRANDS_TITLE, BRANDS_DESCRIPTION } from '../lib/brands'
+import { SECTIONS } from '../lib/categories'
 
 // Every brand page (/brand/<slug>), from public/data/brands/index.json
 export default function BrandsPage() {
@@ -33,11 +34,11 @@ export default function BrandsPage() {
           {brands ? (
             <>
               <nav className="flex flex-wrap gap-2 mt-4">
-                {BRAND_CATEGORIES.map(c => (
+                {SECTIONS.filter(c => brands.some(b => (b.cats || []).includes(c.slug))).map(c => (
                   <a key={c.slug} href={`#${c.slug}`} className="text-xs font-medium text-[#003580] bg-[#f5f5f7] hover:bg-gray-200 rounded-full px-3 py-1">{c.label}</a>
                 ))}
               </nav>
-              {BRAND_CATEGORIES.map(c => {
+              {SECTIONS.map(c => {
                 const list = brands.filter(b => (b.cats || []).includes(c.slug))
                 if (!list.length) return null
                 return (
