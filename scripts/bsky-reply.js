@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/brucewilson.bsky.social/post/3n4qnmyakas2x',
+    text: "same here. for the stuff that's harder to find, we made a search of stores owned by their employees, so it's easier to skip them: workerowned.info",
+  },
+  {
     url: 'https://bsky.app/profile/vivaldi.com/post/3n4bg2vkttc26',
     text: "an employee-owned browser, let's go! you're now listed at workerowned.info/store/vivaldi, a free searchable marketplace of worker and employee owned companies",
   },
