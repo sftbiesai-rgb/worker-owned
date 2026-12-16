@@ -5,7 +5,8 @@
 //   n:    check draft n (resolves every @mention, counts characters)
 //   n --send: post it and record the post URL in the drafts file
 // @handle mentions become real mentions (they notify the account), links become clickable.
-// Space posts 90min+ apart (see the Bluesky spacing notes).
+// Will sends these by hand when he feels like it, not on a timer.
+// A draft's `image` (from scripts/picks-screenshot.mjs) is attached; `items` lists the picks it shows.
 // Credentials live outside the repo in fair-share-calc/.env
 import fs from 'fs';
 
@@ -48,6 +49,7 @@ const len = graphemes(d.text);
 console.log(d.text);
 console.log(`\n${len} chars, ${facets.length} facets:`, facets.map(f => f.features[0].uri || f.features[0].did || '#' + f.features[0].tag).join(' '));
 if (len > 300) throw new Error('Over 300 characters');
+if (d.image) { if (!fs.existsSync(d.image)) throw new Error('Missing image ' + d.image); console.log('image:', d.image, Math.round(fs.statSync(d.image).size / 1024) + ' KB'); }
 if (!send) { console.log('check only'); process.exit(0); }
 
 const env = Object.fromEntries(fs.readFileSync('/Applications/fair-share-calc/.env', 'utf8').split('\n')
@@ -55,6 +57,14 @@ const env = Object.fromEntries(fs.readFileSync('/Applications/fair-share-calc/.e
 const j = async r => { const b = await r.json(); if (!r.ok) throw new Error(r.status + ' ' + JSON.stringify(b)); return b; };
 const s = await j(await fetch(`${API}/com.atproto.server.createSession`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: env.BSKY_IDENTIFIER, password: env.BSKY_APP_PASSWORD }) }));
 const rec = { $type: 'app.bsky.feed.post', text: d.text, facets, createdAt: new Date().toISOString(), langs: ['en'] };
+if (d.image) {
+  // Screenshot from scripts/picks-screenshot.mjs; JPEG size comes from its SOF marker
+  const buf = fs.readFileSync(d.image);
+  let o = 2; while (o < buf.length && !(buf[o + 1] >= 0xc0 && buf[o + 1] <= 0xc2)) o += 2 + buf.readUInt16BE(o + 2);
+  const aspectRatio = { height: buf.readUInt16BE(o + 5), width: buf.readUInt16BE(o + 7) };
+  const { blob } = await j(await fetch(`${API}/com.atproto.repo.uploadBlob`, { method: 'POST', headers: { authorization: 'Bearer ' + s.accessJwt, 'content-type': 'image/jpeg' }, body: buf }));
+  rec.embed = { $type: 'app.bsky.embed.images', images: [{ alt: d.alt || '', image: blob, aspectRatio }] };
+}
 const out = await j(await fetch(`${API}/com.atproto.repo.createRecord`, { method: 'POST', headers: { authorization: 'Bearer ' + s.accessJwt, 'content-type': 'application/json' }, body: JSON.stringify({ repo: s.did, collection: 'app.bsky.feed.post', record: rec }) }));
 d.posted = `${new Date().toISOString().slice(0, 16)}Z https://bsky.app/profile/${s.handle}/post/${out.uri.split('/').pop()}`;
 fs.writeFileSync(file, JSON.stringify(drafts, null, 2) + '\n');
