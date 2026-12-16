@@ -103,6 +103,41 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({'error': str(e)}).encode())
                 print(f"  FAILED: {to} — {e}")
 
+        elif self.path == '/bsky-post':
+            # Picks posts queue (promo/bsky-picks-posts.json). The script refuses
+            # anything already posted, so a stale button can't double-post.
+            import subprocess
+            length = int(self.headers['Content-Length'])
+            body = json.loads(self.rfile.read(length))
+            n = int(body['n'])
+            root = Path(__file__).parent.parent
+            drafts_file = Path(__file__).parent / 'bsky-picks-posts.json'
+            status, out = 500, {'error': 'unknown'}
+            try:
+                drafts = json.loads(drafts_file.read_text())
+                d = drafts[n - 1]
+                text = (body.get('text') or '').strip()
+                if text and not d.get('posted') and text != d['text']:
+                    d['text'] = text  # Will edited it on the page
+                    drafts_file.write_text(json.dumps(drafts, indent=2, ensure_ascii=False) + '\n')
+                r = subprocess.run(['node', 'scripts/bsky-post.mjs', str(n), '--send'], cwd=root, capture_output=True, text=True, timeout=120)
+                m = re.search(r'^POSTED (.+)$', r.stdout, re.M)
+                if r.returncode == 0 and m:
+                    status, out = 200, {'ok': True, 'posted': m.group(1)}
+                    print(f"  Bluesky post {n}: {m.group(1)}")
+                else:
+                    err = (r.stderr.strip().splitlines() or r.stdout.strip().splitlines() or ['failed'])
+                    msg = next((l for l in err if 'Error' in l), err[-1])
+                    status, out = 500, {'error': msg}
+                    print(f"  Bluesky post {n} FAILED: {r.stderr or r.stdout}")
+            except Exception as e:
+                out = {'error': str(e)}
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(json.dumps(out).encode())
+
         elif self.path == '/save':
             length = int(self.headers['Content-Length'])
             body = json.loads(self.rfile.read(length))
