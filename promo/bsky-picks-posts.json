@@ -91,9 +91,11 @@
     "image": "promo/bsky-shots/9.jpg"
   },
   {
-    "text": "investigative news for L.A. and Long Beach, run by the journalists who make it: @thesouthlander.com is in the Movement picks now. no billionaire owners, no ads, and they're raising money right now workerowned.info/picks/movement #journalism",
+    "text": "investigative news for L.A. and Long Beach, run by the journalists who make it: @thesouthlander.com is in the Movement picks now, alongside @hellgatenyc.com and @theflytrapmedia.com. no billionaire owners, no ads, and they're raising money right now workerowned.info/picks/movement #journalism",
     "items": [
-      "synth-southlander"
+      "synth-hellgate",
+      "synth-southlander",
+      "synth-flytrap"
     ],
     "image": "promo/bsky-shots/10.jpg"
   }
