@@ -10,7 +10,13 @@ import { BRANDS, BRAND_STORES, brandSlug } from './brands.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PER_PAGE = 48
-const raw = JSON.parse(fs.readFileSync(resolve(root, 'public/data/products.json'), 'utf8'))
+const productsPath = resolve(root, 'public/data/products.json')
+// products.json is gitignored: on Vercel the committed public/data/brands files are used as they are
+if (!fs.existsSync(productsPath)) {
+  console.log('products.json not found — skipping brands (using pre-built data files)')
+  process.exit(0)
+}
+const raw = JSON.parse(fs.readFileSync(productsPath, 'utf8'))
 const products = Array.isArray(raw) ? raw : raw.products
 const directory = JSON.parse(fs.readFileSync(resolve(root, 'src/data/marketplace.json'), 'utf8'))
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
