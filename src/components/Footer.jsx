@@ -11,6 +11,7 @@ export default function Footer({ showSources = false }) {
         <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
           <Link to="/submit" className={link}>Submit a business</Link>
           <Link to="/companies" className={link}>All companies</Link>
+          <Link to="/brands" className={link}>Brands</Link>
           <Link to="/guides/alternatives" className={link}>Alternatives guide</Link>
           <Link to="/guides/what-is-a-worker-cooperative" className={link}>What is a worker co-op?</Link>
           <Link to="/faq" className={link}>FAQ</Link>

@@ -5,6 +5,7 @@ import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { SECTIONS, hasPopularPicks } from '../src/lib/categories.js'
 import { PICK_GROUPS, picksTitle } from '../src/lib/picks.js'
+import { brandTitle, brandDescription, BRANDS_TITLE, BRANDS_DESCRIPTION } from '../src/lib/brands.js'
 
 function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -336,6 +337,21 @@ const storeRoutes = allStores.map(s => {
 
 routes.push(...storeRoutes)
 
+// Brand pages carry their products in the HTML (pageData), so search engines see them
+const brandIndex = JSON.parse(readFileSync(resolve(root, 'public/data/brands/index.json'), 'utf-8'))
+routes.push({ url: '/brands', title: BRANDS_TITLE, description: BRANDS_DESCRIPTION, canonical: 'https://www.workerowned.info/brands', pageData: brandIndex })
+for (const b of brandIndex) {
+  const data = JSON.parse(readFileSync(resolve(root, `public/data/brands/${b.slug}.json`), 'utf-8'))
+  routes.push({
+    url: `/brand/${b.slug}`,
+    title: brandTitle(data),
+    description: brandDescription(data),
+    canonical: `https://www.workerowned.info/brand/${b.slug}`,
+    keywords: `${b.name} employee owned, buy ${b.name} not amazon, ${b.name} without amazon, worker owned ${b.name}`,
+    pageData: data,
+  })
+}
+
 // Build SSR bundle
 await build({
   root,
@@ -355,7 +371,8 @@ function escMeta(s) {
 }
 
 for (const route of routes) {
-  const appHtml = render(route.url)
+  const pageData = route.pageData ? { path: route.url, data: route.pageData } : null
+  const appHtml = render(route.url, pageData)
   const outDir = resolve(root, `dist${route.url}`)
   const title = escMeta(route.title)
   const description = escMeta(route.description)
@@ -370,6 +387,11 @@ for (const route of routes) {
     .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${description}"`)
     .replace(/(<meta name="twitter:title" content=")[^"]*"/, `$1${title}"`)
     .replace(/(<meta name="twitter:description" content=")[^"]*"/, `$1${description}"`)
+
+  if (pageData) {
+    // Same data for hydration; < escaped so product text can't close the script
+    html = html.replace('</body>', `<script>window.__PAGE_DATA__=${JSON.stringify(pageData).replace(/</g, '\\u003c')}</script></body>`)
+  }
 
   if (route.keywords) {
     html = html.replace(/(<meta name="keywords" content=")[^"]*"/, `$1${escMeta(route.keywords)}"`)
@@ -392,6 +414,13 @@ for (const route of routes) {
   writeFileSync(resolve(outDir, 'index.html'), html)
   console.log(`Prerendered ${route.url}`)
 }
+
+// Sitemap = every prerendered page, so new pages are listed without hand edits
+const sitemapUrls = [...new Set(routes.map(r => r.canonical).filter(Boolean))]
+writeFileSync(resolve(root, 'dist/sitemap.txt'), sitemapUrls.join('\n') + '\n')
+writeFileSync(resolve(root, 'dist/sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + sitemapUrls.map(u => `  <url><loc>${escMeta(u)}</loc></url>`).join('\n') + '\n</urlset>\n')
+console.log(`Sitemap: ${sitemapUrls.length} URLs`)
 
 // Clean up SSR build
 rmSync(resolve(root, 'dist/server'), { recursive: true, force: true })

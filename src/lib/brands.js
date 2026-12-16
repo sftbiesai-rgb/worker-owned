@@ -1,0 +1,14 @@
+// Titles and descriptions for the brand pages, shared by the pages and scripts/prerender.mjs
+export function listStores(names) {
+  if (names.length < 2) return names[0] || ''
+  return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]
+}
+
+export const brandTitle = b => `${b.name} from Employee-Owned Stores, Not Amazon | Worker Owned`
+export const brandDescription = b => {
+  const many = b.stores.length > 1
+  return `Buy ${b.name} from ${listStores(b.stores.map(s => s.name ?? s))}, ${many ? 'stores' : 'a store'} owned by ${many ? 'their' : 'its'} employees. Skip Amazon: every link goes straight to the store.`
+}
+
+export const BRANDS_TITLE = 'Big Brands from Employee-Owned Stores, Not Amazon | Worker Owned'
+export const BRANDS_DESCRIPTION = 'Nike, Patagonia, YETI, Carhartt, LEGO and more, sold by stores owned by their employees. Skip Amazon: every link goes straight to the store.'
