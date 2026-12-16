@@ -252,6 +252,54 @@ const REPLIES = [
     url: 'https://bsky.app/profile/dhlovelife.bsky.social/post/3n2uxyw5nc22u',
     text: "thank you so much for sharing this! it sent us a ton of new visitors. means a lot",
   },
+  {
+    url: 'https://bsky.app/profile/turbokat42.bsky.social/post/3n4dgd7pnik2m',
+    text: "and they're listed at workerowned.info/store/king-arthur-baking-company alongside a bunch of other worker and employee owned shops, if you want more like them",
+  },
+  {
+    url: 'https://bsky.app/profile/emmagoldman.bsky.social/post/3n4epfdid6225',
+    text: "something good in the flour! if you want more like these two, workerowned.info is a searchable marketplace of worker and employee owned shops",
+  },
+  {
+    url: 'https://bsky.app/profile/jenmercieca.bsky.social/post/3n4i3k5mp4c2a',
+    text: "if you want more places like King Arthur, try workerowned.info! it's a searchable marketplace like Amazon, but it only shows stuff sold or made by worker-owned businesses. King Arthur's on there too",
+  },
+  {
+    url: 'https://bsky.app/profile/chimeracoder.bsky.social/post/3n4jgoxqpv22w',
+    text: "workerowned.info might help! stuff from worker-owned shops only, no Amazon. books, records, clothes, tons of stuff, plus a holiday gift guide",
+  },
+  {
+    url: 'https://bsky.app/profile/bluebutterflymom.bsky.social/post/3n4e6a2mbic2i',
+    text: "workerowned.info/holiday-gifts might help! it's a gift guide with stuff from worker-owned shops only, no Amazon. books, records, chocolate, games and so on",
+  },
+  {
+    url: 'https://bsky.app/profile/areteagape.bsky.social/post/3n4la5p5vis2l',
+    text: "workerowned.info might help! stuff from worker-owned shops only, no Amazon. books, music, clothes, kitchen stuff, plus a holiday gift guide",
+  },
+  {
+    url: 'https://bsky.app/profile/jenbunnee.bsky.social/post/3n4nfkz72f22p',
+    text: "if you want indie bookstores that are also worker-owned, Pilsen Community Books and Bull Moose both sell online. more at workerowned.info",
+  },
+  {
+    url: 'https://bsky.app/profile/tigard-stripes.bsky.social/post/3n4ku7nsbzc2m',
+    text: "agreed! for anything you can't find locally, workerowned.info is a searchable marketplace of worker-owned shops, including Oregon ones like Microcosm Publishing, Soft Star Shoes and Bi-Mart",
+  },
+  {
+    url: 'https://bsky.app/profile/raxkingisdead.bsky.social/post/3n4l24gnpvs2j',
+    text: "Handwork in Ithaca might be your spot! it's a worker co-op of local potters and makers, handmade mugs around $35 to $70 and they ship. workerowned.info/store/handwork-ithaca-s-artisan-cooperative",
+  },
+  {
+    url: 'https://bsky.app/profile/tylerglaiel.com/post/3n4lbz5hnhk26',
+    text: "Artisans Cooperative is a good one! it's owned by the makers, handmade only, and bans resellers and AI art. you can search it alongside other worker-owned shops at workerowned.info",
+  },
+  {
+    url: 'https://bsky.app/profile/whyisthat.bsky.social/post/3n3kspghlrs2m',
+    text: "someone did! workerowned.info is a free searchable marketplace like Amazon, but it only shows stuff sold or made by worker-owned businesses. no login, no fees, links go straight to the shops",
+  },
+  {
+    url: 'https://bsky.app/profile/psychopete.bsky.social/post/3n3dshg3e7c2j',
+    text: "for the Amazon entry, maybe add workerowned.info as a place to shop instead? it's a free searchable marketplace like Amazon, but only worker-owned and employee-owned businesses. no login, no fees, links go straight to the shops",
+  },
 ];
 const SENT_LOG = 'scripts/.bsky-sent.json';
 
