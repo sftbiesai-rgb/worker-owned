@@ -5,7 +5,8 @@
 // merch makers are left out on purpose.
 // Food and pharmacy brands come from Scheels, Mast and Thrifty White; a brand
 // needs about 10 matching products to get a page. Its categories on /brands
-// come from where its products sit on the site (scripts/build-brands.mjs).
+// come from where its products sit on the site (scripts/build-brands.mjs),
+// unless cats (site section slugs) says otherwise.
 export const BRAND_STORES = [
   'Scheels All Sports',
   'Mast General Store',
@@ -54,7 +55,7 @@ export const BRANDS = [
   { name: 'Osprey' },
   { name: 'Black Diamond' },
   { name: 'YETI' },
-  { name: 'Hydro Flask' },
+  { name: 'Hydro Flask', cats: ['food-pantry'] },
   { name: 'Stanley' },
   { name: 'Oakley' },
   { name: 'Mueller' },

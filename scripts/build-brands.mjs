@@ -111,7 +111,7 @@ for (const b of BRANDS) {
 
   const slug = brandSlug(b.name)
   fs.writeFileSync(resolve(outDir, `${slug}.json`), JSON.stringify({ name: b.name, slug, stores: storeList, products: picked }))
-  index.push({ name: b.name, slug, cats: brandCats(matched), stores: storeList.map(s => s.name), image: picked[0].image })
+  index.push({ name: b.name, slug, cats: b.cats || brandCats(matched), stores: storeList.map(s => s.name), image: picked[0].image })
 }
 
 index.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
