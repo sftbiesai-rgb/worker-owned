@@ -1946,5 +1946,15 @@
     "status": "verified active",
     "notes": "Privacy-first web browser from Norway and Iceland. No tracking, no data selling, no built-in AI, no outside investors. Free on desktop and mobile.",
     "site_section": "Tech & Software"
+  },
+  {
+    "id": 240,
+    "name": "The Southlander",
+    "url": "https://thesouthlander.com",
+    "category": "local news / Southern California",
+    "ownership_type": "worker co-op",
+    "status": "verified active",
+    "notes": "Investigative news co-op for the Southland, from Long Beach to L.A. Worker-owned, no billionaire owners and no ads; funded by reader subscriptions.",
+    "site_section": "Media & Publishing"
   }
 ]

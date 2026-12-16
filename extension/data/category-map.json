@@ -173,8 +173,8 @@
     },
     "media-publishing": {
       "label": "Media & Publishing",
-      "count": 25,
-      "storeCount": 21,
+      "count": 26,
+      "storeCount": 22,
       "stores": [
         {
           "name": "Strange Matters Magazine",
@@ -602,6 +602,7 @@
     "theflytrapmedia.com",
     "thegrainshed.coop",
     "thelocalbutchershop.com",
+    "thesouthlander.com",
     "thorogoodusa.com",
     "threadcoffee.com",
     "tillamook.com",
@@ -943,5 +944,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "9d0595d84b39"
+  "version": "6014fdfc90dd"
 }
