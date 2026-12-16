@@ -100,8 +100,8 @@ export default function SiteHeader() {
               name="q"
               defaultValue={q0}
               onFocus={() => window.dispatchEvent(new Event('wo:search-focus'))}
-              placeholder="Search products or stores…"
-              aria-label="Search products or stores"
+              placeholder="Search products, brands or stores…"
+              aria-label="Search products, brands or stores"
               className="flex-1 min-w-0 px-3 py-2.5 text-sm text-gray-900 bg-white outline-none"
             />
             <button type="submit" aria-label="Search" className="bg-[#9B0620] hover:bg-[#7d0519] px-4 transition-colors">
