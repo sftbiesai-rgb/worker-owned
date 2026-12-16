@@ -18,7 +18,8 @@
       "synth-hellgate",
       "synth-flytrap"
     ],
-    "image": "promo/bsky-shots/2.jpg"
+    "image": "promo/bsky-shots/2.jpg",
+    "dropped": "2026-12-16: merged into post 10 (The Southlander)"
   },
   {
     "text": "more worker-owned news in Movement picks: @autonomynews.co @rangemedia.co @racketmn.com, and @means.tv if you want a worker-owned streaming service #journalism workerowned.info/picks/movement",
@@ -91,8 +92,9 @@
     "image": "promo/bsky-shots/9.jpg"
   },
   {
-    "text": "just added @thesouthlander.com in the Movement section alongside @hellgatenyc.com and @theflytrapmedia.com. The Southlander is raising money now, they do investigative news for LA and Long Beach workerowned.info/picks/movement",
+    "text": "just added @thesouthlander.com in the Movement section alongside @hellgatenyc.com, @theflytrapmedia.com and @404media.co. The Southlander is raising money now, they do investigative news for LA and Long Beach workerowned.info/picks/movement",
     "items": [
+      "synth-404media",
       "synth-hellgate",
       "synth-southlander",
       "synth-flytrap"

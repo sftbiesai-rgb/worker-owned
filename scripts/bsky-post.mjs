@@ -20,12 +20,13 @@ const API = 'https://bsky.social/xrpc';
 const graphemes = t => [...new Intl.Segmenter().segment(t)].length;
 
 if (n === undefined) {
-  drafts.forEach((d, i) => console.log(`${i + 1}. [${d.posted ? 'POSTED ' + d.posted : 'draft'}] ${graphemes(d.text)} chars\n   ${d.text}\n`));
+  drafts.forEach((d, i) => console.log(`${i + 1}. [${d.posted ? 'POSTED ' + d.posted : d.dropped ? 'DROPPED' : 'draft'}] ${graphemes(d.text)} chars\n   ${d.text}\n`));
   process.exit(0);
 }
 const d = drafts[n - 1];
 if (!d) throw new Error(`No draft ${n}`);
 if (d.posted && send) throw new Error(`Draft ${n} already posted: ${d.posted}`);
+if (d.dropped && send) throw new Error(`Draft ${n} was dropped: ${d.dropped}`);
 
 const bytes = s => Buffer.byteLength(s, 'utf8');
 const facets = [];
