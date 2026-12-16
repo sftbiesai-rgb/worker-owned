@@ -9,12 +9,14 @@ import { SECTIONS } from '../lib/categories'
 
 // Every brand page (/brand/<slug>), from public/data/brands/index.json
 export default function BrandsPage() {
-  const [brands, setBrands] = useState(() => getPageData('/brands'))
+  const [allBrands, setBrands] = useState(() => getPageData('/brands'))
+  // Niche brands keep their pages (for search engines) but stay off this list
+  const brands = allBrands && allBrands.filter(b => !b.small)
 
   useEffect(() => {
-    if (brands) return
+    if (allBrands) return
     fetch(dataUrl('brands/index.json')).then(r => r.json()).then(setBrands).catch(() => setBrands([]))
-  }, [brands])
+  }, [allBrands])
 
   useEffect(() => {
     document.title = BRANDS_TITLE
