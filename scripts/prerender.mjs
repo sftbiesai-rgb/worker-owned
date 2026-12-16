@@ -370,8 +370,30 @@ function escMeta(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 }
 
+// Store and category pages: their first page of products goes into the HTML
+// too (the pages read it back with getPageData), so search engines see them.
+const readData = rel => {
+  const f = resolve(root, 'public/data', rel)
+  return existsSync(f) ? JSON.parse(readFileSync(f, 'utf-8')) : null
+}
+function firstPageData(url) {
+  let m = url.match(/^\/store\/([^/]+)$/)
+  if (m) {
+    const index = readData(`stores/${m[1]}.json`)
+    const page = index?.totalPages ? readData(`stores/${m[1]}/all-1.json`) : null
+    return index && page ? { path: url, data: { index, page } } : null
+  }
+  m = url.match(/^\/([a-z-]+)(?:\/([a-z0-9-]+))?$/)
+  if (m && m[2] !== 'directory' && m[2] !== 'popular') {
+    const index = readData(`browse/${m[1]}.json`)
+    const page = index ? readData(`browse/${m[1]}/${m[2] || 'page'}-1.json`) : null
+    return index && page ? { path: url, data: { index, page } } : null
+  }
+  return null
+}
+
 for (const route of routes) {
-  const pageData = route.pageData ? { path: route.url, data: route.pageData } : null
+  const pageData = route.pageData ? { path: route.url, data: route.pageData } : firstPageData(route.url)
   const appHtml = render(route.url, pageData)
   const outDir = resolve(root, `dist${route.url}`)
   const title = escMeta(route.title)

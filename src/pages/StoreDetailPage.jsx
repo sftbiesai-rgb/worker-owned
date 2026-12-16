@@ -9,6 +9,7 @@ import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import Breadcrumbs from '../components/Breadcrumbs'
 import { dataUrl } from '../lib/dataUrl'
+import { getPageData } from '../lib/pageData'
 
 const ALL_STORES = dedupeByUrl(marketplaceData)
 // Build slug lookup from ALL entries (before dedup) so that every name variant resolves.
@@ -54,8 +55,16 @@ function StoreDetailPage() {
   const entry = STORE_BY_SLUG[store]
   // Loaded data is keyed by store (and page) so navigating between stores
   // never shows the previous store's products.
-  const [loadedIndex, setLoadedIndex] = useState({ store: null, data: null, missing: false })
-  const [loadedPage, setLoadedPage] = useState({ key: null, data: null })
+  // Prerendered pages carry the store index and its first page (scripts/prerender.mjs),
+  // so the products are in the HTML for search engines
+  const [loadedIndex, setLoadedIndex] = useState(() => {
+    const pre = getPageData(`/store/${store}`)
+    return pre?.index ? { store, data: pre.index, missing: false } : { store: null, data: null, missing: false }
+  })
+  const [loadedPage, setLoadedPage] = useState(() => {
+    const pre = getPageData(`/store/${store}`)
+    return pre?.page ? { key: `${store}|1`, data: pre.page } : { key: null, data: null }
+  })
   const [pageByStore, setPageByStore] = useState({})
   const page = pageByStore[store] || 1
   const setPage = n => setPageByStore(prev => ({ ...prev, [store]: n }))
@@ -67,20 +76,20 @@ function StoreDetailPage() {
   // stores/<slug>.json has the product total and section shortcuts;
   // stores/<slug>/all-<n>.json holds each page of all the store's products.
   useEffect(() => {
-    if (!entry) return
+    if (!entry || loadedIndex.store === store) return
     fetch(dataUrl(`stores/${store}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => setLoadedIndex({ store, data, missing: false }))
       .catch(() => setLoadedIndex({ store, data: null, missing: true }))
-  }, [entry, store])
+  }, [entry, store, loadedIndex.store])
 
   useEffect(() => {
-    if (!storeIndex?.totalPages) return
+    if (!storeIndex?.totalPages || loadedPage.key === `${store}|${page}`) return
     fetch(dataUrl(`stores/${store}/all-${page}.json`))
       .then(r => r.json())
       .then(data => setLoadedPage({ key: `${store}|${page}`, data }))
       .catch(() => {})
-  }, [storeIndex, store, page])
+  }, [storeIndex, store, page, loadedPage.key])
 
   useEffect(() => {
     if (!entry) return

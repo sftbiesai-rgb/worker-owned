@@ -11,6 +11,7 @@ import ProductCard from '../components/ProductCard'
 import Pagination from '../components/Pagination'
 import Footer from '../components/Footer'
 import { dataUrl } from '../lib/dataUrl'
+import { getPageData } from '../lib/pageData'
 
 const PER_PAGE = 60 // keep in sync with BROWSE_PER_PAGE in scripts/split-products.mjs
 const NO_PRODUCTS = []
@@ -23,8 +24,16 @@ function MarketplacePage() {
   // Full category file (big: Apparel is ~25 MB), only fetched when needed.
   const [full, setFull] = useState({ slug: null, list: [] })
   // Prebuilt index and pages (public/data/browse, written by split-products.mjs).
-  const [browseIndex, setBrowseIndex] = useState({ slug: null, data: null, missing: false })
-  const [browsePage, setBrowsePage] = useState({ key: null, data: null })
+  // Prerendered pages carry the index and first page (scripts/prerender.mjs),
+  // so the products are in the HTML for search engines
+  const [browseIndex, setBrowseIndex] = useState(() => {
+    const pre = getPageData(`/${category}${subcategory ? '/' + subcategory : ''}`)
+    return pre?.index ? { slug: category, data: pre.index, missing: false } : { slug: null, data: null, missing: false }
+  })
+  const [browsePage, setBrowsePage] = useState(() => {
+    const pre = getPageData(`/${category}${subcategory ? '/' + subcategory : ''}`)
+    return pre?.page ? { key: `${category}/${subcategory || 'page'}-1`, data: pre.page } : { key: null, data: null }
+  })
   const [page, setPage] = useState(1)
   const [showStores, setShowStores] = useState(category === 'tech-software' || category === 'art-prints' || category === 'music')
   const [filter, setFilter] = useState('')
@@ -44,21 +53,22 @@ function MarketplacePage() {
   const prebuilt = !needsFull && browsePage.key === pageKey ? browsePage.data : null
 
   useEffect(() => {
-    if (!section) return
+    if (!section || browseIndex.slug === section.slug) return
     fetch(dataUrl(`browse/${section.slug}.json`))
       .then(r => { if (!r.ok) throw new Error(); return r.json() })
       .then(data => setBrowseIndex({ slug: section.slug, data, missing: false }))
       .catch(() => setBrowseIndex({ slug: section.slug, data: null, missing: true }))
-  }, [section])
+  }, [section, browseIndex.slug])
 
   useEffect(() => {
     if (!section || !view || needsFull || page > view.prebuiltPages) return
     const key = `${section.slug}/${activeSub ? activeSub.slug : 'page'}-${page}`
+    if (browsePage.key === key) return
     fetch(dataUrl(`browse/${key}.json`))
       .then(r => r.json())
       .then(data => setBrowsePage({ key, data }))
       .catch(() => {})
-  }, [section, view, activeSub, page, needsFull])
+  }, [section, view, activeSub, page, needsFull, browsePage.key])
 
   useEffect(() => {
     if (!section || !needsFull || full.slug === section.slug) return
