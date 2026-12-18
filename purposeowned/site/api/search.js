@@ -3,16 +3,20 @@
 // Loads search.json and builds the index once per instance, then answers
 // queries in milliseconds. Responses are cached at Vercel's edge per query.
 import { readFileSync } from 'fs'
-import { join } from 'path'
+import { fileURLToPath } from 'url'
 import { hydrateProducts } from '../src/lib/utils.js'
 import { buildProductIndex, searchProducts } from '../src/lib/search.js'
 
 const TYPE_LABELS = { B: 'B Corp', F: 'Benefit Corp', P: 'Purpose Pledge', S: 'Purpose Trust-Owned', W: 'Steward-Owned', '1': '100% for Purpose' }
 
+// Next to this file, not the working folder: on Vercel the site sits in a
+// subfolder (purposeowned/site) of the function's files
+const DATA = fileURLToPath(new URL('../public/data/search.json', import.meta.url))
+
 let state = null
 function load() {
   if (state) return state
-  const products = hydrateProducts(JSON.parse(readFileSync(join(process.cwd(), 'public/data/search.json'), 'utf8')))
+  const products = hydrateProducts(JSON.parse(readFileSync(DATA, 'utf8')))
   state = { products, index: buildProductIndex(products, { withStore: true }) }
   return state
 }
