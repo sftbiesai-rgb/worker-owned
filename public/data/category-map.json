@@ -823,7 +823,6 @@
     "pachasoap.com",
     "panel.com",
     "patagonia.com",
-    "patagonia.com.au",
     "phlur.com",
     "playproper.com",
     "prose.com",
@@ -1202,5 +1201,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "8b08353faff4"
+  "version": "829d4d9e0548"
 }
