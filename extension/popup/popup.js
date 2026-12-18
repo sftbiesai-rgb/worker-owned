@@ -1,7 +1,7 @@
 // Popup: shown when there are similar items but no strong match, or nothing
 // at all. (A strong match opens directly when the icon is clicked.)
 
-const SITE = 'https://www.workerowned.info'
+import { SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
 
 function showState(id) {
   document.querySelectorAll('.state').forEach(el => el.classList.remove('active'))
@@ -20,41 +20,93 @@ function formatPrice(p) {
   return Number.isFinite(n) && n > 0 ? '$' + n.toFixed(2).replace(/\.00$/, '') : ''
 }
 
+function card(m) {
+  const card = el('a', 'product-card')
+  card.href = m.url
+  card.target = '_blank'
+  if (m.image) {
+    const img = el('img')
+    img.src = m.image
+    img.alt = ''
+    img.onerror = () => img.remove()
+    card.appendChild(img)
+  }
+  const info = el('div', 'info')
+  info.appendChild(el('div', 'title', m.title))
+  const meta = el('div', 'meta')
+  const price = formatPrice(m.price)
+  if (price) meta.appendChild(el('span', 'price', price))
+  meta.appendChild(el('span', 'store', m.store_name))
+  if (m.ownership_type) meta.appendChild(el('span', 'ownership', m.ownership_type))
+  info.appendChild(meta)
+  card.appendChild(info)
+  if (m.source && SOURCES[m.source]) card.style.setProperty('--kind', SOURCES[m.source].color)
+  return card
+}
+
+const siteName = (src) => new URL(src.site).hostname.replace(/^www\./, '')
+
 function renderMatches(result) {
   showState('state-product')
-  const exact = result.kind === 'item' && result.strong
-  document.getElementById('product-headline').textContent =
-    result.kind === 'swap' || result.kind === 'near' ? result.label
-      : exact ? 'This item at a worker-owned shop' : 'Similar items at worker-owned shops'
-  document.getElementById('product-subtitle').textContent =
-    exact || result.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
+  const groups = document.getElementById('product-groups')
+  const cards = document.getElementById('product-cards')
+  const cta = document.getElementById('product-cta')
+  groups.replaceChildren()
+  cards.replaceChildren()
+  const by = result.bySource || { worker: result }
+  const ids = result.sources || ['worker']
+  const found = result.found || ['worker']
+  const lead = by[result.source || found[0]] || result
+  const adj = SOURCES[result.source || found[0]].adj
 
-  const container = document.getElementById('product-cards')
-  container.replaceChildren()
-  for (const m of result.matches.slice(0, 5)) {
-    const card = el('a', 'product-card')
-    card.href = m.url
-    card.target = '_blank'
-    if (m.image) {
-      const img = el('img')
-      img.src = m.image
-      img.alt = ''
-      img.onerror = () => img.remove()
-      card.appendChild(img)
-    }
-    const info = el('div', 'info')
-    info.appendChild(el('div', 'title', m.title))
-    const meta = el('div', 'meta')
-    const price = formatPrice(m.price)
-    if (price) meta.appendChild(el('span', 'price', price))
-    meta.appendChild(el('span', 'store', m.store_name))
-    if (m.ownership_type) meta.appendChild(el('span', 'ownership', m.ownership_type))
-    info.appendChild(meta)
-    card.appendChild(info)
-    container.appendChild(card)
+  // One kind searched: as before, one list and one button
+  if (ids.length === 1) {
+    const exact = lead.kind === 'item' && lead.strong
+    document.getElementById('product-headline').textContent =
+      lead.kind === 'swap' || lead.kind === 'near' ? lead.label
+        : exact ? `This item at a ${adj} shop` : `Similar items at ${adj} shops`
+    document.getElementById('product-subtitle').textContent =
+      exact || lead.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
+    for (const m of lead.matches.slice(0, 5)) cards.appendChild(card({ ...m, source: null }))
+    const src = SOURCES[ids[0]]
+    cta.hidden = false
+    cta.textContent = `See more on ${siteName(src)}`
+    cta.href = lead.openUrl || `${src.site}/?q=${encodeURIComponent(lead.query || '')}`
+    return
   }
-  document.getElementById('product-cta').href =
-    result.openUrl || `${SITE}/?q=${encodeURIComponent(result.query || '')}`
+
+  // Several kinds: a group for each, in its color; a line for kinds with nothing
+  cta.hidden = true
+  document.getElementById('product-headline').textContent =
+    `Found at ${found.map(id => SOURCES[id].adj).join(' and ')} shops`
+  document.getElementById('product-subtitle').textContent = "Checkout happens on the shop's own site."
+  for (const id of ids) {
+    const src = SOURCES[id]
+    const m = by[id]
+    const group = el('div', 'kind-group')
+    group.style.setProperty('--kind', src.color)
+    const head = el('div', 'kind-head')
+    head.appendChild(el('span', 'kind-shape', src.shape))
+    head.appendChild(el('span', null, src.label + ' shops'))
+    group.appendChild(head)
+    if (src.soon) {
+      group.appendChild(el('div', 'kind-empty', 'Coming soon'))
+    } else if (!m?.matches?.length) {
+      group.appendChild(el('div', 'kind-empty', `No ${src.adj} match for this one yet`))
+    } else {
+      if (m.kind === 'swap' || m.kind === 'near') group.appendChild(el('div', 'kind-note', m.label))
+      const list = el('div', 'product-cards')
+      for (const r of m.matches.slice(0, 3)) list.appendChild(card({ ...r, source: id }))
+      group.appendChild(list)
+      const more = el('a', 'kind-more', `See more on ${siteName(src)} →`)
+      // A same-item match's openUrl is the item itself: "more" is the search
+      const search = `${src.site}/?q=${encodeURIComponent(m.query || '')}`
+      more.href = m.kind === 'item' && m.strong ? search : (m.openUrl || search)
+      more.target = '_blank'
+      group.appendChild(more)
+    }
+    groups.appendChild(group)
+  }
 }
 
 function renderCategory(result) {
@@ -83,6 +135,9 @@ async function init() {
   const mode = await getMode()
   showMode(mode)
   if (mode === 'off') return showState('state-off')
+  // Only local chosen: nothing to search yet
+  const chosen = chosenSources((await chrome.storage.sync.get({ sources: DEFAULT_SOURCES })).sources)
+  if (chosen.every(id => SOURCES[id].soon)) return showState('state-soon')
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   pageTabId = tab?.id ?? null
   const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
@@ -102,7 +157,8 @@ async function checkNow(tab) {
     clearTimeout(timer)
     chrome.storage.session.onChanged.removeListener(listen)
     // In On mode a strong match opens right away, like clicking a lit icon
-    if (result.strong && result.openUrl && currentMode === 'on') {
+    // (only when one kind of shop has it: several show here)
+    if (result.direct && result.openUrl && currentMode === 'on') {
       countClick(tab.id)
       chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
       return window.close()
@@ -132,6 +188,40 @@ document.getElementById('state-product').addEventListener('click', (e) => {
   if (e.target.closest('a') && pageTabId != null) countClick(pageTabId)
 })
 
+// Which kinds of shop to search: any of the three, at least one
+async function showSources() {
+  const saved = (await chrome.storage.sync.get({ sources: DEFAULT_SOURCES })).sources
+  const on = chosenSources(saved)
+  const box = document.getElementById('source-boxes')
+  box.replaceChildren()
+  for (const id of SOURCE_IDS) {
+    const src = SOURCES[id]
+    const label = el('label', 'source')
+    label.style.setProperty('--kind', src.color)
+    label.title = src.soon ? 'Local shops are coming soon' : `Look for this at ${src.adj} shops`
+    const input = el('input')
+    input.type = 'checkbox'
+    input.checked = on.includes(id)
+    // The last one checked can't be unchecked
+    input.disabled = on.length === 1 && input.checked
+    input.addEventListener('change', async () => {
+      const next = Object.fromEntries(SOURCE_IDS.map(k => [k, k === id ? input.checked : on.includes(k)]))
+      await chrome.storage.sync.set({ sources: next })
+      showSources()
+      // Check this page again with the new choice
+      showState('state-loading')
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+      if (tab) await chrome.storage.session.remove('tab_' + tab.id)
+      init()
+    })
+    label.appendChild(input)
+    label.appendChild(el('span', 'kind-shape', src.shape))
+    label.appendChild(el('span', null, src.label + (src.soon ? ' (soon)' : '')))
+    box.appendChild(label)
+  }
+}
+showSources()
+
 function showIdle() {
   showState('state-idle')
 }
@@ -154,10 +244,12 @@ function render(result) {
   if (result.matches && result.matches.length) renderMatches(result)
   else if (result.section) renderCategory(result)
   else {
-    if (result.product?.title) {
-      const q = result.product.title.split(/[,(|]/)[0].trim().slice(0, 80)
-      document.getElementById('none-cta').href = `${SITE}/?q=${encodeURIComponent(q)}`
-    }
+    // Search the first kind chosen that has a site (worker owned, usually)
+    const src = SOURCES[(result.sources || ['worker']).find(id => SOURCES[id].site) || 'worker']
+    const cta = document.getElementById('none-cta')
+    cta.textContent = `Search ${siteName(src)}`
+    const q = result.product?.title ? result.product.title.split(/[,(|]/)[0].trim().slice(0, 80) : ''
+    cta.href = q ? `${src.site}/?q=${encodeURIComponent(q)}` : src.site + '/'
     showState('state-none')
   }
 }

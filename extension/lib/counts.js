@@ -1,7 +1,7 @@
 // Anonymous daily counts: how often the extension is used and whether it
 // helps. Only totals leave the computer, once a day: product pages checked,
 // same-item (green) and similar-item (orange) matches found, clicks on each,
-// and the mode. No products, no addresses, no ID for the person.
+// the mode, and which kinds of shop are searched (worker, purpose, local). No products, no addresses, no ID for the person.
 // The "Share anonymous counts" switch in the popup turns it off.
 // What people are told is on workerowned.info/privacy: keep the two in step.
 
@@ -34,22 +34,32 @@ function inTurn(fn) {
   return queue
 }
 
-const colorOf = (result) => !result.strong ? null : result.kind === 'item' ? 'green' : 'orange'
+// Worker-owned matches keep the plain names (green, orange); purpose-owned
+// ones are purposeGreen, purposeOrange
+const colorName = (m, source) => {
+  if (!m?.strong) return null
+  const c = m.kind === 'item' ? 'green' : 'orange'
+  return source === 'worker' ? c : source + c[0].toUpperCase() + c.slice(1)
+}
+// The match a click on the icon (or the popup) is counted for
+const colorOf = (result) => colorName(result, result.source || 'worker')
 
-async function add(fields, mode) {
+async function add(fields, mode, sources) {
   const days = (await chrome.storage.local.get({ [KEY]: {} }))[KEY]
   const today = dayOf(new Date())
   const t = days[today] || (days[today] = {})
   for (const f of fields) t[f] = (t[f] || 0) + 1
   t.mode = mode
+  if (sources) t.sources = sources
   await chrome.storage.local.set({ [KEY]: days })
 }
 
 export function countCheck(result, mode) {
   return inTurn(async () => {
     if (!await counting()) return
-    const color = colorOf(result)
-    await add(color ? ['checked', color] : ['checked'], mode)
+    const by = result.bySource || { worker: result }
+    const colors = Object.keys(by).map(id => colorName(by[id], id)).filter(Boolean)
+    await add(['checked', ...colors], mode, (result.sources || ['worker']).join('+'))
   })
 }
 

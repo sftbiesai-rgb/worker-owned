@@ -20,6 +20,8 @@
     <div class="nudge-subtitle" id="product-subtitle"></div>
     <div class="product-cards" id="product-cards"></div>
     <a class="cta" id="product-cta" href="#" target="_blank">See more on workerowned.info</a>
+    <!-- Several kinds searched: one group per kind, in its color -->
+    <div id="product-groups"></div>
   </div>
 
   <!-- Only a category match -->
@@ -46,11 +48,23 @@
     <a class="cta" href="https://www.workerowned.info/" target="_blank">Search workerowned.info</a>
   </div>
 
+  <div id="state-soon" class="state">
+    <div class="no-match-text">
+      <strong>Local shops are coming soon</strong>
+      Until then, check Worker owned or Purpose owned below to find alternatives.
+    </div>
+  </div>
+
   <div id="state-off" class="state">
     <div class="no-match-text">
       <strong>Worker Owned is off</strong>
       It isn't checking any pages. Switch to On or Silent below to start again.
     </div>
+  </div>
+
+  <div class="sources" role="group" aria-label="Shops to search">
+    <span class="sources-label">Search</span>
+    <span id="source-boxes"></span>
   </div>
 
   <div class="modes" role="radiogroup" aria-label="Mode">
@@ -68,6 +82,6 @@
     </div>
   </div>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

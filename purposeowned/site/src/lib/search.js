@@ -61,12 +61,15 @@ function dedupeWords(text) {
   return [...new Set(text.split(/\s+/))].join(' ')
 }
 
-export function buildProductIndex(products) {
+// withStore: also index the store's name, so "patagonia better sweater"
+// finds Patagonia's sweaters (the extension's /api/search uses this; the
+// site's search box doesn't)
+export function buildProductIndex(products, { withStore = false } = {}) {
   const ms = new MiniSearch({
-    fields: ['title', 'productType', 'tagsText'],
+    fields: withStore ? ['title', 'productType', 'tagsText', 'storeName'] : ['title', 'productType', 'tagsText'],
     processTerm: stemTerm,
     searchOptions: {
-      boost: { title: 3, productType: 1.5, tagsText: 1 },
+      boost: { title: 3, productType: 1.5, tagsText: 1, storeName: 1 },
       // Stemming covers plurals; prefix only helps long partial words
       prefix: (term) => term.length > 5,
       fuzzy: (term) => term.length > 8 ? 0.15 : false,
@@ -79,6 +82,7 @@ export function buildProductIndex(products) {
     title: dedupeWords(normalizeText(p.title || '')),
     productType: dedupeWords(normalizeText(p.product_type || '')),
     tagsText: dedupeWords(normalizeText((p.tags || []).join(' '))),
+    ...(withStore ? { storeName: normalizeText(p.store_name || '') } : {}),
   })))
 
   // Title word frequencies: autocomplete candidates, and the most common

@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="The browser extension: finding matches">
-            <p>On a product page, the extension sends a few search words from the product's name and brand to workerowned.info, the same as typing them into our search box. On Google Shopping, it uses the words you searched for. It doesn't send the address of the page you're on.</p>
+            <p>On a product page, the extension sends a few search words from the product's name and brand to workerowned.info, the same as typing them into our search box. If you turn on purpose-owned shops, the same words also go to our sister site, purposeowned.vercel.app. On Google Shopping, it uses the words you searched for. It doesn't send the address of the page you're on.</p>
             <p>Recent results are saved on your own computer so it doesn't have to search again. When the extension is set to Off, it doesn't look at pages at all.</p>
           </Section>
 
@@ -45,9 +45,10 @@ export default function PrivacyPage() {
             <p>To see whether the extension is useful, it sends us totals for each day you use it:</p>
             <ul className="space-y-1 list-disc list-inside">
               <li>How many product pages it checked</li>
-              <li>How many matches it found, for the same item and for similar items</li>
+              <li>How many matches it found, for the same item and for similar items, at worker-owned and at purpose-owned shops</li>
               <li>How many of those matches you clicked</li>
               <li>Whether it was set to On or Silent</li>
+              <li>Which kinds of shop it searches (worker-owned, purpose-owned, local)</li>
             </ul>
             <p>The totals don't include what the products were, which sites you were on, or any ID for you. We add them to everyone else's, so we can't tell which ones were yours.</p>
             <p><strong>To turn this off,</strong> click the extension's icon and uncheck "Share anonymous counts". If the icon opens a match instead, do it from any page that isn't a product. Everything else keeps working, and totals that haven't been sent are deleted.</p>

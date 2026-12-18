@@ -7,6 +7,35 @@
 
 export const SITE = 'https://www.workerowned.info'
 
+// The kinds of shop people can choose to search (popup "Search" row).
+// shape: the badge character that blinks when this kind has a match.
+// color: this kind's color in the popup.
+// catMap: swap rows name workerowned sections; [this site's section, its URL slug]
+export const SOURCES = {
+  worker: { id: 'worker', label: 'Worker owned', adj: 'worker-owned', site: SITE, shape: '✓', color: '#1E8E3E' },
+  purpose: {
+    id: 'purpose', label: 'Purpose owned', adj: 'purpose-owned', site: 'https://purposeowned.vercel.app', shape: '▲', color: '#1A73E8',
+    catMap: { 'Home Goods & Services': ['Home Goods', 'home-goods'], 'Food & Drink': ['Food & Pantry', 'food-pantry'] },
+  },
+  // Placeholder: selectable, finds nothing yet
+  local: { id: 'local', label: 'Local', adj: 'local', site: null, shape: '■', color: '#8E24AA', soon: true },
+}
+export const SOURCE_IDS = ['worker', 'purpose', 'local']
+export const DEFAULT_SOURCES = { worker: true, purpose: false, local: false }
+
+// The chosen kinds, in order; worker owned if nothing valid is saved
+export function chosenSources(saved) {
+  const ids = SOURCE_IDS.filter(id => saved && saved[id])
+  return ids.length ? ids : ['worker']
+}
+
+// A swap row's section on a source's site: [section to filter on, URL slug]
+function swapCat(swap, source) {
+  if (!swap.cat) return null
+  if (source.catMap) return source.catMap[swap.cat] || null
+  return [swap.cat, swap.cat]
+}
+
 // Score thresholds (0-1), tuned with scripts/test-extension-match.mjs
 export const STRONG = 0.6 // badge blinks
 export const GREEN = 0.68 // blinks green and opens the item (lower: orange, a near match)
@@ -353,36 +382,39 @@ export function hasBrand(product, result) {
   return brand.every(w => words.has(w))
 }
 
-export function searchUrl(q, cat) {
-  return `${SITE}/?q=${encodeURIComponent(q)}` + (cat ? `&cat=${encodeURIComponent(cat)}` : '')
+export function searchUrl(q, cat, source = SOURCES.worker) {
+  return `${source.site}/?q=${encodeURIComponent(q)}` + (cat ? `&cat=${encodeURIComponent(cat)}` : '')
 }
 
 // Runs the whole match against a search function (q) => results[].
 // Returns { kind: 'swap'|'item'|'none', strong, query, matches[], openUrl, label }
-export async function findMatches(product, swapTypes, search) {
+// source: which kind of shop is searched (SOURCES.worker unless given)
+export async function findMatches(product, swapTypes, search, source = SOURCES.worker) {
   const swap = detectSwap(product, swapTypes)
-  if (!swap) return findItem(product, search)
+  if (!swap) return findItem(product, search, source)
   // Branded swap items (Carhartt tee, Darn Tough socks): the same item from a
   // worker-owned store beats a generic swap when it exists. Both lookups run
   // at the same time.
   const sq = swapQueries(product, swap)
   const [item, swapResults] = await Promise.all([
-    product.brand ? findItem(product, search) : null,
+    product.brand ? findItem(product, search, source) : null,
     Promise.all(sq.map(q => search(q).catch(() => []))),
   ])
   if (item?.strong && hasBrand(product, item.matches[0])) return item
+  // cat: keep the swap to one site section ("jam" also finds records)
+  const cat = swapCat(swap, source)
+  if (swap.cat && !cat) return item || findItem(product, search, source)
   for (const [k, q] of sq.entries()) {
-    // cat: keep the swap to one site section ("jam" also finds records)
-    const results = swap.cat ? swapResults[k].filter(r => r.site_section === swap.cat) : swapResults[k]
+    const results = cat ? swapResults[k].filter(r => r.site_section === cat[0]) : swapResults[k]
     if (results.length >= 3) {
       return {
-        kind: 'swap', strong: true, query: q, label: swap.label,
+        kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
         matches: results.slice(0, 5).map(r => ({ ...r, score: null })),
-        openUrl: searchUrl(q, swap.cat),
+        openUrl: searchUrl(q, cat && cat[1], source),
       }
     }
   }
-  return item || findItem(product, search)
+  return item || findItem(product, search, source)
 }
 
 // Search words for a near match: the product's words that the best match
@@ -404,7 +436,7 @@ function closeness(product, r) {
   return both / (a.size + b.size - both || 1)
 }
 
-async function findItem(product, search) {
+async function findItem(product, search, source = SOURCES.worker) {
   let best = { score: 0 }
   let bestQuery = null
   let pool = new Map()
@@ -447,12 +479,12 @@ async function findItem(product, search) {
   if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best))) {
     return {
       kind: 'near', strong, query: bestQuery, matches,
-      label: 'Similar from worker-owned shops',
-      openUrl: searchUrl(nearQuery(product, best) || bestQuery),
+      label: `Similar from ${source.adj} shops`,
+      openUrl: searchUrl(nearQuery(product, best) || bestQuery, null, source),
     }
   }
   return {
     kind: 'item', strong, query: bestQuery, matches,
-    openUrl: strong ? best.url : searchUrl(bestQuery),
+    openUrl: strong ? best.url : searchUrl(bestQuery, null, source),
   }
 }

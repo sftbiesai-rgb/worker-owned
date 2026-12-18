@@ -173,6 +173,22 @@ for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.co
   skipDomains.delete(h)
 }
 
+// Purpose-owned stores (purposeowned/site): when purpose-owned searching is
+// on, the extension stays quiet on their own sites too
+const purposeSkipDomains = new Set(['purposeowned.vercel.app'])
+const purposePath = resolve(root, 'purposeowned/site/public/data/search.json')
+if (existsSync(purposePath)) {
+  for (const s of JSON.parse(readFileSync(purposePath, 'utf-8')).s || []) {
+    for (const u of [s.u, s.up]) {
+      const h = hostOf(u)
+      if (h) purposeSkipDomains.add(h)
+    }
+  }
+}
+for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.com', 'shopify.com', 'bookshop.org', 'myshopify.com']) {
+  purposeSkipDomains.delete(h)
+}
+
 // "Same kind of thing" swaps. For these product types the brand doesn't
 // matter much (any good coffee will do), so instead of hunting for the exact
 // item the extension searches for the type plus a few kept attributes
@@ -319,6 +335,7 @@ const categoryMap = {
   amazonCategories: AMAZON_TO_SECTION,
   sections,
   skipDomains: [...skipDomains].sort(),
+  purposeSkipDomains: [...purposeSkipDomains].sort(),
   swapTypes: SWAP_TYPES,
 }
 // Changes whenever the content does: installed extensions drop saved results

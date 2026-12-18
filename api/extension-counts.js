@@ -7,7 +7,10 @@
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
 
-const FIELDS = ['checked', 'green', 'orange', 'greenClicks', 'orangeClicks']
+const FIELDS = ['checked', 'green', 'orange', 'greenClicks', 'orangeClicks',
+  'purposeGreen', 'purposeOrange', 'purposeGreenClicks', 'purposeOrangeClicks']
+// Which kinds of shop the extension searches (older versions don't say: worker)
+const SOURCES = ['worker', 'worker+purpose', 'worker+local', 'worker+purpose+local', 'purpose', 'purpose+local', 'local']
 const MAX = 2000 // more product pages than anyone opens in a day
 const DAY = 24 * 60 * 60 * 1000
 
@@ -23,8 +26,10 @@ function parse(body) {
     n[f] = body[f] ?? 0
     if (!Number.isInteger(n[f]) || n[f] < 0 || n[f] > MAX) return null
   }
-  if (n.green + n.orange > n.checked) return null
-  return { day, mode, n }
+  if (n.green + n.orange > n.checked || n.purposeGreen + n.purposeOrange > n.checked) return null
+  const sources = body.sources ?? 'worker'
+  if (!SOURCES.includes(sources)) return null
+  return { day, mode, sources, n }
 }
 
 export default async function handler(req, res) {
@@ -39,6 +44,7 @@ export default async function handler(req, res) {
   const commands = [
     ['HINCRBY', key, 'reports', 1],
     ['HINCRBY', key, 'mode_' + report.mode, 1],
+    ['HINCRBY', key, 'sources_' + report.sources.replace(/\+/g, '_'), 1],
     ...FIELDS.filter(f => report.n[f]).map(f => ['HINCRBY', key, f, report.n[f]]),
   ]
   try {

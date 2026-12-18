@@ -7,11 +7,17 @@
 //   weaker match  -> badge lit; clicking opens the popup with alternatives
 //   category only -> no badge; the popup offers the category page
 //   nothing       -> no badge
+//
+// People choose which kinds of shop to search (worker owned, purpose owned,
+// local; worker owned only by default). The badge shape says which kind has
+// a match (✓ worker, ▲ purpose, ■ local); with several, it blinks through
+// the shapes and a click opens the popup with each kind's results.
 
-import { findMatches, SITE } from '../lib/match.js'
+import { findMatches, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
 import { countCheck, countClick, sendCounts } from '../lib/counts.js'
 
 const API = `${SITE}/api/search`
+const apiOf = (source) => `${source.site}/api/search`
 const MAP_URL = `${SITE}/data/category-map.json`
 const MAP_KEY = 'categoryMap'
 const MAP_TTL = 60 * 60 * 1000
@@ -60,22 +66,44 @@ function findSection(categories, map) {
 // --- search ---
 
 const searchCache = new Map()
-async function search(q) {
-  if (searchCache.has(q)) return searchCache.get(q)
-  const resp = await fetch(`${API}?q=${encodeURIComponent(q)}&limit=20`)
+async function search(source, q) {
+  const ck = source.id + '|' + q
+  if (searchCache.has(ck)) return searchCache.get(ck)
+  const resp = await fetch(`${apiOf(source)}?q=${encodeURIComponent(q)}&limit=20`)
   if (!resp.ok) throw new Error('search ' + resp.status)
   const data = await resp.json()
   const results = (data.results || []).slice(0, 20)
   if (searchCache.size > 200) searchCache.clear()
-  searchCache.set(q, results)
+  searchCache.set(ck, results)
   return results
 }
 
-async function getCachedResult(key, map) {
-  const k = 'r_' + key
+// Saved results are per product and per set of kinds searched
+const resultKey = (key, ids) => 'r_' + ids.join('+') + '_' + key
+async function getCachedResult(key, ids, map) {
+  const k = resultKey(key, ids)
   const entry = (await chrome.storage.local.get(k))[k]
-  if (entry && Date.now() - entry.timestamp < RESULT_TTL && entry.mapVersion === map.version) return entry
+  if (entry && entry.bySource && Date.now() - entry.timestamp < RESULT_TTL && entry.mapVersion === map.version) return entry
   return null
+}
+
+// Sums up each kind's match into what the badge and a click do:
+//   found:  kinds with any match, in order
+//   strongs: kinds with a strong match (these blink)
+//   direct: one kind found, strongly: a click opens it without the popup
+// and copies the leading match's fields to the top level (kind, strong,
+// matches, openUrl, label, source), which counts and the test log read.
+function summarize(bySource, ids) {
+  const found = ids.filter(id => bySource[id]?.matches?.length)
+  const strongs = found.filter(id => bySource[id].strong)
+  const lead = strongs[0] || found[0] || ids[0]
+  const m = bySource[lead] || { kind: 'none', strong: false, matches: [] }
+  return {
+    kind: m.kind, strong: !!m.strong, query: m.query ?? null, label: m.label ?? null,
+    matches: found.flatMap(id => bySource[id].matches),
+    openUrl: m.openUrl ?? null, source: lead,
+    found, strongs, direct: found.length === 1 && strongs.length === 1,
+  }
 }
 
 // A new or reloaded version starts clean: fresh category map, no saved results
@@ -120,18 +148,42 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
 
 // Right-click menu on the toolbar icon: reachable even when a click opens a match
 const MODE_TITLES = { on: 'On: blink when found', silent: 'Silent: show when clicked', off: 'Off' }
+const sourceTitle = (src) => 'Search ' + src.adj + ' shops' + (src.soon ? ' (coming soon)' : '')
 function syncMenus() {
   for (const m of MODES) chrome.contextMenus.update('mode-' + m, { checked: mode === m }, () => void chrome.runtime.lastError)
+  for (const id of SOURCE_IDS) chrome.contextMenus.update('source-' + id, { checked: sources.includes(id) }, () => void chrome.runtime.lastError)
 }
 chrome.runtime.onInstalled.addListener(async () => {
   await modeReady
+  await sourcesReady
   chrome.contextMenus.removeAll(() => {
     for (const m of MODES) chrome.contextMenus.create({ id: 'mode-' + m, title: MODE_TITLES[m], type: 'radio', checked: mode === m, contexts: ['action'] })
+    chrome.contextMenus.create({ id: 'sep', type: 'separator', contexts: ['action'] })
+    for (const id of SOURCE_IDS) chrome.contextMenus.create({ id: 'source-' + id, title: sourceTitle(SOURCES[id]), type: 'checkbox', checked: sources.includes(id), contexts: ['action'] })
   })
 })
 chrome.contextMenus.onClicked.addListener((info) => {
-  const m = String(info.menuItemId).replace(/^mode-/, '')
-  if (MODES.includes(m)) chrome.storage.sync.set({ mode: m })
+  const item = String(info.menuItemId)
+  const m = item.replace(/^mode-/, '')
+  if (MODES.includes(m)) return void chrome.storage.sync.set({ mode: m })
+  const id = item.replace(/^source-/, '')
+  if (!SOURCE_IDS.includes(id)) return
+  const next = Object.fromEntries(SOURCE_IDS.map(k => [k, k === id ? !!info.checked : sources.includes(k)]))
+  // At least one kind stays on: unchecking the last one is undone
+  if (!SOURCE_IDS.some(k => next[k])) return syncMenus()
+  chrome.storage.sync.set({ sources: next })
+})
+
+// --- kinds of shop to search, synced like the mode ---
+let sources = ['worker']
+const sourcesReady = chrome.storage.sync.get({ sources: DEFAULT_SOURCES }).then(s => {
+  sources = chosenSources(s.sources)
+}).catch(() => {})
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || !changes.sources) return
+  sources = chosenSources(changes.sources.newValue)
+  syncMenus()
 })
 
 // --- per-tab state ---
@@ -163,19 +215,30 @@ function searching(tabId) {
   blinkTimers.set(tabId, timer)
 }
 
-// Found: the check mark blinks fully on and off for 10 seconds, then stays lit
-function blink(tabId) {
+// Found: the kind's shape blinks fully on and off for 10 seconds, then stays
+// lit. Several kinds: shape, off, next shape, off... ending on the first.
+// frames: [{ text, color }], one per kind found
+function blink(tabId, frames) {
   stopBlink(tabId)
   if (mode !== 'on') return
   let n = 0
   const timer = setInterval(() => {
     n++
     const on = n % 2 === 0
-    chrome.action.setBadgeText({ tabId, text: on ? '✓' : '' }).catch(() => stopBlink(tabId))
-    if (n >= 20) stopBlink(tabId)
+    const f = frames[(n / 2) % frames.length] || frames[0]
+    if (on) chrome.action.setBadgeBackgroundColor({ tabId, color: f.color }).catch(() => {})
+    chrome.action.setBadgeText({ tabId, text: on ? f.text : '' }).catch(() => stopBlink(tabId))
+    if (n >= 20 && on && f === frames[0]) stopBlink(tabId)
+    if (n >= 40) stopBlink(tabId)
   }, 500)
   blinkTimers.set(tabId, timer)
 }
+
+// Same item green, near match orange
+const colorFor = (m) => (m.kind === 'swap' || m.kind === 'near' ? ORANGE : GREEN)
+// Weaker matches (popup only) get a smaller shape
+const SMALL = { worker: '•', purpose: '▴', local: '▪' }
+const kindsText = (ids) => ids.map(id => SOURCES[id].adj).join(' and ')
 
 async function clearTab(tabId) {
   stopBlink(tabId)
@@ -185,30 +248,36 @@ async function clearTab(tabId) {
 }
 
 async function showResult(tabId, result) {
+  if (!result.bySource) return clearTab(tabId) // saved by an older version
   await chrome.storage.session.set({ ['tab_' + tabId]: result })
   stopBlink(tabId)
   if (mode === 'silent') {
     // No badge; clicking the icon opens the popup with the result
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' }).catch(() => {})
     await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {})
-    await chrome.action.setTitle({ tabId, title: result.matches.length ? 'Click to see worker-owned options' : 'Worker Owned Alternatives' }).catch(() => {})
+    await chrome.action.setTitle({ tabId, title: result.matches.length ? `Click to see ${kindsText(result.found)} options` : 'Worker Owned Alternatives' }).catch(() => {})
     return
   }
-  if (result.strong) {
-    // Clicking the icon goes straight to the match
-    await chrome.action.setPopup({ tabId, popup: '' })
-    await chrome.action.setBadgeText({ tabId, text: '✓' })
-    // Green blink for the same item, orange for a near match like coffee
-    const near = result.kind === 'swap' || result.kind === 'near'
-    const color = near ? ORANGE : GREEN
-    await chrome.action.setBadgeBackgroundColor({ tabId, color })
-    await chrome.action.setTitle({ tabId, title: near ? result.label : 'Open this at a worker-owned shop' })
-    blink(tabId)
+  const by = result.bySource
+  if (result.strongs.length) {
+    // One kind found: clicking the icon goes straight to the match.
+    // Several: the popup shows each kind's results.
+    await chrome.action.setPopup({ tabId, popup: result.direct ? '' : 'popup/popup.html' })
+    const frames = result.strongs.map(id => ({ text: SOURCES[id].shape, color: colorFor(by[id]) }))
+    await chrome.action.setBadgeText({ tabId, text: frames[0].text })
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: frames[0].color })
+    const near = by[result.strongs[0]].kind === 'swap' || by[result.strongs[0]].kind === 'near'
+    await chrome.action.setTitle({
+      tabId,
+      title: !result.direct ? `Found at ${kindsText(result.found)} shops`
+        : near ? result.label : `Open this at a ${SOURCES[result.source].adj} shop`,
+    })
+    blink(tabId, frames)
   } else if (result.matches.length) {
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
-    await chrome.action.setBadgeText({ tabId, text: '•' })
+    await chrome.action.setBadgeText({ tabId, text: SMALL[result.found[0]] })
     await chrome.action.setBadgeBackgroundColor({ tabId, color: AMBER })
-    await chrome.action.setTitle({ tabId, title: 'Similar items at worker-owned shops' })
+    await chrome.action.setTitle({ tabId, title: `Similar items at ${kindsText(result.found)} shops` })
   } else {
     await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
     await chrome.action.setBadgeText({ tabId, text: '' })
@@ -220,32 +289,45 @@ async function handleProduct(tabId, product, pageUrl) {
   await modeReady
   if (mode === 'off') return clearTab(tabId)
   const map = await loadCategoryMap()
-  if (isSkipped(product.site, map)) {
+  await sourcesReady
+  // A store's own site: no point suggesting it. Purpose-owned stores are
+  // skipped only by the purpose-owned search (worker-owned may still find one).
+  let ids = sources
+  if (isSkipped(product.site, map)) ids = ids.filter(id => id !== 'worker')
+  if (ids.includes('purpose') && isSkipped(product.site, { skipDomains: map.purposeSkipDomains })) ids = ids.filter(id => id !== 'purpose')
+  if (!ids.length || (ids.length === 1 && SOURCES[ids[0]].soon)) {
     report(tabId, { outcome: 'skipped', title: product.title }, pageUrl)
     return clearTab(tabId)
   }
 
   const started = Date.now()
   const tried = [] // every search this lookup made (test log)
-  let result = await getCachedResult(product.key, map)
+  let result = await getCachedResult(product.key, ids, map)
   const cached = !!result
   if (!result) {
     searching(tabId)
-    let m
+    const bySource = {}
     try {
-      m = await findMatches(product, map.swapTypes || [], q => { tried.push(q); return search(q) })
+      await Promise.all(ids.map(async id => {
+        const src = SOURCES[id]
+        // Local: a placeholder for now, never finds anything
+        if (src.soon || !src.site) return void (bySource[id] = { kind: 'none', strong: false, matches: [], soon: !!src.soon })
+        const m = await findMatches(product, map.swapTypes || [], q => { tried.push(id + ': ' + q); return search(src, q) }, src)
+        bySource[id] = { ...m, matches: m.matches.map(r => ({ ...r, source: id })) }
+      }))
     } catch (e) {
       report(tabId, { outcome: 'error', title: product.title, error: String(e) }, pageUrl)
       return clearTab(tabId) // network trouble: stay quiet, try again on the next page
     }
     result = {
-      ...m,
+      ...summarize(bySource, ids),
+      bySource, sources: ids,
       product: { title: product.title, site: product.site },
-      section: findSection(product.categories, map),
+      section: ids.includes('worker') ? findSection(product.categories, map) : null,
       timestamp: Date.now(),
       mapVersion: map.version,
     }
-    await chrome.storage.local.set({ ['r_' + product.key]: result })
+    await chrome.storage.local.set({ [resultKey(product.key, ids)]: result })
   }
 
   // The tab may have moved on while we searched
@@ -259,10 +341,11 @@ async function handleProduct(tabId, product, pageUrl) {
   report(tabId, {
     outcome: result.strong ? (result.kind === 'item' ? 'green' : 'orange') : result.matches.length ? 'popup' : 'quiet',
     title: product.title, brand: product.brand, kind: result.kind,
+    source: result.source, sources: result.sources, found: result.found,
     score: top?.score ?? null, match: top?.title ?? null, store: top?.store_name ?? null, open: result.openUrl ?? null,
     // Debugging detail
     swap: result.kind === 'swap' ? result.label : null,
-    source: product.source || null, price: product.price || null, categories: product.categories || [],
+    reader: product.source || null, price: product.price || null, categories: product.categories || [],
     ms: Date.now() - started, cached, searches: tried,
     candidates: (result.matches || []).slice(0, 3).map(m => ({ title: m.title, store: m.store_name, score: m.score ?? null })),
   }, pageUrl)
@@ -339,7 +422,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // Strong match: the popup is turned off for the tab, so a click lands here
 chrome.action.onClicked.addListener(async (tab) => {
   const result = (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
-  if (result?.openUrl) {
+  if (result?.openUrl && (result.direct ?? true)) {
     chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
     modeReady.then(() => countClick(tab.id, mode))
     logResult(tab.id, { outcome: 'clicked', via: 'icon', title: result.product?.title || null, open: result.openUrl })
@@ -355,7 +438,8 @@ function warmSearch(url) {
   if (mode === 'off' || Date.now() - lastWarm < 90000) return
   try { if (!PRODUCT_URL.test(new URL(url).pathname + new URL(url).search)) return } catch { return }
   lastWarm = Date.now()
-  fetch(`${API}?warm=1`).catch(() => {})
+  if (sources.includes('worker')) fetch(`${API}?warm=1`).catch(() => {})
+  if (sources.includes('purpose')) fetch(`${apiOf(SOURCES.purpose)}?warm=1`).catch(() => {})
 }
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
