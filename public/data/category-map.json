@@ -45,7 +45,7 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 921,
+      "count": 919,
       "storeCount": 18,
       "stores": [
         {
@@ -69,15 +69,15 @@
           "ownershipType": "member co-op (retailers as members)"
         },
         {
-          "name": "Gimme Coffee Cooperative",
-          "ownershipType": "worker co-op"
+          "name": "Cafe Campesino",
+          "ownershipType": "cooperative affiliated"
         }
       ],
       "url": "/coffee-tea"
     },
     "home-goods": {
       "label": "Home Goods & Services",
-      "count": 23251,
+      "count": 23250,
       "storeCount": 44,
       "stores": [
         {
@@ -1218,5 +1218,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "0d60077f741d"
+  "version": "543c01f0e86d"
 }

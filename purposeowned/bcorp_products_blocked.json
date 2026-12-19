@@ -54022,25 +54022,6 @@
     "store_name": "Athletic Brewing Holding Company, LLC"
   },
   {
-    "title": "Chocolate Cherry Dark",
-    "handle": "chocolate-cherry-dark-non-alcoholic-6-pack",
-    "price": "14.99",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0079/3175/6625/products/PPS6039_ATHLETIC_PILOT_CHERRY-CHOCOLATE-DARK_12OZ-CAN-RENDER_FOR-WEB_2X3_100121_PPS6039.png?v=1759252273",
-    "url": "https://athleticbrewing.com/products/chocolate-cherry-dark-non-alcoholic-6-pack",
-    "product_type": "PHYSICAL",
-    "vendor": "Athletic Brewing Company - LTO",
-    "tags": [
-      "Flavor Profile_Chocolate",
-      "Flavor Profile_Coffee",
-      "Flavor Profile_Malt",
-      "LTO",
-      "Season_Winter",
-      "seasonal"
-    ],
-    "store_name": "Athletic Brewing Holding Company, LLC"
-  },
-  {
     "title": "Mystery Sampler Pack",
     "handle": "mystery-limited-brew-pack",
     "price": "59.96",
@@ -63704,29 +63685,6 @@
       "peanut",
       "peanut butter",
       "preserves"
-    ],
-    "store_name": "Big Spoon Roasters"
-  },
-  {
-    "title": "Clif Family Organic Plum Jam",
-    "handle": "clif-family-organic-plum-jam",
-    "price": "14.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0569/9226/8462/files/5bcda1f7-0268-4106-b949-078d888b05c0.png?v=1788187725",
-    "url": "https://bigspoonroasters.com/products/clif-family-organic-plum-jam",
-    "product_type": "Featured Jams",
-    "vendor": "Big Spoon Roasters",
-    "tags": [
-      "artisan",
-      "bigspoon",
-      "bigspoonroasters",
-      "farm",
-      "featured jam",
-      "fruit spread",
-      "gourmet",
-      "handcrafted",
-      "handmade",
-      "jam"
     ],
     "store_name": "Big Spoon Roasters"
   },
@@ -406971,21 +406929,6 @@
     "image": "https://cdn.shopify.com/s/files/1/1956/2323/files/herringbone-blanket.png?v=1765398563",
     "url": "https://www.ettitude.com/products/luxe-cleanbamboo-plntboucle-herringbone-woven-throw-blanket",
     "product_type": "Blanket",
-    "vendor": "ettitude",
-    "tags": [
-      "klaviyo_luxe-blanket",
-      "Nordstrom"
-    ],
-    "store_name": "Ettitude Holdings Inc"
-  },
-  {
-    "title": "Hand Woven Throw Blanket",
-    "handle": "luxe-cleanbamboo-plntboucle-woven-throw-blanket",
-    "price": "309.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/1956/2323/files/natural-blanket.png?v=1753718497",
-    "url": "https://www.ettitude.com/products/luxe-cleanbamboo-plntboucle-woven-throw-blanket",
-    "product_type": "",
     "vendor": "ettitude",
     "tags": [
       "klaviyo_luxe-blanket",

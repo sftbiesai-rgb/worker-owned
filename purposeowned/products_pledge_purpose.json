@@ -3072,18 +3072,6 @@
     "store_name": "Good Sam Foods"
   },
   {
-    "title": "Hazelnut 70% Dark Chocolate Bar \u2013 Bundle (3, 5, or 10-Pack)",
-    "handle": "hazelnut-70-dark-chocolate-bar",
-    "price": "34.77",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0102/8780/8567/files/HazelnutChocolate01_180x_7b7eada3-62b7-4f2d-bc57-7db2e64116d8.png?v=1723498783",
-    "url": "https://goodsamfoods.com/products/hazelnut-70-dark-chocolate-bar",
-    "product_type": "Dark Chocolate Bar",
-    "vendor": "GoodSAM Foods",
-    "tags": [],
-    "store_name": "Good Sam Foods"
-  },
-  {
     "title": "Chocolate Dipped Mango \u2013 Bundle (3, 6, or 12-Pack)",
     "handle": "chocolate-covered-dipped-mango",
     "price": "38.97",
@@ -5712,18 +5700,6 @@
     "store_name": "Nature's Path Organic"
   },
   {
-    "title": "Anita's Organic Mill Gluten Free 1:1 Baking Flour",
-    "handle": "gluten-free-1-1-baking-flour-aom-ca",
-    "price": "48.79",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Gluten_Free_1_1_Baking_Flour_623636999946-25302_1_20260901213953.png?v=1788298933",
-    "url": "https://www.naturespath.com/products/gluten-free-1-1-baking-flour-aom-ca",
-    "product_type": "For the Pantry",
-    "vendor": "AnitasOrganicMill",
-    "tags": [],
-    "store_name": "Nature's Path Organic"
-  },
-  {
     "title": "Love Crunch Organic Dark Chocolate & Peanut Butter Granola",
     "handle": "dark-chocolate-and-peanut-butter-granola-lc-us",
     "price": "6.96",
@@ -6750,18 +6726,6 @@
     "available": false,
     "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Multigrain_Pancake_and_Waffle_Mix_623636100014-23278_1_20260901213953.png?v=1788298933",
     "url": "https://www.naturespath.com/products/multigrain-pancake-waffle-mix-aom-ca",
-    "product_type": "For the Pantry",
-    "vendor": "AnitasOrganicMill",
-    "tags": [],
-    "store_name": "Nature's Path Organic"
-  },
-  {
-    "title": "Anita's Organic Mill Unbleached All Purpose White Bread Flour",
-    "handle": "all-purpose-white-bread-flour-aom-ca",
-    "price": "99.96",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Unbleached_All_Purpose_White_Bread_Flour_623636400008-22285_1_20260901213953.png?v=1788298923",
-    "url": "https://www.naturespath.com/products/all-purpose-white-bread-flour-aom-ca",
     "product_type": "For the Pantry",
     "vendor": "AnitasOrganicMill",
     "tags": [],
@@ -9559,18 +9523,6 @@
     "image": "https://cdn.shopify.com/s/files/1/0095/6845/2708/files/Soft_LuxeBarSoapBundle.png?v=1775852804",
     "url": "https://www.pachasoap.com/products/soft-luxe-bundle",
     "product_type": "Sets",
-    "vendor": "Pacha Soap Co.",
-    "tags": [],
-    "store_name": "Pacha"
-  },
-  {
-    "title": "Body Wash",
-    "handle": "body-wash",
-    "price": "10.70",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0095/6845/2708/files/Core_BodyWash_Vanilla-Almond.png?v=1757246686",
-    "url": "https://www.pachasoap.com/products/body-wash",
-    "product_type": "Body Wash",
     "vendor": "Pacha Soap Co.",
     "tags": [],
     "store_name": "Pacha"

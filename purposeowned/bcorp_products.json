@@ -54022,25 +54022,6 @@
     "store_name": "Athletic Brewing Holding Company, LLC"
   },
   {
-    "title": "Chocolate Cherry Dark",
-    "handle": "chocolate-cherry-dark-non-alcoholic-6-pack",
-    "price": "14.99",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0079/3175/6625/products/PPS6039_ATHLETIC_PILOT_CHERRY-CHOCOLATE-DARK_12OZ-CAN-RENDER_FOR-WEB_2X3_100121_PPS6039.png?v=1759252273",
-    "url": "https://athleticbrewing.com/products/chocolate-cherry-dark-non-alcoholic-6-pack",
-    "product_type": "PHYSICAL",
-    "vendor": "Athletic Brewing Company - LTO",
-    "tags": [
-      "Flavor Profile_Chocolate",
-      "Flavor Profile_Coffee",
-      "Flavor Profile_Malt",
-      "LTO",
-      "Season_Winter",
-      "seasonal"
-    ],
-    "store_name": "Athletic Brewing Holding Company, LLC"
-  },
-  {
     "title": "Mystery Sampler Pack",
     "handle": "mystery-limited-brew-pack",
     "price": "59.96",
@@ -64627,29 +64608,6 @@
       "peanut",
       "peanut butter",
       "preserves"
-    ],
-    "store_name": "Big Spoon Roasters"
-  },
-  {
-    "title": "Clif Family Organic Plum Jam",
-    "handle": "clif-family-organic-plum-jam",
-    "price": "14.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0569/9226/8462/files/5bcda1f7-0268-4106-b949-078d888b05c0.png?v=1788187725",
-    "url": "https://bigspoonroasters.com/products/clif-family-organic-plum-jam",
-    "product_type": "Featured Jams",
-    "vendor": "Big Spoon Roasters",
-    "tags": [
-      "artisan",
-      "bigspoon",
-      "bigspoonroasters",
-      "farm",
-      "featured jam",
-      "fruit spread",
-      "gourmet",
-      "handcrafted",
-      "handmade",
-      "jam"
     ],
     "store_name": "Big Spoon Roasters"
   },
@@ -325299,24 +325257,6 @@
     "store_slug": "chocolat-e-inc"
   },
   {
-    "title": "Dark Chocolate Sea Salt Caramels",
-    "handle": "dark-chocolate-sea-salt-caramels",
-    "price": "18.00",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0801/6501/1743/files/DarkCaramels.png?v=1770822567",
-    "url": "https://chocolate.com/products/dark-chocolate-sea-salt-caramels",
-    "product_type": "Koppers",
-    "vendor": "Chocolate.com",
-    "tags": [
-      "BMSM",
-      "chocolate",
-      "dark-chocolate",
-      "koppers"
-    ],
-    "store_name": "Chocolat-e Inc",
-    "store_slug": "chocolat-e-inc"
-  },
-  {
     "title": "Sea Salt Caramel Macchiato",
     "handle": "sea-salt-caramel-macchiato",
     "price": "18.00",
@@ -325416,27 +325356,6 @@
       "chocolate-covered-collection",
       "milk-chocolate",
       "prime",
-      "rebuy_upsell_exclusion",
-      "strawberries",
-      "strawberry"
-    ],
-    "store_name": "Chocolat-e Inc",
-    "store_slug": "chocolat-e-inc"
-  },
-  {
-    "title": "Hand-Dipped Belgian Milk Chocolate Strawberries",
-    "handle": "hand-dipped-belgian-milk-chocolate-strawberries",
-    "price": "75.00",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0801/6501/1743/files/Milk_Chocolate_3270_1.jpg?v=1767130034",
-    "url": "https://chocolate.com/products/hand-dipped-belgian-milk-chocolate-strawberries",
-    "product_type": "Strawberries",
-    "vendor": "Chocolate.com",
-    "tags": [
-      "BMSM",
-      "chocolate",
-      "chocolate-covered-collection",
-      "milk-chocolate",
       "rebuy_upsell_exclusion",
       "strawberries",
       "strawberry"
@@ -419498,22 +419417,6 @@
     "store_slug": "dropps"
   },
   {
-    "title": "48 Count UltraWash Dishwasher Detergent Pods, Unscented",
-    "handle": "48ct-ultrawash-dishwasher-detergent-pods-unscented",
-    "price": "16.49",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0268/4219/files/pdp-main-ultrawash-unscented-48ct.jpg?v=1759867860",
-    "url": "https://www.dropps.com/products/48ct-ultrawash-dishwasher-detergent-pods-unscented",
-    "product_type": "Dish",
-    "vendor": "Dropps",
-    "tags": [
-      "hide-reviews",
-      "Retail Product"
-    ],
-    "store_name": "Dropps, PBC",
-    "store_slug": "dropps"
-  },
-  {
     "title": "40 Count UltraWash Plus Biobased Power Dishwasher Detergent Pods, Unscented",
     "handle": "40ct-ultrawash-plus-biobased-power-dishwasher-detergent-pods-unscented",
     "price": "16.49",
@@ -420055,21 +419958,6 @@
     "available": false,
     "image": "https://cdn.shopify.com/s/files/1/0268/4219/files/RESIZED_-_Beige_0002s_0002_Dropps_Oxi_Booster_-_Laundry_Additive_64ct_Quarter.jpg?v=1789002549",
     "url": "https://www.dropps.com/products/dropps-oxi-booster-pods",
-    "product_type": "",
-    "vendor": "Dropps",
-    "tags": [
-      "TikTok"
-    ],
-    "store_name": "Dropps, PBC",
-    "store_slug": "dropps"
-  },
-  {
-    "title": "Dropps XL Wool Dryer Balls",
-    "handle": "dropps-xl-wool-dryer-balls",
-    "price": "35.00",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0268/4219/files/Wool_Dryer_Balls__Carousel_1.jpg?v=1788719374",
-    "url": "https://www.dropps.com/products/dropps-xl-wool-dryer-balls",
     "product_type": "",
     "vendor": "Dropps",
     "tags": [
@@ -445078,21 +444966,6 @@
     "image": "https://cdn.shopify.com/s/files/1/1956/2323/files/herringbone-blanket.png?v=1765398563",
     "url": "https://www.ettitude.com/products/luxe-cleanbamboo-plntboucle-herringbone-woven-throw-blanket",
     "product_type": "Blanket",
-    "vendor": "ettitude",
-    "tags": [
-      "klaviyo_luxe-blanket",
-      "Nordstrom"
-    ],
-    "store_name": "Ettitude Holdings Inc"
-  },
-  {
-    "title": "Hand Woven Throw Blanket",
-    "handle": "luxe-cleanbamboo-plntboucle-woven-throw-blanket",
-    "price": "309.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/1956/2323/files/natural-blanket.png?v=1753718497",
-    "url": "https://www.ettitude.com/products/luxe-cleanbamboo-plntboucle-woven-throw-blanket",
-    "product_type": "",
     "vendor": "ettitude",
     "tags": [
       "klaviyo_luxe-blanket",
@@ -476545,18 +476418,6 @@
     "store_name": "Amavida Coffee and Trading Company"
   },
   {
-    "title": "Proud Source Water – 16 oz Sparkling – Case of 24",
-    "handle": "proud-source-water-16-oz-sparkling-case-of-24",
-    "price": "40.0",
-    "available": true,
-    "image": "https://i0.wp.com/amavida.com/wp-content/uploads/2024/01/Proud-Source-Sparkling-16oz-Bottle-wr.jpg?fit=600%2C600&quality=89&ssl=1",
-    "url": "https://amavida.com/shop-organic-coffee/proud-source-water-16-oz-sparkling-case-of-24/",
-    "product_type": "simple",
-    "vendor": "",
-    "tags": [],
-    "store_name": "Amavida Coffee and Trading Company"
-  },
-  {
     "title": "Rise and Grind Coffee Blend",
     "handle": "rise-and-grind-coffee-blend",
     "price": "9.35",
@@ -494506,22 +494367,6 @@
     "product_type": "Bath Salts",
     "vendor": "Basin",
     "tags": [],
-    "store_name": "Basin & Bend, Pub. Ben. Corp."
-  },
-  {
-    "title": "Lavender Oatmeal Glycerin Soap",
-    "handle": "lavender-glycerine-soap",
-    "price": "7.20",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0706/8477/0554/files/FreshSoap_LavendarOatmeal_Catalog1PNG.png?v=1775596211",
-    "url": "https://basin.com/products/lavender-glycerine-soap",
-    "product_type": "Artisan Design Soap",
-    "vendor": "Basin",
-    "tags": [
-      "5-for-40",
-      "Body",
-      "Handmade Soap"
-    ],
     "store_name": "Basin & Bend, Pub. Ben. Corp."
   },
   {
@@ -596393,18 +596238,6 @@
     "store_name": "Eco-Products, PBC"
   },
   {
-    "title": "Medium Shopping Bag",
-    "handle": "medium-shopping-bag",
-    "price": "124.32",
-    "available": false,
-    "image": "https://cdn11.bigcommerce.com/s-yrim4ho1dh/images/stencil/1280x1280/products/626/2102/EP-CBMD__64317.1755636343.jpg?c=1",
-    "url": "https://ecoproducts.com/medium-shopping-bag/",
-    "product_type": "",
-    "vendor": "",
-    "tags": [],
-    "store_name": "Eco-Products, PBC"
-  },
-  {
     "title": "6in Plantware®Spoon, Wrapped, White",
     "handle": "6in-plantware-spoon-wrapped-white",
     "price": "1",
@@ -632275,24 +632108,6 @@
     "product_type": "",
     "vendor": "Chomps Internal",
     "tags": [
-      "chomps-merch",
-      "exclude_rebuy",
-      "internal-order-only",
-      "YBlocklist"
-    ],
-    "store_name": "CHOMPS"
-  },
-  {
-    "title": "Chomps Notebook",
-    "handle": "moleskin-notebook",
-    "price": "50.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0209/0776/files/Red_Notebook.jpg?v=1722361798",
-    "url": "https://chomps.com/products/moleskin-notebook",
-    "product_type": "",
-    "vendor": "Chomps Internal",
-    "tags": [
-      "admin-only-products",
       "chomps-merch",
       "exclude_rebuy",
       "internal-order-only",
@@ -968443,46 +968258,6 @@
       "style_id_K100083",
       "YCRF_home",
       "YGroup_K100083"
-    ],
-    "store_name": "Karen Kane"
-  },
-  {
-    "title": "Fish Bubble Drinking Glass",
-    "handle": "fish-bubble-drinking-glass-k100079-clear",
-    "price": "18.50",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0253/4355/7737/files/89AF14FF-9161-49CE-A41C-A62110FA86CB.jpg?v=1785938638",
-    "url": "https://www.karenkane.com/products/fish-bubble-drinking-glass-k100079-clear",
-    "product_type": "Home",
-    "vendor": "Two's Company",
-    "tags": [
-      "april_2026_mailer",
-      "audience_women",
-      "base_color:blue",
-      "category:Glassware",
-      "category:Kitchen & Tabletop",
-      "category:Serveware",
-      "decorative",
-      "drinkware_barware_collection",
-      "eos-sale-26-30off",
-      "eos-sale-26-all",
-      "group:home 3.31.26",
-      "home",
-      "Kitchen & Tabletop",
-      "kitchen_and_tabletop",
-      "mothersday_collection",
-      "pdp_note:aug-26-mailer",
-      "persistent_note:EXTRA 30% OFF. DISCOUNT IN CART.",
-      "product_family:K100079",
-      "promotion_eligible",
-      "shop_the_look",
-      "smarttag_not_final sale",
-      "smarttag_on_sale",
-      "smarttag_type:Home",
-      "style_id_K100079",
-      "wineessentials_collection",
-      "YCRF_home",
-      "YGroup_K100079"
     ],
     "store_name": "Karen Kane"
   },
@@ -1343897,46 +1343672,6 @@
     "store_name": "Turtle Fur"
   },
   {
-    "title": "Youth Oliver Beanie",
-    "handle": "youth-oliver-beanie",
-    "price": "15.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0987/0714/files/2cGI9QslSvGeK1pICsg26n3hKgjMwwDi-1.jpg?v=1782842568",
-    "url": "https://turtlefur.com/products/youth-oliver-beanie",
-    "product_type": "Beanies",
-    "vendor": "Turtle Fur",
-    "tags": [
-      "Age-Youth (7-12)",
-      "Age:Youth",
-      "Beanies",
-      "Boys'",
-      "ChildSubCat-Cuffed",
-      "Double-layer",
-      "FabricType:Knit: Non-Wool",
-      "Features:Cuff",
-      "Gender-Kids",
-      "Gender:Boys",
-      "Knit: Non-Wool",
-      "Layers:Double-layer",
-      "Midweight",
-      "notaxma",
-      "notaxny",
-      "notaxvt",
-      "ParentStyle-Beanies",
-      "Rating:Midweight",
-      "Sale Item",
-      "Size Chart - KidsHatsAccessories",
-      "specs-Beanies",
-      "specs-Cuff",
-      "specs-Double-layer",
-      "specs-Knit: Non-Wool",
-      "specs-One Size",
-      "Style:Beanies",
-      "Youth"
-    ],
-    "store_name": "Turtle Fur"
-  },
-  {
     "title": "Youth Gigi",
     "handle": "youth-gigi",
     "price": "17.50",
@@ -1347471,58 +1347206,6 @@
       "Style:Balaclavas",
       "Tech Fabric: Comfort Luxe",
       "Women's"
-    ],
-    "store_name": "Turtle Fur"
-  },
-  {
-    "title": "Wyatt Beanie",
-    "handle": "wyatt-beanie",
-    "price": "15.00",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0987/0714/files/nIOIaHRPLX7hMQ5bMJ9Wxb3MCNHigWzq-1.jpg?v=1782491950",
-    "url": "https://turtlefur.com/products/wyatt-beanie",
-    "product_type": "Beanies",
-    "vendor": "Turtle Fur",
-    "tags": [
-      "Activity-Hiking",
-      "Activity-Lifestyle",
-      "Adult",
-      "Age:Adult",
-      "Beanies",
-      "ChildSubCat-Cuffed",
-      "ChildSubCat-Unlined",
-      "Double-layer",
-      "FabricType:Knit: Non-Wool",
-      "Featured-New Collection",
-      "Features:Cuff",
-      "Gender-Men",
-      "Gender-Unisex",
-      "Gender:Mens",
-      "Knit: Non-Wool",
-      "Layers:Double-layer",
-      "Men's",
-      "Midweight",
-      "Mountain Biking",
-      "notaxma",
-      "notaxny",
-      "notaxvt",
-      "Outdoor Headwear",
-      "ParentStyle-Beanies",
-      "Rating:Midweight",
-      "Sale Item",
-      "Size Chart - AdultHats",
-      "Skiing",
-      "Snowboarding",
-      "Snowmobiling",
-      "Snowshoeing",
-      "specs-Beanies",
-      "specs-Cuff",
-      "specs-Double-layer",
-      "specs-Knit: Non-Wool",
-      "specs-One Size",
-      "specs-Outdoor Headwear25-35",
-      "Style:Beanies",
-      "X-C Skiing"
     ],
     "store_name": "Turtle Fur"
   },
@@ -1411963,18 +1411646,6 @@
     "store_name": "Good Sam Foods"
   },
   {
-    "title": "Hazelnut 70% Dark Chocolate Bar – Bundle (3, 5, or 10-Pack)",
-    "handle": "hazelnut-70-dark-chocolate-bar",
-    "price": "34.77",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0102/8780/8567/files/HazelnutChocolate01_180x_7b7eada3-62b7-4f2d-bc57-7db2e64116d8.png?v=1723498783",
-    "url": "https://goodsamfoods.com/products/hazelnut-70-dark-chocolate-bar",
-    "product_type": "Dark Chocolate Bar",
-    "vendor": "GoodSAM Foods",
-    "tags": [],
-    "store_name": "Good Sam Foods"
-  },
-  {
     "title": "Chocolate Dipped Mango – Bundle (3, 6, or 12-Pack)",
     "handle": "chocolate-covered-dipped-mango",
     "price": "38.97",
@@ -1414267,18 +1413938,6 @@
     "store_name": "Nature's Path Organic"
   },
   {
-    "title": "Anita's Organic Mill Gluten Free 1:1 Baking Flour",
-    "handle": "gluten-free-1-1-baking-flour-aom-ca",
-    "price": "48.79",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Gluten_Free_1_1_Baking_Flour_623636999946-25302_1_20260901213953.png?v=1788298933",
-    "url": "https://www.naturespath.com/products/gluten-free-1-1-baking-flour-aom-ca",
-    "product_type": "For the Pantry",
-    "vendor": "AnitasOrganicMill",
-    "tags": [],
-    "store_name": "Nature's Path Organic"
-  },
-  {
     "title": "Love Crunch Organic Dark Chocolate & Peanut Butter Granola",
     "handle": "dark-chocolate-and-peanut-butter-granola-lc-us",
     "price": "6.96",
@@ -1415305,18 +1414964,6 @@
     "available": false,
     "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Multigrain_Pancake_and_Waffle_Mix_623636100014-23278_1_20260901213953.png?v=1788298933",
     "url": "https://www.naturespath.com/products/multigrain-pancake-waffle-mix-aom-ca",
-    "product_type": "For the Pantry",
-    "vendor": "AnitasOrganicMill",
-    "tags": [],
-    "store_name": "Nature's Path Organic"
-  },
-  {
-    "title": "Anita's Organic Mill Unbleached All Purpose White Bread Flour",
-    "handle": "all-purpose-white-bread-flour-aom-ca",
-    "price": "99.96",
-    "available": false,
-    "image": "https://cdn.shopify.com/s/files/1/0569/0615/4154/files/Unbleached_All_Purpose_White_Bread_Flour_623636400008-22285_1_20260901213953.png?v=1788298923",
-    "url": "https://www.naturespath.com/products/all-purpose-white-bread-flour-aom-ca",
     "product_type": "For the Pantry",
     "vendor": "AnitasOrganicMill",
     "tags": [],
@@ -1418114,18 +1417761,6 @@
     "image": "https://cdn.shopify.com/s/files/1/0095/6845/2708/files/Soft_LuxeBarSoapBundle.png?v=1775852804",
     "url": "https://www.pachasoap.com/products/soft-luxe-bundle",
     "product_type": "Sets",
-    "vendor": "Pacha Soap Co.",
-    "tags": [],
-    "store_name": "Pacha"
-  },
-  {
-    "title": "Body Wash",
-    "handle": "body-wash",
-    "price": "10.70",
-    "available": true,
-    "image": "https://cdn.shopify.com/s/files/1/0095/6845/2708/files/Core_BodyWash_Vanilla-Almond.png?v=1757246686",
-    "url": "https://www.pachasoap.com/products/body-wash",
-    "product_type": "Body Wash",
     "vendor": "Pacha Soap Co.",
     "tags": [],
     "store_name": "Pacha"
@@ -1449536,18 +1449171,6 @@
     "available": true,
     "image": "https://cdn11.bigcommerce.com/s-ihwnd7z21q/images/stencil/500x659/products/1629/8410/213902_HeartOvalRavioliStamps__76183.1729275495.jpg?c=1",
     "url": "https://shop.kingarthurbaking.com/items/heart-and-oval-ravioli-stamps",
-    "product_type": "Tools",
-    "vendor": "King Arthur Baking Company",
-    "tags": [],
-    "store_name": "King Arthur Baking Company"
-  },
-  {
-    "title": "Vintage Chef's Knife",
-    "handle": "vintage-chefs-knife",
-    "price": "74.99",
-    "available": true,
-    "image": "https://cdn11.bigcommerce.com/s-ihwnd7z21q/images/stencil/500x659/products/1788/9128/400049_1__83753.1753976212.jpg?c=1",
-    "url": "https://shop.kingarthurbaking.com/items/vintage-chefs-knife",
     "product_type": "Tools",
     "vendor": "King Arthur Baking Company",
     "tags": [],

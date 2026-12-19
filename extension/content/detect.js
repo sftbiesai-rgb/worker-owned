@@ -30,9 +30,14 @@
     }
     // A product listing page has many Products; only act on a single one
     const names = new Set(found.products.map(p => text(p.name)).filter(Boolean))
-    if (names.size !== 1) return null
-    const p = found.products.find(x => text(x.name))
-    const offer = asArray(p.offers)[0] || {}
+    // ...except one ProductGroup listed with a Product per color (patagonia.com):
+    // that's one product
+    const groups = found.products.filter(p => isType(p, 'productgroup') && text(p.name))
+    let p
+    if (names.size === 1) p = found.products.find(x => text(x.name))
+    else if (groups.length === 1) p = groups[0]
+    else return null
+    const offer = asArray(p.offers)[0] || asArray((found.products.find(x => x.offers) || {}).offers)[0] || {}
     const categories = []
     for (const c of found.crumbs) {
       for (const el of asArray(c.itemListElement)) {

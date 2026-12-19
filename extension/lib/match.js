@@ -130,6 +130,17 @@ export function cleanTitle(title, brand) {
 
 const RECORD_LABEL = /\b(records|recordings|music group|entertainment)\b/i
 
+// The brand as the product title names it: "Darn Tough Vermont" and
+// "Catan Studio" are "Darn Tough" and "Catan" when titles start that way,
+// so searches and the brand check don't hunt for "vermont" or "studio"
+function productBrand(product) {
+  const b = brandTokens(product.brand)
+  const t = tokens(product.title)
+  let k = 0
+  while (k < b.length && t[k] === b[k]) k++
+  return k > 0 && k < b.length ? b.slice(0, k) : b
+}
+
 function brandTokens(brand) {
   // A record label isn't the artist ("XL Recordings" on an eBay LP)
   if (RECORD_LABEL.test(brand || '')) return []
@@ -197,7 +208,7 @@ export function withoutBlocked(results, blockStores = []) {
 
 export function itemQueries(product) {
   const core = tokens(cleanTitle(product.title, product.brand), { forQuery: true })
-  const brand = brandTokens(product.brand)
+  const brand = productBrand(product)
   // Drop the brand only where it leads the title ("Best Brushes Dish Brush"
   // keeps its "brush")
   let rest = core
@@ -216,7 +227,10 @@ export function itemQueries(product) {
   if (brand.length) add([...brand, ...rest.slice(0, 2)])
   if (rest.length > 3) add(rest.slice(-3))
   if (rest.length > 2) add(rest.slice(-2))
-  return qs.slice(0, 6)
+  // "CATAN Board Game": the name is the brand, and "board game" alone finds
+  // every board game
+  if (brand.length && PUBLISHED.has(formatOf(product.title)) && rest.every(w => GENERIC.has(w))) qs.splice(1, 0, brand.join(' '))
+  return [...new Set(qs)].slice(0, 6)
 }
 
 // Words that name a kind of thing rather than the thing itself. Sharing them
@@ -236,12 +250,19 @@ const sumWeights = (ws) => [...ws].reduce((s, w) => s + weight(w), 0)
 export function scoreResult(product, result) {
   const want = new Set(tokens(cleanTitle(product.title, product.brand)))
   // Brand words not already in the title, e.g. the author of a book
-  const extraBrand = brandTokens(product.brand).filter(w => !want.has(w))
+  const extraBrand = productBrand(product).filter(w => !want.has(w))
   // Result titles often lead with the author ("Andy Weir/Project Hail Mary");
   // leave those words out so they don't dilute the comparison.
   const got = new Set(tokens(result.title).filter(w => !extraBrand.includes(w)))
+  // A name like "Disc-O-Bed" or "Kid-O-Bunk" in the result isn't the words
+  // "bed" or "bunk" (unless the product has the same name: Therm-a-Rest)
+  const pNorm = ' ' + normalize(product.title) + ' '
+  const nameOnly = new Set()
+  for (const m of String(result.title).matchAll(/\b([a-z]+)-([a-z])-([a-z]+)\b/gi)) {
+    if (!pNorm.includes(' ' + normalize(m[0]) + ' ')) for (const w of tokens(m[0])) nameOnly.add(w)
+  }
   if (!want.size || !got.size) return 0
-  const hit = new Set([...want].filter(w => got.has(w)))
+  const hit = new Set([...want].filter(w => got.has(w) && !nameOnly.has(w)))
   const recall = sumWeights(hit) / sumWeights(want)
   // Format words in a listing ("Bends (Lp)") don't make it a worse match;
   // ties then go to the closest full title, so an LP page gets the LP
@@ -431,7 +452,8 @@ function platformOf(text) {
 // branded item over a generic swap)
 export function hasBrand(product, result) {
   // "Stanley 1913" is Stanley: numbers in a brand name don't count
-  const brand = brandTokens(product.brand).filter(w => !NUMBER.test(w))
+  const brand = productBrand(product).filter(w => !NUMBER.test(w))
+  const full = brandTokens(product.brand)
   if (!brand.length) return false
   const words = new Set(tokens([result.title, result.store_name].join(' ')))
   if (brand.every(w => words.has(w))) return true
@@ -441,7 +463,7 @@ export function hasBrand(product, result) {
   return (result.tags || []).some(tag => {
     // Labeled brand tags ("brand-collection:teva", "vendor: Lodge") name it outright
     const ws = tokens(String(tag).replace(/^\s*(brand[-_ ]?collection|brand|vendor|maker|designer)\s*:/i, '')).filter(w => !NUMBER.test(w))
-    return brand.every(w => ws.includes(w)) && ws.every(w => brand.includes(w) || COMPANY.has(w))
+    return brand.every(w => ws.includes(w)) && ws.every(w => full.includes(w) || COMPANY.has(w))
   })
 }
 const COMPANY = new Set('co company inc corp corporation llc ltd manufacturing mfg brand brands usa the'.split(' '))
@@ -539,7 +561,7 @@ async function findItem(product, search, source = SOURCES.worker) {
   const otherPlatform = pp && platformOf(best.title) && platformOf(best.title) !== pp
   // Borderline scores are often another model from the same brand; only
   // the brand's own shop gets the benefit of the doubt
-  const ownShop = product.brand && hasWord(new Set(tokens(best.store_name || '')), brandTokens(product.brand)[0] || '~')
+  const ownShop = product.brand && hasWord(new Set(tokens(best.store_name || '')), productBrand(product)[0] || '~')
   const borderline = best.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
   if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best))) {
     return {
