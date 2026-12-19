@@ -42,15 +42,18 @@ def parse_emails():
     entries = []
 
     # Split by email divs
-    email_blocks = re.findall(
+    # Match each card on its own, so a card without a Copy button (Bluesky posts)
+    # can't make the pattern run on and swallow the next card
+    cards = ['<div class="email">' + c for c in html.split('<div class="email">')[1:]]
+    email_blocks = [m.groups() for c in cards for m in [re.match(
         r'<div class="email">\s*<h2>(.*?)</h2>\s*'
         r'<div class="meta">(.*?)</div>\s*'
         r'(?:<div class="subject">(.*?)</div>\s*)?'
         r'<div class="body"[^>]*>(.*?)</div>\s*'
         r'(?:<button class="send-btn[^"]*"[^>]*>[^<]*</button>\s*)?'
         r'<button class="copy-btn"',
-        html, re.DOTALL
-    )
+        c, re.DOTALL
+    )] if m]
 
     for h2, meta, subject, body in email_blocks:
         # Only include actual emails (with email-badge), skip DMs/forms
