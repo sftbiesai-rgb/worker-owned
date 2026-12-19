@@ -1,0 +1,121 @@
+[
+ {
+  "n": 1,
+  "guide": "Kottke 2026 gift guide",
+  "post": "https://bsky.app/profile/kottke.org/post/3n4vpsjvq3p2a",
+  "parentUri": "at://did:plc:vaba7tf7ylt2kaavf4t2kotp/app.bsky.feed.post/3n4vpsjvq3p2a",
+  "segments": [
+   "glad to see ",
+   {
+    "text": "Libro.fm",
+    "uri": "https://www.workerowned.info/?q=libro.fm"
+   },
+   " on here, it's employee-owned! some of the others are at worker-owned shops too: ",
+   {
+    "text": "Darn Tough socks",
+    "uri": "https://www.workerowned.info/?q=darn+tough"
+   },
+   ", ",
+   {
+    "text": "The Heaven & Earth Grocery Store",
+    "uri": "https://www.workerowned.info/?q=heaven+earth+grocery+store"
+   },
+   ", ",
+   {
+    "text": "Milkman",
+    "uri": "https://www.workerowned.info/?q=milkman+anna+burns"
+   },
+   " and ",
+   {
+    "text": "The Spy and the Traitor",
+    "uri": "https://www.workerowned.info/?q=spy+and+the+traitor"
+   },
+   ". ",
+   {
+    "text": "workerowned.info",
+    "uri": "https://www.workerowned.info"
+   },
+   " searches them all, and the links go straight to the store"
+  ],
+  "sent": "2026-12-19T16:02:58.324Z"
+ },
+ {
+  "n": 2,
+  "guide": "HuffPost: 38 last-minute Amazon gifts",
+  "post": "https://bsky.app/profile/huffpost.com/post/3n4ww2codrt2b",
+  "parentUri": "at://did:plc:j4eroku3volozvv6ljsnnfec/app.bsky.feed.post/3n4ww2codrt2b",
+  "segments": [
+   "if you'd rather skip Amazon, a few of these are sold by worker and employee-owned shops: ",
+   {
+    "text": "the ACOTAR books",
+    "uri": "https://www.workerowned.info/?q=court+of+thorns+and+roses"
+   },
+   ", ",
+   {
+    "text": "Murdle",
+    "uri": "https://www.workerowned.info/?q=murdle"
+   },
+   ", the ",
+   {
+    "text": "Theragun Mini",
+    "uri": "https://www.workerowned.info/?q=theragun+mini"
+   },
+   " and ",
+   {
+    "text": "Graza olive oil",
+    "uri": "https://www.workerowned.info/?q=graza"
+   },
+   ". ",
+   {
+    "text": "workerowned.info",
+    "uri": "https://www.workerowned.info"
+   },
+   " is an amazon-like search of stuff from worker-owned shops, and the links go straight to the store"
+  ],
+  "sent": "2026-12-19T17:26:52.489Z"
+ },
+ {
+  "n": 3,
+  "guide": "Strategist: gifts teachers buy their own kids (shared by @lizzieohreally)",
+  "post": "https://bsky.app/profile/lizzieohreally.bsky.social/post/3n4pmjdhdmk25",
+  "parentUri": "at://did:plc:tf4r43pbwkgr7mnfduvpahgm/app.bsky.feed.post/3n4pmjdhdmk25",
+  "segments": [
+   "the ",
+   {
+    "text": "Toniebox",
+    "uri": "https://www.workerowned.info/?q=toniebox"
+   },
+   " and ",
+   {
+    "text": "kids' Darn Tough socks",
+    "uri": "https://www.workerowned.info/?q=kids+darn+tough"
+   },
+   " on this list are both sold by Scheels, which is employee-owned. ",
+   {
+    "text": "workerowned.info",
+    "uri": "https://www.workerowned.info"
+   },
+   " finds stuff like that from worker-owned shops, and the links go straight to the store"
+  ],
+  "sent": "2026-12-19T19:46:21.118Z"
+ },
+ {
+  "n": 4,
+  "guide": "NBC Select: last-minute gifts",
+  "post": "https://bsky.app/profile/nbcnews.com/post/3n4yaxadumv2x",
+  "parentUri": "at://did:plc:wmho6q2uiyktkam3jsvrms3s/app.bsky.feed.post/3n4yaxadumv2x",
+  "segments": [
+   "the ",
+   {
+    "text": "Lego Happy Plants set",
+    "uri": "https://www.workerowned.info/?q=lego+happy+plants"
+   },
+   " is also sold by Scheels, which is employee-owned. ",
+   {
+    "text": "workerowned.info",
+    "uri": "https://www.workerowned.info"
+   },
+   " is an amazon-like search of stuff from worker-owned shops, and the links go straight to the store"
+  ]
+ }
+]
