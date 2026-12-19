@@ -88,7 +88,7 @@ function stem(w) {
 }
 
 // Sizes and quantities ("28 oz", "12-Pair Pack", "10,000mAh") say nothing about the item
-const UNIT = /\b\d+([.,]\d+)?\s*(oz|ounces?|fl|lbs?|pounds?|g|grams?|kg|ml|l|liters?|ct|count|pk|packs?|pairs?|in|inch(es)?|ft|feet|cm|mm|qt|quarts?|gallons?|mah|w|watts?|v|volts?|gb|tb|pieces?|pcs?|x|cup|degrees?|percent|tubes?|bars?|rolls?|sheets?|colors?|blocks?|cards?|players?|sachets?|capsules?|pods?|bags?|cans?|bottles?|softgels?|caplets?|tablets?|lumens?|qts?|hours?)\b/g
+const UNIT = /\b\d+([.,]\d+)?\s*(oz|ounces?|fl|lbs?|pounds?|g|grams?|kg|ml|l|liters?|ct|count|pk|packs?|pairs?|in|inch(es)?|ft|feet|cm|mm|qt|quarts?|gallons?|mah|w|watts?|v|volts?|gb|tb|pieces?|pcs?|x|cup|percent|tubes?|bars?|rolls?|sheets?|colors?|blocks?|cards?|players?|sachets?|capsules?|pods?|bags?|cans?|bottles?|softgels?|caplets?|tablets?|lumens?|qts?|hours?)\b/g
 // Model numbers and sequels ("990", "Pegasus 40", "Red Dead Redemption 2") do matter
 const NUMBER = /^\d{1,4}$/
 
@@ -277,13 +277,28 @@ export function scoreResult(product, result) {
   const fullTitle = new Set(tokens(result.title))
   const productAll = new Set(tokens(product.title))
   if ([...VARIANT].some(w => fullTitle.has(w) && !productAll.has(w))) score = Math.min(score, STRONG - 0.05)
+  // Different active ingredient or sleeve length: not the same thing
+  // (Advil isn't acetaminophen; a short-sleeve tee isn't a long-sleeve one)
+  const pAll = ' ' + normalize(product.title) + ' ', rAll = ' ' + normalize(result.title) + ' '
+  for (const [re, cap] of CONFLICTS) {
+    const a = pAll.match(re), b = rAll.match(re)
+    if (a && b && a[1] !== b[1]) score = Math.min(score, cap)
+  }
+  // Mac & cheese isn't cheddar (but Fleetwood Mac is still Fleetwood Mac)
+  if (rAll.includes(' mac cheese ') && !pAll.includes(' mac cheese ')) score = Math.min(score, STRONG - 0.05)
+  // Body care in the result but not the product: almond butter isn't almond body butter
+  if ([...BODY_CARE].some(w => fullTitle.has(w) && !productAll.has(w))) score = Math.min(score, WEAK - 0.05)
+  // A quoted design name ("'Kindness Is' Pride Post-It Notes", "\"El Agua Es
+  // Vida\" Beanie") is a particular print, not the plain item
+  const quoted = String(result.title).match(/(?:^|\s)['"“‘]([^'"”’]{3,})['"”’]/)
+  if (quoted && tokens(quoted[1]).some(w => !productAll.has(w))) score = Math.min(score, STRONG - 0.05)
   // The result has to be the same kind of thing: its main noun must be in
   // the product title. Catches the dumbbell stand for dumbbells, the paddle
   // bag for a paddle, the jam ornament for jam.
   // A different main noun also keeps it out of the popup (Orange Cream soda
   // isn't Deodorant Cream)
   const head = headWord(result.title, want, formatOf(product.title))
-  if (head && !hasWord(want, head)) score = Math.min(score * 0.6, STRONG - 0.05)
+  if (head && !hasWord(itemWords(product, want), head)) score = Math.min(score * 0.6, STRONG - 0.05)
   // Different media format (the movie vs. its soundtrack or a toy)
   const pf = formatOf(product.title)
   const rf = formatOf([result.title, ...(result.tags || [])].join(' '))
@@ -302,6 +317,23 @@ export function scoreResult(product, result) {
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   return Math.min(1, score)
+}
+
+// Things a product can only be one of. The first group's cap keeps it out
+// of the popup too: a different medicine isn't a suggestion
+const CONFLICTS = [
+  [/ (ibuprofen|acetaminophen|naproxen|aspirin|diphenhydramine|loratadine|cetirizine|fexofenadine|famotidine|omeprazole) /, WEAK - 0.05],
+  [/ (short sleeve|long sleeve|sleeveless) /, STRONG - 0.05],
+]
+const BODY_CARE = new Set('body lotion balm soap shampoo conditioner scrub deodorant'.split(' ').map(stem))
+
+// The product's words that can name the item: "Short-Sleeve T-Shirt" isn't
+// a pair of shorts
+function itemWords(product, want) {
+  const t = ' ' + normalize(product.title) + ' '
+  const out = new Set(want)
+  for (const w of ['short', 'long']) if (t.includes(' ' + w + ' sleeve')) out.delete(w)
+  return out
 }
 
 // Bookstores list translations as "Author/Translated title / English title"
@@ -346,7 +378,7 @@ function mainPart(title, want, fmt) {
 // Words that mark a variant, add-on or spin-off of an item
 const VARIANT = new Set(`expansion mini travel junior jr refill replacement accessory promo
   sleeve ornament keychain poster sticker patch coloring cookbook guide journal pack
-  deck booster mount adapter strap charm figure plush`.split(/\s+/).map(stem))
+  deck booster mount adapter strap charm figure plush stand rack holder`.split(/\s+/).map(stem))
 
 // Words that wrap an item rather than name it ("Peeler Set", "Starter Kit")
 const WRAPPER = new Set(`set kit box case cover collection pack bundle edition series
@@ -401,9 +433,18 @@ export function hasBrand(product, result) {
   // "Stanley 1913" is Stanley: numbers in a brand name don't count
   const brand = brandTokens(product.brand).filter(w => !NUMBER.test(w))
   if (!brand.length) return false
-  const words = new Set(tokens([result.title, result.store_name, ...(result.tags || [])].join(' ')))
-  return brand.every(w => words.has(w))
+  const words = new Set(tokens([result.title, result.store_name].join(' ')))
+  if (brand.every(w => words.has(w))) return true
+  // A tag counts when it names the brand ("lodge manufacturing co"), not when
+  // it's a store's collection that mentions it ("method-shop" on Grove's own
+  // body wash)
+  return (result.tags || []).some(tag => {
+    // Labeled brand tags ("brand-collection:teva", "vendor: Lodge") name it outright
+    const ws = tokens(String(tag).replace(/^\s*(brand[-_ ]?collection|brand|vendor|maker|designer)\s*:/i, '')).filter(w => !NUMBER.test(w))
+    return brand.every(w => ws.includes(w)) && ws.every(w => brand.includes(w) || COMPANY.has(w))
+  })
 }
+const COMPANY = new Set('co company inc corp corporation llc ltd manufacturing mfg brand brands usa the'.split(' '))
 
 export function searchUrl(q, cat, source = SOURCES.worker) {
   return `${source.site}/?q=${encodeURIComponent(q)}` + (cat ? `&cat=${encodeURIComponent(cat)}` : '')
