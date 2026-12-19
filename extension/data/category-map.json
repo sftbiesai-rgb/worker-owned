@@ -884,6 +884,9 @@
     "zevia.com",
     "zingermans.com"
   ],
+  "blockStores": [
+    "Envirotek Solutions, Inc."
+  ],
   "swapTypes": [
     {
       "match": "\\b(coffee|espresso)\\b",
@@ -948,6 +951,7 @@
         "bar",
         "baking"
       ],
+      "drop": "\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook)\\b",
       "label": "Chocolate from worker-owned makers"
     },
     {
@@ -1063,8 +1067,15 @@
         "porter",
         "lager",
         "pilsner",
+        "pale ale",
         "sour",
         "amber"
+      ],
+      "cat": "Food & Drink",
+      "drop": "\\b(root beer|ginger beer|ginger ale|mustard|cask|sauce|kit|recipe|cheese|brats?|bread|soap|candle|gift card)\\b",
+      "alone": true,
+      "fallback": [
+        "ipa"
       ],
       "label": "Beer from worker-owned breweries"
     },
@@ -1169,6 +1180,9 @@
         "fingering",
         "sock"
       ],
+      "cat": "Home Goods & Services",
+      "only": "\\byarns?\\b",
+      "drop": "\\b(in yarn|bowl|shirt|tee|certificate|gift card|studs?|earrings?|intro to|class|hats?|socks?|antron)\\b",
       "label": "Yarn from worker-owned shops"
     },
     {
@@ -1204,5 +1218,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "9634583980d7"
+  "version": "0d60077f741d"
 }

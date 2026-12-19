@@ -199,6 +199,11 @@ for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.co
 //   keep:    attribute words carried over from the title when present
 //   label:   popup copy
 //   cat:     optional site section the search is limited to
+//   only:    regex a result's title must match to count ("yarn" results that are yarn)
+//   drop:    regex that rules a result out (root beer for beer, THC bars for chocolate)
+//   alone:   also search each kept attribute on its own, before the base query
+//            ("stout" when "stout beer" finds nothing)
+//   fallback: searches tried last, when the type's own searches come up short
 const SWAP_TYPES = [
   {
     match: '\\b(coffee|espresso)\\b',
@@ -219,6 +224,8 @@ const SWAP_TYPES = [
     exclude: '\\b(mold|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella)s?\\b',
     query: 'chocolate',
     keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
+    // Cannabis and CBD edibles aren't a swap for a candy bar
+    drop: '\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook)\\b',
     label: 'Chocolate from worker-owned makers',
   },
   {
@@ -267,7 +274,14 @@ const SWAP_TYPES = [
     match: '\\b(beer|ale|ipa|lager|stout|porter)\\b',
     exclude: '\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong|kit|brewing|homebrew|homebrewing)s?\\b',
     query: 'beer',
-    keep: ['ipa', 'stout', 'porter', 'lager', 'pilsner', 'sour', 'amber'],
+    keep: ['ipa', 'stout', 'porter', 'lager', 'pilsner', 'pale ale', 'sour', 'amber'],
+    // A plain "beer" search is mostly beer books; brewery glasses, tees and
+    // root beer aren't beer either. Breweries list beers by style, so the
+    // style is searched on its own, and IPAs (what most breweries carry) last.
+    cat: 'Food & Drink',
+    drop: '\\b(root beer|ginger beer|ginger ale|mustard|cask|sauce|kit|recipe|cheese|brats?|bread|soap|candle|gift card)\\b',
+    alone: true,
+    fallback: ['ipa'],
     label: 'Beer from worker-owned breweries',
   },
   {
@@ -313,6 +327,11 @@ const SWAP_TYPES = [
     exclude: '\\b(swift|winder|bowl|storage|bag|needles?|hooks?|book)\\b',
     query: 'yarn',
     keep: ['wool', 'merino', 'cotton', 'acrylic', 'alpaca', 'worsted', 'bulky', 'chunky', 'fingering', 'sock'],
+    // Results have to be yarn: not fly-tying yarn, earrings, a glaze color
+    // ("Momo in Yarn"), a class or a gift certificate
+    cat: 'Home Goods & Services',
+    only: '\\byarns?\\b',
+    drop: '\\b(in yarn|bowl|shirt|tee|certificate|gift card|studs?|earrings?|intro to|class|hats?|socks?|antron)\\b',
     label: 'Yarn from worker-owned shops',
   },
   {
@@ -336,6 +355,9 @@ const categoryMap = {
   sections,
   skipDomains: [...skipDomains].sort(),
   purposeSkipDomains: [...purposeSkipDomains].sort(),
+  // Shops whose results the extension never shows, on any kind of search:
+  // Envirotek (thebesthead.com) sells cannabis vapes, pre-rolls and edibles
+  blockStores: ['Envirotek Solutions, Inc.'],
   swapTypes: SWAP_TYPES,
 }
 // Changes whenever the content does: installed extensions drop saved results

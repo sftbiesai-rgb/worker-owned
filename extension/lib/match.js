@@ -165,9 +165,32 @@ export function swapQueries(product, row) {
   const base = row.query || ''
   const qs = []
   const add = (q) => { q = q.trim().replace(/\s+/g, ' '); if (q && !qs.includes(q)) qs.push(q) }
-  for (let n = Math.min(attrs.length, 3); n >= 0; n--) add([...attrs.slice(0, n), base].join(' '))
+  for (let n = Math.min(attrs.length, 3); n >= 1; n--) add([...attrs.slice(0, n), base].join(' '))
+  // "stout" on its own, when breweries name the style but not "beer"
+  if (row.alone) for (const a of attrs) add(a)
+  add(base)
   if (!base && attrs.length) add(attrs[0])
+  for (const q of row.fallback || []) add(q)
   return qs
+}
+
+// Swap results that are really that kind of thing: in the row's section,
+// matching `only` and not `drop` (root beer isn't beer)
+function swapKeeps(row, cat) {
+  const only = row.only && new RegExp(row.only, 'i')
+  const drop = row.drop && new RegExp(row.drop, 'i')
+  return (r) => {
+    if (cat && r.site_section !== cat[0]) return false
+    const t = normalize(r.title)
+    return (!only || only.test(t)) && (!drop || !drop.test(t))
+  }
+}
+
+// Results from shops the extension never shows (category map blockStores)
+export function withoutBlocked(results, blockStores = []) {
+  if (!blockStores.length) return results
+  const blocked = new Set(blockStores)
+  return results.filter(r => !blocked.has(r.store_name))
 }
 
 // --- "Same item" matching ---
@@ -404,8 +427,9 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
   // cat: keep the swap to one site section ("jam" also finds records)
   const cat = swapCat(swap, source)
   if (swap.cat && !cat) return item || findItem(product, search, source)
+  const keep = swapKeeps(swap, cat)
   for (const [k, q] of sq.entries()) {
-    const results = cat ? swapResults[k].filter(r => r.site_section === cat[0]) : swapResults[k]
+    const results = swapResults[k].filter(keep)
     if (results.length >= 3) {
       return {
         kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),

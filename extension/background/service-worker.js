@@ -13,7 +13,7 @@
 // a match (✓ worker, ▲ purpose, ■ local); with several, it blinks through
 // the shapes and a click opens the popup with each kind's results.
 
-import { findMatches, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
+import { findMatches, withoutBlocked, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
 import { countCheck, countClick, sendCounts } from '../lib/counts.js'
 
 const API = `${SITE}/api/search`
@@ -312,7 +312,7 @@ async function handleProduct(tabId, product, pageUrl) {
         const src = SOURCES[id]
         // Local: a placeholder for now, never finds anything
         if (src.soon || !src.site) return void (bySource[id] = { kind: 'none', strong: false, matches: [], soon: !!src.soon })
-        const m = await findMatches(product, map.swapTypes || [], q => { tried.push(id + ': ' + q); return search(src, q) }, src)
+        const m = await findMatches(product, map.swapTypes || [], q => { tried.push(id + ': ' + q); return search(src, q).then(rs => withoutBlocked(rs, map.blockStores)) }, src)
         bySource[id] = { ...m, matches: m.matches.map(r => ({ ...r, source: id })) }
       }))
     } catch (e) {

@@ -11,10 +11,10 @@
 import { readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { findMatches, hasBrand } from '../extension/lib/match.js'
+import { findMatches, hasBrand, withoutBlocked } from '../extension/lib/match.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const { swapTypes } = JSON.parse(readFileSync(resolve(root, 'public/data/category-map.json'), 'utf-8'))
+const { swapTypes, blockStores } = JSON.parse(readFileSync(resolve(root, 'public/data/category-map.json'), 'utf-8'))
 const API = process.env.WO_API || 'https://www.workerowned.info/api/search'
 
 const SAMPLES = [
@@ -71,7 +71,7 @@ async function search(q) {
   if (cache.has(q)) return cache.get(q)
   const res = await fetch(`${API}?q=${encodeURIComponent(q)}&limit=20`)
   const data = await res.json()
-  const results = (data.results || []).slice(0, 20)
+  const results = withoutBlocked((data.results || []).slice(0, 20), blockStores)
   cache.set(q, results)
   return results
 }
