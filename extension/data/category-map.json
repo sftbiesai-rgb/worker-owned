@@ -301,8 +301,8 @@
     },
     "games": {
       "label": "Games",
-      "count": 6209,
-      "storeCount": 17,
+      "count": 6211,
+      "storeCount": 19,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -543,6 +543,7 @@
     "microcosmpublishing.com",
     "mirisata.com",
     "mirlo.space",
+    "mooncandy.games",
     "morningbellcoffeeroasters.square.site",
     "newharbinger.com",
     "no-gods-no-masters.com",
@@ -587,6 +588,7 @@
     "skyboxcritics.com",
     "slowbloomcoffee.com",
     "soapboxcoop.com",
+    "softnotweak.com",
     "softstarshoes.com",
     "southernexposure.com",
     "sowtrueseed.com",
@@ -1202,5 +1204,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "b9fc68f5b637"
+  "version": "9634583980d7"
 }

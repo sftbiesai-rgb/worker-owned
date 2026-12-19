@@ -36,6 +36,8 @@ const STUDIOS = {
   'Hidden Horses': ['Hidden Horses'],
   'Silver Spook Games': ['Silver Spook Games'],
   'KO_OP': ['KO_OP'],
+  'Soft Not Weak': ['Soft Not Weak, LLC', 'Soft Not Weak'],
+  'Moon Candy': ['Moon Candy'],
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

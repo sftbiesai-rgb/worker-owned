@@ -1904,6 +1904,28 @@
     "site_section": "Games"
   },
   {
+    "id": 242,
+    "name": "Soft Not Weak",
+    "url": "https://softnotweak.com",
+    "category": "video game studio",
+    "ownership_type": "worker co-op",
+    "ships": "worldwide (digital)",
+    "status": "verified active",
+    "notes": "Independent, worker-owned game cooperative in Redmond, WA. Made Spirit Swap: Lofi Beats to Match-3 To, a cozy puzzle game on Steam.",
+    "site_section": "Games"
+  },
+  {
+    "id": 243,
+    "name": "Moon Candy",
+    "url": "https://www.mooncandy.games",
+    "category": "video game studio",
+    "ownership_type": "worker co-op",
+    "ships": "worldwide (digital)",
+    "status": "verified active",
+    "notes": "Cooperatively structured indie game studio. Made Frog Bard, a short poetic game about finding inspiration, plus Misha, I Love You on itch.io.",
+    "site_section": "Games"
+  },
+  {
     "id": 235,
     "name": "Scratch",
     "url": "https://www.talkscratch.com",
