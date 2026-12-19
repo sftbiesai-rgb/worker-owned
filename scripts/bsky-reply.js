@@ -22,6 +22,14 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/pgzulian.bsky.social/post/3n4zoidxkbk24',
+    text: "Mondragon is such a good model. there are worker co-ops and employee-owned companies here in the US you can already buy from, and buying from them is how they grow",
+  },
+  {
+    url: 'https://bsky.app/profile/x002657x.bsky.social/post/3n4xlwuqd6s2i',
+    text: "there's workerowned.info! it's an amazon-like search but it only shows stuff sold or made by worker-owned companies. the links go straight to their sites, no login or fees",
+  },
+  {
     url: 'https://bsky.app/profile/brucewilson.bsky.social/post/3n4qnmyakas2x',
     text: "same here. for the stuff that's harder to find, we made a search of stores owned by their employees, so it's easier to skip them: workerowned.info",
   },
