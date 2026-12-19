@@ -301,8 +301,8 @@
     },
     "games": {
       "label": "Games",
-      "count": 6206,
-      "storeCount": 16,
+      "count": 6209,
+      "storeCount": 17,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -524,6 +524,7 @@
     "justcoffee.coop",
     "justseeds.org",
     "justuscoffee.com",
+    "ko-opmode.com",
     "landrys.com",
     "lbwatchdog.com",
     "libro.fm",
@@ -1201,5 +1202,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "829d4d9e0548"
+  "version": "b9fc68f5b637"
 }

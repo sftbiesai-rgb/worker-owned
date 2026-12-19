@@ -35,6 +35,7 @@ const STUDIOS = {
   'Punch Up Games': ['Punch Up Games'],
   'Hidden Horses': ['Hidden Horses'],
   'Silver Spook Games': ['Silver Spook Games'],
+  'KO_OP': ['KO_OP'],
 };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

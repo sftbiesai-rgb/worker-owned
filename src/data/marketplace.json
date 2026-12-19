@@ -1893,6 +1893,17 @@
     "site_section": "Games"
   },
   {
+    "id": 241,
+    "name": "KO_OP",
+    "url": "https://ko-opmode.com",
+    "category": "video game studio",
+    "ownership_type": "worker co-op",
+    "ships": "worldwide (digital)",
+    "status": "verified active",
+    "notes": "Worker-owned game studio in Montreal, run by its workers since 2012. Made Goodbye Volcano High, GNOG and Dépanneur Nocturne; Young Suns is coming in 2027.",
+    "site_section": "Games"
+  },
+  {
     "id": 235,
     "name": "Scratch",
     "url": "https://www.talkscratch.com",
