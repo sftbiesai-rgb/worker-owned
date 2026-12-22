@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/chelseadoll.bsky.social/post/3n55fwy2xzc2f',
+    text: "there is! Artisans Cooperative is an Etsy alternative owned by the makers, handmade only. you can search their stuff along with other worker-owned shops on workerowned.info",
+  },
+  {
     url: 'https://bsky.app/profile/pgzulian.bsky.social/post/3n4zoidxkbk24',
     text: "Mondragon is such a good model. there are worker co-ops and employee-owned companies here in the US you can already buy from, and buying from them is how they grow",
   },
