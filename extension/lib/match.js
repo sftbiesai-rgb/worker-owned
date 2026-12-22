@@ -8,7 +8,7 @@
 export const SITE = 'https://www.workerowned.info'
 
 // The kinds of shop people can choose to search (popup "Search" row).
-// shape: the badge character that blinks when this kind has a match.
+// shape: the badge character shown when this kind has a match.
 // color: this kind's color in the popup.
 // catMap: swap rows name workerowned sections; [this site's section, its URL slug]
 export const SOURCES = {
@@ -37,8 +37,8 @@ function swapCat(swap, source) {
 }
 
 // Score thresholds (0-1), tuned with scripts/test-extension-match.mjs
-export const STRONG = 0.6 // badge blinks
-export const GREEN = 0.68 // blinks green and opens the item (lower: orange, a near match)
+export const STRONG = 0.6 // badge lights up
+export const GREEN = 0.68 // green, opens the item (lower: orange, a near match)
 export const WEAK = 0.45 // shown in the popup as alternatives
 
 // Words that say nothing about what the item is
@@ -479,20 +479,18 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
   const swap = detectSwap(product, swapTypes)
   if (!swap) return findItem(product, search, source)
   // Branded swap items (Carhartt tee, Darn Tough socks): the same item from a
-  // worker-owned store beats a generic swap when it exists. Both lookups run
-  // at the same time.
+  // worker-owned store beats a generic swap when it exists. Both lookups start
+  // at the same time, and each answer is used as soon as it's enough to decide.
   const sq = swapQueries(product, swap)
-  const [item, swapResults] = await Promise.all([
-    product.brand ? findItem(product, search, source) : null,
-    Promise.all(sq.map(q => search(q).catch(() => []))),
-  ])
+  const swapSearches = sq.map(q => search(q).catch(() => []))
+  const item = product.brand ? await findItem(product, search, source) : null
   if (item?.strong && hasBrand(product, item.matches[0])) return item
   // cat: keep the swap to one site section ("jam" also finds records)
   const cat = swapCat(swap, source)
   if (swap.cat && !cat) return item || findItem(product, search, source)
   const keep = swapKeeps(swap, cat)
   for (const [k, q] of sq.entries()) {
-    const results = swapResults[k].filter(keep)
+    const results = (await swapSearches[k]).filter(keep)
     if (results.length >= 3) {
       return {
         kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
@@ -527,12 +525,12 @@ async function findItem(product, search, source = SOURCES.worker) {
   let best = { score: 0 }
   let bestQuery = null
   let pool = new Map()
-  // All searches at once (one round trip instead of up to six), then read
-  // them most-specific first as before, stopping at the first strong match
+  // All searches start at once, then are read most-specific first, stopping
+  // at the first strong match without waiting for the broader ones
   const qs = itemQueries(product)
-  const all = await Promise.all(qs.map(q => search(q).catch(() => [])))
+  const searches = qs.map(q => search(q).catch(() => []))
   for (const [k, q] of qs.entries()) {
-    const results = all[k]
+    const results = await searches[k]
     for (const r of results) {
       const score = scoreResult(product, r)
       if (!pool.has(r.url) || pool.get(r.url).score < score) pool.set(r.url, { ...r, score })

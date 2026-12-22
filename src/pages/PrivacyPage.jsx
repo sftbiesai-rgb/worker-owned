@@ -38,6 +38,7 @@ export default function PrivacyPage() {
 
           <Section title="The browser extension: finding matches">
             <p>On a product page, the extension sends a few search words from the product's name and brand to workerowned.info, the same as typing them into our search box. If you turn on purpose-owned shops, the same words also go to our sister site, purposeowned.vercel.app. On Google Shopping, it uses the words you searched for. It doesn't send the address of the page you're on.</p>
+            <p>When a page that looks like part of a store opens, it may also send an empty request that wakes up our search server, so results come faster. That request says nothing about the page.</p>
             <p>Recent results are saved on your own computer so it doesn't have to search again. When the extension is set to Off, it doesn't look at pages at all.</p>
           </Section>
 

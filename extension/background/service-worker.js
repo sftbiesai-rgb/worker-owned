@@ -2,16 +2,16 @@
 // same item (or the same kind of thing) on workerowned.info, and lights up
 // the toolbar icon.
 //
-//   same item     -> badge blinks green; clicking the icon opens it directly
-//   near match    -> (coffee, socks...) blinks orange; click opens search results
+//   same item     -> green badge; clicking the icon opens it directly
+//   near match    -> (coffee, socks...) orange badge; click opens search results
 //   weaker match  -> badge lit; clicking opens the popup with alternatives
 //   category only -> no badge; the popup offers the category page
 //   nothing       -> no badge
 //
 // People choose which kinds of shop to search (worker owned, purpose owned,
 // local; worker owned only by default). The badge shape says which kind has
-// a match (✓ worker, ▲ purpose, ■ local); with several, it blinks through
-// the shapes and a click opens the popup with each kind's results.
+// a match (✓ worker, ▲ purpose, ■ local); with several, it shows each
+// shape and a click opens the popup with each kind's results.
 
 import { findMatches, withoutBlocked, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
 import { countCheck, countClick, sendCounts } from '../lib/counts.js'
@@ -29,24 +29,35 @@ const AMBER = '#C77700' // similar items, popup only
 
 // --- category map (swap table, skip list, Amazon categories) ---
 
+// Whatever copy is on hand is used right away, so a lookup never waits for
+// this file; an old copy is refreshed in the background for the next page.
 let categoryMap = null
+let mapFetchedAt = 0
+let mapRefresh = null
 async function loadCategoryMap() {
-  if (categoryMap) return categoryMap
-  const cached = (await chrome.storage.local.get(MAP_KEY))[MAP_KEY]
-  if (cached && Date.now() - cached.fetchedAt < MAP_TTL) return (categoryMap = cached.data)
-  try {
-    // no-cache: the site lets browsers keep /data/ files for a day; always
-    // check with the site (a quick "not modified" when nothing changed)
-    const resp = await fetch(MAP_URL, { cache: 'no-cache' })
-    if (resp.ok) {
-      categoryMap = await resp.json()
-      await chrome.storage.local.set({ [MAP_KEY]: { data: categoryMap, fetchedAt: Date.now() } })
-      return categoryMap
+  if (!categoryMap) {
+    const cached = (await chrome.storage.local.get(MAP_KEY))[MAP_KEY]
+    if (cached) {
+      categoryMap = cached.data
+      mapFetchedAt = cached.fetchedAt
+    } else {
+      const resp = await fetch(chrome.runtime.getURL('data/category-map.json'))
+      categoryMap ||= await resp.json()
     }
-  } catch { /* offline: fall through */ }
-  if (cached) return (categoryMap = cached.data)
-  const resp = await fetch(chrome.runtime.getURL('data/category-map.json'))
-  return (categoryMap = await resp.json())
+  }
+  if (Date.now() - mapFetchedAt > MAP_TTL) refreshCategoryMap()
+  return categoryMap
+}
+
+function refreshCategoryMap() {
+  // no-cache: the site lets browsers keep /data/ files for a day; always
+  // check with the site (a quick "not modified" when nothing changed)
+  mapRefresh ||= fetch(MAP_URL, { cache: 'no-cache' }).then(async resp => {
+    if (!resp.ok) return
+    categoryMap = await resp.json()
+    mapFetchedAt = Date.now()
+    await chrome.storage.local.set({ [MAP_KEY]: { data: categoryMap, fetchedAt: mapFetchedAt } })
+  }).catch(() => { /* offline: keep the copy we have */ }).finally(() => { mapRefresh = null })
 }
 
 function isSkipped(site, map) {
@@ -65,17 +76,19 @@ function findSection(categories, map) {
 
 // --- search ---
 
+// Holds the searches themselves, so one still under way is shared too
 const searchCache = new Map()
-async function search(source, q) {
+function search(source, q) {
   const ck = source.id + '|' + q
   if (searchCache.has(ck)) return searchCache.get(ck)
-  const resp = await fetch(`${apiOf(source)}?q=${encodeURIComponent(q)}&limit=20`)
-  if (!resp.ok) throw new Error('search ' + resp.status)
-  const data = await resp.json()
-  const results = (data.results || []).slice(0, 20)
   if (searchCache.size > 200) searchCache.clear()
-  searchCache.set(ck, results)
-  return results
+  const found = fetch(`${apiOf(source)}?q=${encodeURIComponent(q)}&limit=20`, { signal: AbortSignal.timeout(12000) }).then(async resp => {
+    if (!resp.ok) throw new Error('search ' + resp.status)
+    return ((await resp.json()).results || []).slice(0, 20)
+  })
+  searchCache.set(ck, found)
+  found.catch(() => searchCache.delete(ck))
+  return found
 }
 
 // Saved results are per product and per set of kinds searched
@@ -89,7 +102,7 @@ async function getCachedResult(key, ids, map) {
 
 // Sums up each kind's match into what the badge and a click do:
 //   found:  kinds with any match, in order
-//   strongs: kinds with a strong match (these blink)
+//   strongs: kinds with a strong match (these light the badge)
 //   direct: one kind found, strongly: a click opens it without the popup
 // and copies the leading match's fields to the top level (kind, strong,
 // matches, openUrl, label, source), which counts and the test log read.
@@ -109,12 +122,14 @@ function summarize(bySource, ids) {
 // A new or reloaded version starts clean: fresh category map, no saved results
 chrome.runtime.onInstalled.addListener(async () => {
   categoryMap = null
+  mapFetchedAt = 0
   const all = await chrome.storage.local.get(null)
   await chrome.storage.local.remove(Object.keys(all).filter(k => k === MAP_KEY || k.startsWith('r_')))
+  loadCategoryMap()
 })
 
 // --- mode, synced across the person's Chrome profiles ---
-// on:     checks product pages, animates while looking, blinks on a match
+// on:     checks product pages, animates while looking, lights up on a match
 // silent: checks product pages quietly; the result shows when the icon is clicked
 // off:    does nothing at all
 const MODES = ['on', 'silent', 'off']
@@ -141,13 +156,17 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   const tabs = await chrome.tabs.query({}).catch(() => [])
   for (const t of tabs) {
     const result = (await chrome.storage.session.get('tab_' + t.id))['tab_' + t.id]
-    if (result && mode !== 'off') showResult(t.id, result)
-    else clearTab(t.id)
+    if (mode === 'off') clearTab(t.id)
+    else if (result) showResult(t.id, result)
+    else if (mode === 'silent') {
+      stopDots(t.id) // a lookup under way carries on without them
+      setBadge(t.id, { title: 'Worker Owned Alternatives' })
+    }
   }
 })
 
 // Right-click menu on the toolbar icon: reachable even when a click opens a match
-const MODE_TITLES = { on: 'On: blink when found', silent: 'Silent: show when clicked', off: 'Off' }
+const MODE_TITLES = { on: 'On: show when found', silent: 'Silent: show when clicked', off: 'Off' }
 const sourceTitle = (src) => 'Search ' + src.adj + ' shops' + (src.soon ? ' (coming soon)' : '')
 function syncMenus() {
   for (const m of MODES) chrome.contextMenus.update('mode-' + m, { checked: mode === m }, () => void chrome.runtime.lastError)
@@ -188,19 +207,25 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // --- per-tab state ---
 
-const blinkTimers = new Map()
-function stopBlink(tabId) {
-  const t = blinkTimers.get(tabId)
-  if (t) clearInterval(t)
-  blinkTimers.delete(tabId)
+// Goes up whenever a tab moves on or starts a new lookup, so an older lookup
+// that finishes late can tell and stay quiet
+const turns = new Map()
+const newTurn = (tabId) => { const n = (turns.get(tabId) || 0) + 1; turns.set(tabId, n); return n }
+const shown = new Set() // tabs with a result on the badge now
+const counted = new Map() // tab -> the product already counted there
+
+const dotTimers = new Map()
+function stopDots(tabId) {
+  clearInterval(dotTimers.get(tabId))
+  dotTimers.delete(tabId)
 }
 
 // While searching: dots cycle on a gray badge so people know it's looking.
-// Only shown on product pages; showResult or clearTab replaces it.
+// Starts as soon as a product-looking address opens (see onUpdated), or when
+// the page turns out to be a product; showResult or clearTab replaces it.
 const SEARCHING = '#6B7280'
 function searching(tabId) {
-  stopBlink(tabId)
-  if (mode !== 'on') return
+  if (mode !== 'on' || dotTimers.has(tabId)) return
   const frames = ['·', '··', '···']
   let n = 0
   chrome.action.setBadgeBackgroundColor({ tabId, color: SEARCHING }).catch(() => {})
@@ -208,30 +233,14 @@ function searching(tabId) {
   chrome.action.setTitle({ tabId, title: 'Looking for this at worker-owned shops…' }).catch(() => {})
   const timer = setInterval(() => {
     n++
-    chrome.action.setBadgeText({ tabId, text: frames[n % frames.length] }).catch(() => stopBlink(tabId))
-    // Give up on the animation after 20s (network trouble)
-    if (n > 60) stopBlink(tabId)
+    // Give up after 20s (network trouble, or a page that never loads)
+    if (n > 60) {
+      stopDots(tabId)
+      return setBadge(tabId, { title: 'Worker Owned Alternatives' })
+    }
+    chrome.action.setBadgeText({ tabId, text: frames[n % frames.length] }).catch(() => stopDots(tabId))
   }, 330)
-  blinkTimers.set(tabId, timer)
-}
-
-// Found: the kind's shape blinks fully on and off for 10 seconds, then stays
-// lit. Several kinds: shape, off, next shape, off... ending on the first.
-// frames: [{ text, color }], one per kind found
-function blink(tabId, frames) {
-  stopBlink(tabId)
-  if (mode !== 'on') return
-  let n = 0
-  const timer = setInterval(() => {
-    n++
-    const on = n % 2 === 0
-    const f = frames[(n / 2) % frames.length] || frames[0]
-    if (on) chrome.action.setBadgeBackgroundColor({ tabId, color: f.color }).catch(() => {})
-    chrome.action.setBadgeText({ tabId, text: on ? f.text : '' }).catch(() => stopBlink(tabId))
-    if (n >= 20 && on && f === frames[0]) stopBlink(tabId)
-    if (n >= 40) stopBlink(tabId)
-  }, 500)
-  blinkTimers.set(tabId, timer)
+  dotTimers.set(tabId, timer)
 }
 
 // Same item green, near match orange
@@ -240,56 +249,61 @@ const colorFor = (m) => (m.kind === 'swap' || m.kind === 'near' ? ORANGE : GREEN
 const SMALL = { worker: '•', purpose: '▴', local: '▪' }
 const kindsText = (ids) => ids.map(id => SOURCES[id].adj).join(' and ')
 
-async function clearTab(tabId) {
-  stopBlink(tabId)
-  await chrome.storage.session.remove('tab_' + tabId)
-  await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {})
-  await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' }).catch(() => {})
+// clearTab and showResult make all their calls in one go, without waiting in
+// between, so two of them can't end up mixed together on one badge
+function clearTab(tabId) {
+  stopDots(tabId)
+  newTurn(tabId)
+  shown.delete(tabId)
+  counted.delete(tabId)
+  chrome.storage.session.remove('tab_' + tabId)
+  setBadge(tabId, { title: 'Worker Owned Alternatives' })
 }
 
-async function showResult(tabId, result) {
+function setBadge(tabId, { text = '', color, title, popup = 'popup/popup.html' }) {
+  chrome.action.setPopup({ tabId, popup }).catch(() => {})
+  if (color) chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {})
+  chrome.action.setBadgeText({ tabId, text }).catch(() => {})
+  chrome.action.setTitle({ tabId, title }).catch(() => {})
+}
+
+function showResult(tabId, result) {
   if (!result.bySource) return clearTab(tabId) // saved by an older version
-  await chrome.storage.session.set({ ['tab_' + tabId]: result })
-  stopBlink(tabId)
+  stopDots(tabId)
+  shown.add(tabId)
+  chrome.storage.session.set({ ['tab_' + tabId]: result })
   if (mode === 'silent') {
     // No badge; clicking the icon opens the popup with the result
-    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' }).catch(() => {})
-    await chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {})
-    await chrome.action.setTitle({ tabId, title: result.matches.length ? `Click to see ${kindsText(result.found)} options` : 'Worker Owned Alternatives' }).catch(() => {})
-    return
+    return setBadge(tabId, { title: result.matches.length ? `Click to see ${kindsText(result.found)} options` : 'Worker Owned Alternatives' })
   }
-  const by = result.bySource
   if (result.strongs.length) {
     // One kind found: clicking the icon goes straight to the match.
-    // Several: the popup shows each kind's results.
-    await chrome.action.setPopup({ tabId, popup: result.direct ? '' : 'popup/popup.html' })
-    const frames = result.strongs.map(id => ({ text: SOURCES[id].shape, color: colorFor(by[id]) }))
-    await chrome.action.setBadgeText({ tabId, text: frames[0].text })
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: frames[0].color })
-    const near = by[result.strongs[0]].kind === 'swap' || by[result.strongs[0]].kind === 'near'
-    await chrome.action.setTitle({
-      tabId,
+    // Several: the badge shows each kind's shape, in the first one's color,
+    // and the popup shows each kind's results.
+    const lead = result.bySource[result.strongs[0]]
+    const near = lead.kind === 'swap' || lead.kind === 'near'
+    setBadge(tabId, {
+      text: result.strongs.map(id => SOURCES[id].shape).join(''),
+      color: colorFor(lead),
+      popup: result.direct ? '' : 'popup/popup.html',
       title: !result.direct ? `Found at ${kindsText(result.found)} shops`
         : near ? result.label : `Open this at a ${SOURCES[result.source].adj} shop`,
     })
-    blink(tabId, frames)
   } else if (result.matches.length) {
-    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
-    await chrome.action.setBadgeText({ tabId, text: SMALL[result.found[0]] })
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: AMBER })
-    await chrome.action.setTitle({ tabId, title: `Similar items at ${kindsText(result.found)} shops` })
+    setBadge(tabId, { text: SMALL[result.found[0]], color: AMBER, title: `Similar items at ${kindsText(result.found)} shops` })
   } else {
-    await chrome.action.setPopup({ tabId, popup: 'popup/popup.html' })
-    await chrome.action.setBadgeText({ tabId, text: '' })
-    await chrome.action.setTitle({ tabId, title: 'Worker Owned Alternatives' })
+    setBadge(tabId, { title: 'Worker Owned Alternatives' })
   }
 }
 
 async function handleProduct(tabId, product, pageUrl) {
+  const turn = newTurn(tabId)
+  const movedOn = () => turns.get(tabId) !== turn
   await modeReady
+  if (movedOn()) return
   if (mode === 'off') return clearTab(tabId)
-  const map = await loadCategoryMap()
-  await sourcesReady
+  const [map] = await Promise.all([loadCategoryMap(), sourcesReady])
+  if (movedOn()) return
   // A store's own site: no point suggesting it. Purpose-owned stores are
   // skipped only by the purpose-owned search (worker-owned may still find one).
   let ids = sources
@@ -302,40 +316,56 @@ async function handleProduct(tabId, product, pageUrl) {
 
   const started = Date.now()
   const tried = [] // every search this lookup made (test log)
-  let result = await getCachedResult(product.key, ids, map)
+  let failed = 0
+  // The details are part of the key: a page read early, or one that changes
+  // products without reloading, can carry another product's number
+  const saveKey = [product.key, product.title, product.brand, ...(product.categories || [])].join('|')
+  let result = await getCachedResult(saveKey, ids, map)
+  if (movedOn()) return
   const cached = !!result
   if (!result) {
-    searching(tabId)
+    // Reading more of the same page: keep the answer that's already up
+    if (!shown.has(tabId)) searching(tabId)
     const bySource = {}
+    const sumUp = () => ({
+      ...summarize(bySource, ids),
+      bySource: { ...bySource }, sources: ids,
+      product: { title: product.title, site: product.site },
+      section: ids.includes('worker') ? findSection(product.categories, map) : null,
+      timestamp: Date.now(),
+      mapVersion: map.version,
+    })
     try {
       await Promise.all(ids.map(async id => {
         const src = SOURCES[id]
         // Local: a placeholder for now, never finds anything
         if (src.soon || !src.site) return void (bySource[id] = { kind: 'none', strong: false, matches: [], soon: !!src.soon })
-        const m = await findMatches(product, map.swapTypes || [], q => { tried.push(id + ': ' + q); return search(src, q).then(rs => withoutBlocked(rs, map.blockStores)) }, src)
+        const m = await findMatches(product, map.swapTypes || [], q => { tried.push(id + ': ' + q); return search(src, q).then(rs => withoutBlocked(rs, map.blockStores), e => { failed++; throw e }) }, src)
         bySource[id] = { ...m, matches: m.matches.map(r => ({ ...r, source: id })) }
+        // A match at one kind of shop shows right away; the other kind joins
+        // it when its (maybe sleeping) site answers. Silent has no badge to light.
+        const pending = ids.some(k => !bySource[k])
+        if (m.strong && pending && mode === 'on' && !movedOn()) showResult(tabId, sumUp())
       }))
+      if (failed && !ids.some(id => bySource[id].matches.length)) throw new Error('search failed')
     } catch (e) {
+      if (movedOn()) return
       report(tabId, { outcome: 'error', title: product.title, error: String(e) }, pageUrl)
       return clearTab(tabId) // network trouble: stay quiet, try again on the next page
     }
-    result = {
-      ...summarize(bySource, ids),
-      bySource, sources: ids,
-      product: { title: product.title, site: product.site },
-      section: ids.includes('worker') ? findSection(product.categories, map) : null,
-      timestamp: Date.now(),
-      mapVersion: map.version,
-    }
-    await chrome.storage.local.set({ [resultKey(product.key, ids)]: result })
+    result = sumUp()
+    // Some searches failed and no clear match: try again next time
+    if (!failed || result.strong) chrome.storage.local.set({ [resultKey(saveKey, ids)]: result })
   }
 
-  // The tab may have moved on while we searched
-  const current = await chrome.tabs.get(tabId).catch(() => null)
-  if (!current) return
+  if (movedOn()) return // the tab went elsewhere while we searched
   if (mode === 'off') return clearTab(tabId) // switched off while we searched
-  await showResult(tabId, result)
-  countCheck(result, mode)
+  showResult(tabId, result)
+  // The same product read twice on one page counts once
+  const again = counted.get(tabId) === product.title
+  if (again && cached) return
+  counted.set(tabId, product.title)
+  if (!again) countCheck(result, mode)
   sendCounts()
   const top = result.matches[0]
   report(tabId, {
@@ -414,7 +444,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return
   }
   if (!tabId) return
-  if (message.action === 'checkProduct') handleProduct(tabId, message, sender.tab.url)
+  if (message.action === 'checkProduct') {
+    lastCheck.set(tabId, { url: pageOf(sender.tab.url), at: Date.now() })
+    handleProduct(tabId, message, sender.tab.url)
+  }
   if (message.action === 'clearProduct') clearTab(tabId)
   if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title }, sender.tab.url)
 })
@@ -429,28 +462,70 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 })
 
-// Wake the search server while a product page is still loading, so a
-// sleeping server (~3s to start) is ready by the time the page is read. Sends
-// nothing about the page: just "warm=1", at most once every 90 seconds.
-const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|itm|listing)\/|[?&]udm=28/i
+// Wake the search server while a page is still loading, so a sleeping server
+// (~3s to start) is ready by the time a product is read. Store listing and
+// search pages count too: a product page usually comes next. Sends nothing
+// about the page: just "warm=1", at most once every 90 seconds.
+const PRODUCT_URL = /\/(dp|gp\/product|ip|p|pd|product|products|item|itm|listing)\/|\.product\.|[?&](udm=28|tbm=shop|skuId=)/i
+const LISTING_URL = /\/(collections|category|categories|browse|shop|cp)\/|\/s\?(.*&)?k=|\/sch\//i
+// Addresses that look like products but never are
+const NOT_STORES = /(^|\.)(instagram|substack|reddit|github|youtube|facebook|linkedin)\.com$/
+function looksLike(pattern, url) {
+  try {
+    const u = new URL(url)
+    return /^https?:$/.test(u.protocol) && !NOT_STORES.test(u.hostname) && pattern.test(u.pathname + u.search)
+  } catch { return false }
+}
+
 let lastWarm = 0
-function warmSearch(url) {
+async function warmSearch(url) {
+  if (!looksLike(PRODUCT_URL, url) && !looksLike(LISTING_URL, url)) return
+  await Promise.all([modeReady, sourcesReady])
   if (mode === 'off' || Date.now() - lastWarm < 90000) return
-  try { if (!PRODUCT_URL.test(new URL(url).pathname + new URL(url).search)) return } catch { return }
   lastWarm = Date.now()
   if (sources.includes('worker')) fetch(`${API}?warm=1`).catch(() => {})
   if (sources.includes('purpose')) fetch(`${apiOf(SOURCES.purpose)}?warm=1`).catch(() => {})
 }
 
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.status === 'loading' && changeInfo.url) {
-    clearTab(tabId)
-    warmSearch(changeInfo.url)
-  }
+// A product-looking address just opened: start the dots now, before the page
+// has loaded. detect.js always follows up with a product or "nothing here".
+async function searchingEarly(tabId, url) {
+  if (!looksLike(PRODUCT_URL, url)) return
+  const turn = turns.get(tabId)
+  const [map] = await Promise.all([loadCategoryMap(), modeReady, sourcesReady])
+  if (turns.get(tabId) !== turn) return // the page has already been read
+  const site = new URL(url).hostname.replace(/^www\./, '')
+  const searchable = sources.some(id => !SOURCES[id].soon &&
+    !isSkipped(site, id === 'purpose' ? { skipDomains: map.purposeSkipDomains } : map))
+  if (searchable) searching(tabId)
+}
+
+const pageOf = (url) => String(url || '').split('#')[0]
+const pages = new Map() // tab -> address it's on, without the # part
+const lastCheck = new Map() // tab -> { url, at } of the last product read there
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== 'loading') return
+  // pendingUrl: where the tab is heading, before the store has even answered
+  warmSearch(changeInfo.url || tab.pendingUrl || '')
+  if (!changeInfo.url) return
+  const url = pageOf(changeInfo.url)
+  const same = pages.get(tabId) === url
+  pages.set(tabId, url)
+  // Reloaded, or only the # part changed: detect.js reads it again
+  if (same) return void shown.delete(tabId)
+  // The page can be read before this event arrives: don't wipe its result
+  const check = lastCheck.get(tabId)
+  if (check?.url === url && Date.now() - check.at < 1000) return
+  clearTab(tabId)
+  searchingEarly(tabId, changeInfo.url)
 })
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  stopBlink(tabId)
+  stopDots(tabId)
+  newTurn(tabId)
+  shown.delete(tabId)
+  for (const m of [counted, pages, lastCheck]) m.delete(tabId)
   chrome.storage.session.remove('tab_' + tabId)
 })
 
