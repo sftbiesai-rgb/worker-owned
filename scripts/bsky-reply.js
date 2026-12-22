@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/julietacamp.bsky.social/post/3n56i3iyyyk2r',
+    text: "good timing! workerowned.info is an amazon-like search, but it only shows stuff sold or made by worker-owned companies. links go straight to their sites, no login, no fees",
+  },
+  {
     url: 'https://bsky.app/profile/chelseadoll.bsky.social/post/3n55fwy2xzc2f',
     text: "there is! Artisans Cooperative is an Etsy alternative owned by the makers, handmade only. you can search their stuff along with other worker-owned shops on workerowned.info",
   },
