@@ -13,7 +13,7 @@
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
     th { font-size: 12px; color: #666; }
     .o { font-weight: 600; white-space: nowrap; }
-    .green { color: #1E8E3E; } .orange { color: #E8710A; } .popup { color: #C77700; } .quiet, .no-product, .skipped { color: #888; }
+    .green { color: #1E8E3E; } .orange { color: #E8710A; } .popup { color: #C77700; } .check-ok { color: #1E8E3E; } .check-problem { color: #B3261E; } .quiet, .no-product, .skipped { color: #888; }
     td.site { color: #666; white-space: nowrap; }
   </style>
 </head>
@@ -23,6 +23,7 @@
   <button class="primary" id="save">Save log</button>
   <button id="clear">Clear</button>
   <span id="count"></span>
+  <p id="checks" style="margin: 16px 0 0; font-weight: 600"></p>
   <table>
     <thead><tr><th>Result</th><th>Site</th><th>Product</th><th>Matched</th></tr></thead>
     <tbody id="rows"></tbody>

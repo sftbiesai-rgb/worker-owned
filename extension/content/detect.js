@@ -101,8 +101,20 @@
     return tag(site && site.extract(), 'site') || tag(fromJsonLd(), 'jsonld') || tag(fromMicrodata(), 'microdata') || tag(fromOpenGraph(), 'opengraph')
   }
 
+  // Checkout, cart, order and account pages are never looked at (and never
+  // logged), whatever their address looks like. Same list in service-worker.js.
+  const PRIVATE_PATH = /\/(checkout|cart|basket|orders?|order-history|your-orders|your-account|account|myaccount|payments?|sign-?in|log-?in)(\/|\.|$)|\/gp\/(cart|buy|css)\//i
+  const PRIVATE_HOST = /^(checkout|pay|payments?|accounts?|login|signin)\./i
+  const isPrivate = () => PRIVATE_HOST.test(location.hostname) || PRIVATE_PATH.test(location.pathname)
+
+  const amazonProduct = () => {
+    const a = globalThis.__woAmazon
+    return a && a.matches(location.hostname) ? a.productId() : null
+  }
+
   // The page's product, or null
   function read() {
+    if (isPrivate()) return null
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
     if (!product?.title) return null
@@ -120,18 +132,24 @@
   // the page is done. If the full page says something different (more detail,
   // or several products after all), the corrected answer is sent.
   const SETTLE = 2500 // keep reading this long after the page is parsed
+  const SETTLE_AMAZON = 6000 // its product pages keep filling in for longer
   let lastSent = null
   let lastTitle = null
+  let lastPage = null
   let timer = null
   let reading = false
   let step = () => {}
+  let watchId = 0
+  let sent = [] // what this page's reading sent, for the self-check
   let waiting = [] // popups waiting to hear whether there's a product
 
   // movedFrom: the last page's product title, when the address changed
   // without a page load (the old product can stay on screen for a moment)
-  function watch(movedFrom = null) {
+  function watch(movedFrom = null, opened = Date.now()) {
     lastSent = null
     reading = true
+    sent = []
+    const id = ++watchId
     let settledFrom = 0
     let seen = null
     let seenAt = 0
@@ -148,15 +166,23 @@
         if (sig !== seen) { seen = sig; seenAt = now }
         if (sig !== lastSent && now - seenAt >= patience(product, parsed, movedFrom)) {
           lastSent = sig
+          // Same page as last time if only the end of the address changed
+          const page = location.pathname + '|' + product.title
+          const again = sent.length > 0 || page === lastPage
+          lastPage = page
           lastTitle = product.title
-          send(product)
+          send(product, false, again)
+          sent.push({ title: product.title, brand: product.brand || '', at: Date.now() })
           answer(true)
         }
       } else if (parsed && lastSent) {
         lastSent = null
         chrome.runtime.sendMessage({ action: 'clearProduct' }).catch(() => {})
       }
-      if (parsed && (now - settledFrom >= SETTLE || (!product && isArticle()))) return finish(true)
+      if (parsed && (now - settledFrom >= (amazonProduct() ? SETTLE_AMAZON : SETTLE) || (!product && (isPrivate() || isArticle())))) {
+        finish(true)
+        return selfCheck(id, opened, settledFrom)
+      }
       timer = setTimeout(step, lastSent ? 400 : 120)
     }
     step()
@@ -174,11 +200,35 @@
     return true
   }
 
+  // Test copies only: once the page has fully loaded, read it again and
+  // compare. The service worker checks the badge and writes the answer to the
+  // test log, so problems show up without anyone watching for them.
+  // (Test-only: delete with the test log before publishing.)
+  async function selfCheck(id, opened, parsedAt) {
+    if (!debug || isPrivate() || (!sent.length && !amazonProduct())) return
+    const loadedBy = Date.now() + 15000
+    while (document.readyState !== 'complete' && Date.now() < loadedBy) await new Promise(r => setTimeout(r, 300))
+    const loadedAt = Date.now()
+    await new Promise(r => setTimeout(r, 2000))
+    if (id !== watchId || off) return // on another page by now
+    const p = read()
+    const nav = performance.getEntriesByType('navigation')[0]
+    chrome.runtime.sendMessage({
+      action: 'selfCheck', amazon: amazonProduct(), page: document.title.slice(0, 120), hidden: document.hidden,
+      sent, now: p && { title: p.title, brand: p.brand || '' }, opened, parsedAt,
+      // The browser's own time for the full load, when it's this page's
+      loadedAt: opened === pageOpenedAt() && nav?.loadEventEnd ? Math.round(performance.timeOrigin + nav.loadEventEnd) : loadedAt,
+    }).catch(() => {})
+  }
+  const pageOpenedAt = () => Math.round(performance.timeOrigin + (performance.getEntriesByType('navigation')[0]?.activationStart || 0))
+
   // How long a product must stay the same before it's trusted
   function patience(product, parsed, movedFrom) {
     if (movedFrom && product.title === movedFrom) return 2000
-    if (parsed) return 0
-    if (!product.brand) return 700
+    // The page's own summary often comes just before fuller product data
+    if (parsed) return product.source === 'opengraph' && !product.brand ? 500 : 0
+    // Amazon puts the brand right after the title
+    if (!product.brand) return product.source === 'amazon' ? 1200 : 700
     if (product.source === 'amazon' || product.source === 'site') return 0
     return product.source === 'jsonld' ? 100 : 700
   }
@@ -211,15 +261,19 @@
   // (logged only by unpacked installs; see service-worker.js)
   const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
   function logNoProduct() {
+    if (isPrivate()) return
     if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
     if (PRODUCT_URL.test(location.pathname) && sells()) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
   }
 
   // force: the person clicked the icon to check this page (works even with
   // automatic checking turned off)
-  function send(product, force = false) {
+  // again: a second reading of a page that already sent one
+  function send(product, force = false, again = false) {
     chrome.runtime.sendMessage({
       force,
+      again,
+      search: !!product.search,
       action: 'checkProduct',
       site: location.hostname.replace(/^www\./, ''),
       key: location.hostname + ':' + (product.key || location.pathname),
@@ -280,7 +334,7 @@
     // chrome.storage.local debug = true). Web Store installs stay quiet.
     chrome.storage.local.get('debug').then(d => { debug = debug || !!d.debug }).catch(() => {})
     chrome.runtime.sendMessage({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
-    watch()
+    watch(null, pageOpenedAt())
     document.addEventListener('readystatechange', () => { if (reading) step() })
     // Back/forward can bring a page back exactly as it was left, but the
     // badge starts over

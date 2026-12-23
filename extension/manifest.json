@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Worker Owned Alternatives",
   "description": "Looking at something to buy? The icon lights up when a worker-owned (or, if you choose, purpose-owned) shop sells it. Click to go.",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "permissions": ["storage", "tabs", "contextMenus"],
   "host_permissions": ["<all_urls>"],
   "background": {

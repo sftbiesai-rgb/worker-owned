@@ -54,7 +54,8 @@ globalThis.__woSites = [
         }
       }
       const q = (params.get('q') || '').trim()
-      return q ? { key: 'q:' + q, title: q, brand: '', price: null, categories: [] } : null
+      // search: words someone typed, not one product's name
+      return q ? { search: true, key: 'q:' + q, title: q, brand: '', price: null, categories: [] } : null
     },
   },
 ]

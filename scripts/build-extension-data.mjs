@@ -206,8 +206,29 @@ for (const h of ['amazon.com', 'etsy.com', 'ebay.com', 'walmart.com', 'target.co
 //   fallback: searches tried last, when the type's own searches come up short
 const SWAP_TYPES = [
   {
+    // Before coffee and chocolate: pods need pods, and hot chocolate isn't a bar
+    match: '\\b(hot (chocolate|cocoa)|cocoa mix|drinking chocolate)\\b',
+    exclude: '\\b(maker|machine|frother|mug|cup|pot|kettle|candle|book|bombs?|pods?|capsules?|dvd|blu ?ray)s?\\b',
+    query: 'hot chocolate',
+    keep: ['peppermint', 'dark', 'white', 'spicy', 'organic'],
+    only: '\\bhot (chocolate|cocoa)s?\\b',
+    drop: '\\b(mugs?|cups?|cakes?|cookies?|candles?|ornaments?|soaps?|balm|books?|recipes?|coffee|tea|socks?|thc|cbd|\\d+ ?mg)\\b',
+    fallback: ['hot cocoa'],
+    label: 'Hot chocolate from worker-owned makers',
+  },
+  {
+    match: '\\b(k ?cups?|(coffee|espresso) pods?)\\b',
+    exclude: '\\b(maker|machine|brewer|holder|organizer|drawer|storage|reusable|refillable|filter|descal\\w*|nespresso|vertuo|cocoa|chocolate|tea|cider)s?\\b',
+    query: 'k-cup',
+    keep: ['dark roast', 'medium roast'],
+    only: '\\b(k ?cups?|pods?)\\b',
+    drop: '\\b(tea|cocoa|chocolate|cider|holder)\\b',
+    fallback: ['coffee pods'],
+    label: 'Coffee pods from worker-owned shops',
+  },
+  {
     match: '\\b(coffee|espresso)\\b',
-    exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book)s?\\b',
+    exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo)s?\\b',
     query: 'coffee',
     keep: ['decaf', 'espresso', 'cold brew', 'whole bean', 'ground', 'dark roast', 'medium roast', 'light roast', 'french roast', 'organic', 'colombia', 'ethiopia', 'guatemala', 'sumatra', 'peru', 'mexico'],
     label: 'Coffee from worker-owned roasters',

@@ -230,7 +230,11 @@ export function itemQueries(product) {
   // "CATAN Board Game": the name is the brand, and "board game" alone finds
   // every board game
   if (brand.length && PUBLISHED.has(formatOf(product.title)) && rest.every(w => GENERIC.has(w))) qs.splice(1, 0, brand.join(' '))
-  return [...new Set(qs)].slice(0, 6)
+  // Brand and model alone ("jetboil flash"), when stores word the rest differently
+  const model = rest.find(w => !GENERIC.has(w))
+  const out = [...new Set(qs)].slice(0, 6)
+  if (brand.length && model && !out.includes([...brand, model].join(' '))) out.push([...brand, model].join(' '))
+  return out
 }
 
 // Words that name a kind of thing rather than the thing itself. Sharing them
@@ -334,10 +338,78 @@ export function scoreResult(product, result) {
   // The Spanish edition of an English book isn't the same item, or a useful
   // suggestion: keep it out of the popup too
   if (isTranslation(product, result)) score = Math.min(score, WEAK - 0.05)
+  // Made for someone else: the toddler jacket isn't the men's jacket (kept to
+  // the popup); men's and women's versions count, but the right one goes first
+  const who = differentWho(product, result)
+  if (who === 'age') score = Math.min(score, STRONG - 0.05)
+  else if (who) score -= 0.04
+  // Another model from the brand, or another book in the series
+  const other = otherModel(product, result)
+  if (other) score = Math.min(score, STRONG + (other === 'first' ? 0.02 : 0.05))
+  if (otherBook(product, result)) score = Math.min(score, STRONG - 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   return Math.min(1, score)
+}
+
+// Who a title says it's for
+const CHILD = / (kids?|child|childrens?|youth|boys?|girls?|toddlers?|baby|babies|infants?|newborns?) /
+const ADULT = / (mens?|womens?|adults?|ladies) /
+const MEN = / (mens?) /, WOMEN = / (womens?|ladies) /
+const whoText = (s) => ' ' + String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '
+// Only things that come in sizes for people: a "Family Game for Kids" is the
+// same game with or without those words
+function differentWho(product, result) {
+  if (['Books', 'Music', 'Movies', 'Games', 'Movies & TV', 'Toys & Games'].includes(result.site_section)) return null
+  const p = whoText(product.title), r = whoText(result.title)
+  const pc = CHILD.test(p), rc = CHILD.test(r)
+  // "Unisex Kids and Adults" is for both
+  if ((ADULT.test(p) && !pc && rc) || (pc && !ADULT.test(p) && ADULT.test(r) && !rc)) return 'age'
+  if (!pc && !rc) {
+    if (MEN.test(p) && !WOMEN.test(p) && WOMEN.test(r) && !MEN.test(r)) return 'gender'
+    if (WOMEN.test(p) && !MEN.test(p) && MEN.test(r) && !WOMEN.test(r)) return 'gender'
+  }
+  return null
+}
+
+// The first words after the brand usually name the model (Jetboil *Flash*,
+// Scarlett *Solo*). Same brand, one of them missing and another in its place (Jetboil *MicroMo*):
+// a different model. A set number both titles give settles it (LEGO 10309).
+function otherModel(product, result) {
+  if (!product.brand || !hasBrand(product, result)) return false
+  const codes = (s) => normalize(s).split(' ').filter(w => /^\d{4,}$/.test(w) || /^(?=.*\d)(?=.*[a-z])[a-z0-9]{5,}$/.test(w))
+  const theirs = new Set(codes(result.title))
+  if (codes(product.title).some(c => theirs.has(c))) return false
+  const brand = new Set(brandTokens(product.brand))
+  const names = (w) => !brand.has(w) && !GENERIC.has(w) && !DESCRIPTOR.has(w) && !NUMBER.test(w)
+  const model = tokens(cleanTitle(product.title, product.brand)).filter(names).slice(0, 2)
+  const got = new Set(tokens(result.title))
+  if (model.every(w => hasWord(got, w))) return false
+  const ours = new Set(tokens(product.title))
+  if (!tokens(mainPart(result.title, ours, null)).some(w => names(w) && !hasWord(ours, w))) return false
+  return hasWord(got, model[0]) ? 'second' : 'first' // which name word is missing
+}
+
+// Same author and series, another book: "Calm with the Very Hungry
+// Caterpillar", or a different subtitle ("Dog Man: The Supa Epic Collection")
+const EDITION = new Set('deluxe anniversary illustrated annotated special collector movie tie tv unabridged abridged revised updated expanded reissue signed standard international hardcover paperback mass market large print vol volume'.split(' ').map(stem))
+function otherBook(product, result) {
+  if (result.site_section !== 'Books') return false
+  const ours = new Set([...tokens(product.title), ...brandTokens(product.brand)])
+  const own = (ws) => ws.filter(w => !EDITION.has(w) && !DESCRIPTOR.has(w))
+  if (own(tokens(mainPart(result.title, ours, null))).some(w => !hasWord(ours, w))) return true
+  const subtitle = (s) => own(tokens(String(s || '').replace(/@/g, ': ').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(/:\s+/).slice(1).join(' ')))
+  const a = subtitle(product.title), b = subtitle(result.title)
+  return a.length > 1 && b.length > 1 && !b.some(w => a.includes(w))
+}
+
+// A cooler, pack or tent in another size is a near match, not the same item
+const SIZE = /(\d+(?:\.\d+)?)[ -]*(qt|quarts?|gal|gallons?|persons?|l|liters?)\b/i
+function otherSize(product, result) {
+  const read = (s) => { const m = String(s || '').match(SIZE); return m && [Number(m[1]), m[2][0].toLowerCase()] }
+  const a = read(product.title), b = read(result.title)
+  return !!(a && b && a[1] === b[1] && a[0] !== b[0])
 }
 
 // Things a product can only be one of. The first group's cap keeps it out
@@ -345,6 +417,7 @@ export function scoreResult(product, result) {
 const CONFLICTS = [
   [/ (ibuprofen|acetaminophen|naproxen|aspirin|diphenhydramine|loratadine|cetirizine|fexofenadine|famotidine|omeprazole) /, WEAK - 0.05],
   [/ (short sleeve|long sleeve|sleeveless) /, STRONG - 0.05],
+  [/ (hammer drill|impact driver|drill driver) /, STRONG + 0.02],
 ]
 const BODY_CARE = new Set('body lotion balm soap shampoo conditioner scrub deodorant'.split(' ').map(stem))
 
@@ -521,7 +594,38 @@ function closeness(product, r) {
   return both / (a.size + b.size - both || 1)
 }
 
+// A shopping search (Google Shopping) for a kind of thing, "yoga mat" or
+// "backpack": when several results are that thing, open the whole list
+// instead of picking one. A search for one particular thing goes on as usual.
+const MEDIA = new Set(['Books', 'Music', 'Movies', 'Movies & TV'])
+async function findKind(product, search, source) {
+  const words = tokens(product.title)
+  const last = words[words.length - 1]
+  if (!last) return null
+  const q = normalize(product.title)
+  const results = await search(q).catch(() => [])
+  const fits = results.filter(r => {
+    if (MEDIA.has(r.site_section)) return false
+    const got = new Set(tokens(r.title))
+    // A laptop bag isn't a laptop
+    if ([...VARIANT, ...WRAPPER].some(w => got.has(w) && !words.includes(w))) return false
+    if (/\b(packs?|cover)\b/i.test(r.title) && !/\b(packs?|cover)\b/i.test(product.title)) return false
+    return words.every(w => got.has(w)) && headWord(r.title, new Set(words), null) === last
+  })
+  if (fits.length < 3) return null
+  return {
+    kind: 'near', strong: true, query: q, label: `“${product.title.trim()}” at ${source.adj} shops`,
+    matches: fits.slice(0, 5).map(r => ({ ...r, score: null })), openUrl: searchUrl(q, null, source),
+  }
+}
+
 async function findItem(product, search, source = SOURCES.worker) {
+  if (product.search) {
+    // "gift for mom" doesn't say what to look for
+    if (/\bgifts?\s+(for|ideas?)\b/i.test(product.title)) return { kind: 'none', strong: false, matches: [] }
+    const kind = await findKind(product, search, source)
+    if (kind) return kind
+  }
   let best = { score: 0 }
   let bestQuery = null
   let pool = new Map()
@@ -541,7 +645,8 @@ async function findItem(product, search, source = SOURCES.worker) {
         best = { ...r, score }; bestQuery = q
       }
     }
-    if (best.score >= STRONG) break
+    // The wrong model or the kids' version: keep looking for the right one
+    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best)) break
   }
 
   const matches = [...pool.values()]
@@ -561,7 +666,10 @@ async function findItem(product, search, source = SOURCES.worker) {
   // the brand's own shop gets the benefit of the doubt
   const ownShop = product.brand && hasWord(new Set(tokens(best.store_name || '')), productBrand(product)[0] || '~')
   const borderline = best.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
-  if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best))) {
+  if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best) ||
+    differentWho(product, best) || otherModel(product, best) || otherSize(product, best) ||
+    // A one-word search ("records") never means one particular item
+    (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))) {
     return {
       kind: 'near', strong, query: bestQuery, matches,
       label: `Similar from ${source.adj} shops`,

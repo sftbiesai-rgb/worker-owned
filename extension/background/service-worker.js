@@ -126,6 +126,8 @@ chrome.runtime.onInstalled.addListener(async () => {
   const all = await chrome.storage.local.get(null)
   await chrome.storage.local.remove(Object.keys(all).filter(k => k === MAP_KEY || k.startsWith('r_')))
   loadCategoryMap()
+  // Before 1.8.1 the test log could pick up a checkout page's address
+  if (all.testLog?.some(e => isPrivate(e.url))) chrome.storage.local.set({ testLog: all.testLog.filter(e => !isPrivate(e.url)) })
 })
 
 // --- mode, synced across the person's Chrome profiles ---
@@ -212,12 +214,19 @@ chrome.storage.onChanged.addListener((changes, area) => {
 const turns = new Map()
 const newTurn = (tabId) => { const n = (turns.get(tabId) || 0) + 1; turns.set(tabId, n); return n }
 const shown = new Set() // tabs with a result on the badge now
-const counted = new Map() // tab -> the product already counted there
+const counted = new Set() // tabs whose page has been counted
+const marks = new Map() // tab -> when its dots and result appeared (self-check)
 
 const dotTimers = new Map()
 function stopDots(tabId) {
   clearInterval(dotTimers.get(tabId))
   dotTimers.delete(tabId)
+}
+
+function mark(tabId, what) {
+  const m = marks.get(tabId) || {}
+  m[what] ||= Date.now()
+  marks.set(tabId, m)
 }
 
 // While searching: dots cycle on a gray badge so people know it's looking.
@@ -228,6 +237,7 @@ function searching(tabId) {
   if (mode !== 'on' || dotTimers.has(tabId)) return
   const frames = ['·', '··', '···']
   let n = 0
+  mark(tabId, 'dots')
   chrome.action.setBadgeBackgroundColor({ tabId, color: SEARCHING }).catch(() => {})
   chrome.action.setBadgeText({ tabId, text: frames[0] }).catch(() => {})
   chrome.action.setTitle({ tabId, title: 'Looking for this at worker-owned shops…' }).catch(() => {})
@@ -256,6 +266,7 @@ function clearTab(tabId) {
   newTurn(tabId)
   shown.delete(tabId)
   counted.delete(tabId)
+  marks.delete(tabId)
   chrome.storage.session.remove('tab_' + tabId)
   setBadge(tabId, { title: 'Worker Owned Alternatives' })
 }
@@ -271,29 +282,33 @@ function showResult(tabId, result) {
   if (!result.bySource) return clearTab(tabId) // saved by an older version
   stopDots(tabId)
   shown.add(tabId)
+  mark(tabId, 'result')
   chrome.storage.session.set({ ['tab_' + tabId]: result })
   if (mode === 'silent') {
     // No badge; clicking the icon opens the popup with the result
     return setBadge(tabId, { title: result.matches.length ? `Click to see ${kindsText(result.found)} options` : 'Worker Owned Alternatives' })
   }
+  setBadge(tabId, badgeFor(result))
+}
+
+// What the badge shows for a result in On mode
+function badgeFor(result) {
   if (result.strongs.length) {
     // One kind found: clicking the icon goes straight to the match.
     // Several: the badge shows each kind's shape, in the first one's color,
     // and the popup shows each kind's results.
     const lead = result.bySource[result.strongs[0]]
     const near = lead.kind === 'swap' || lead.kind === 'near'
-    setBadge(tabId, {
+    return {
       text: result.strongs.map(id => SOURCES[id].shape).join(''),
       color: colorFor(lead),
       popup: result.direct ? '' : 'popup/popup.html',
       title: !result.direct ? `Found at ${kindsText(result.found)} shops`
         : near ? result.label : `Open this at a ${SOURCES[result.source].adj} shop`,
-    })
-  } else if (result.matches.length) {
-    setBadge(tabId, { text: SMALL[result.found[0]], color: AMBER, title: `Similar items at ${kindsText(result.found)} shops` })
-  } else {
-    setBadge(tabId, { title: 'Worker Owned Alternatives' })
+    }
   }
+  if (result.matches.length) return { text: SMALL[result.found[0]], color: AMBER, title: `Similar items at ${kindsText(result.found)} shops` }
+  return { text: '', title: 'Worker Owned Alternatives' }
 }
 
 async function handleProduct(tabId, product, pageUrl) {
@@ -361,10 +376,10 @@ async function handleProduct(tabId, product, pageUrl) {
   if (movedOn()) return // the tab went elsewhere while we searched
   if (mode === 'off') return clearTab(tabId) // switched off while we searched
   showResult(tabId, result)
-  // The same product read twice on one page counts once
-  const again = counted.get(tabId) === product.title
+  // A page read again as more of it loads counts once
+  const again = !!product.again && (cached || counted.has(tabId))
+  counted.add(tabId)
   if (again && cached) return
-  counted.set(tabId, product.title)
   if (!again) countCheck(result, mode)
   sendCounts()
   const top = result.matches[0]
@@ -376,7 +391,7 @@ async function handleProduct(tabId, product, pageUrl) {
     // Debugging detail
     swap: result.kind === 'swap' ? result.label : null,
     reader: product.source || null, price: product.price || null, categories: product.categories || [],
-    ms: Date.now() - started, cached, searches: tried,
+    ms: Date.now() - started, cached, again, searches: tried,
     candidates: (result.matches || []).slice(0, 3).map(m => ({ title: m.title, store: m.store_name, score: m.score ?? null })),
   }, pageUrl)
 }
@@ -417,14 +432,51 @@ async function logResult(tabId, info, pageUrl) {
   if (!isDevInstall) return
   // pageUrl: the page that was checked (the tab may have moved on since)
   const url = logUrl(pageUrl || (await chrome.tabs.get(tabId).catch(() => null))?.url)
+  logQueue = logQueue.then(() => addToLog({ time: new Date().toISOString(), version: chrome.runtime.getManifest().version, url, mode, ...info })).catch(() => {})
+}
+
+// One at a time, so two entries arriving together can't erase each other
+let logQueue = Promise.resolve()
+async function addToLog(entry) {
   const { testLog = [] } = await chrome.storage.local.get('testLog')
-  testLog.push({ time: new Date().toISOString(), version: chrome.runtime.getManifest().version, url, mode, ...info })
+  testLog.push(entry)
   const kept = testLog.slice(-2000)
   await chrome.storage.local.set({ testLog: kept })
   // Hand the whole log to scripts/extension-log-server.mjs when it's running
   // on this computer, so it's written to a file with no clicking. Sending
   // everything each time means nothing is lost while the receiver is off.
   fetch('http://127.0.0.1:4789/log', { method: 'POST', body: JSON.stringify(kept) }).catch(() => {})
+}
+
+// Test copies: detect.js read the page again after it finished loading. Log
+// whether the early reading held up and the badge shows what it should.
+// (Test-only: delete with the test log before publishing.)
+async function logSelfCheck(tabId, c, pageUrl) {
+  const result = (await chrome.storage.session.get('tab_' + tabId))['tab_' + tabId]
+  const last = c.sent[c.sent.length - 1]
+  const problems = []
+  if (!c.now && !last) problems.push(/not found|sorry/i.test(c.page) ? 'page missing' : 'product not read')
+  else if (!c.now) problems.push('product gone after loading')
+  else if (!last) problems.push('product read too late')
+  else if (c.now.title !== last.title) problems.push('title changed after reading')
+  else if (c.now.brand !== last.brand) problems.push('brand changed after reading')
+  if (last && c.amazon && !result) problems.push('no result')
+  if (result && mode === 'on') {
+    const badge = await chrome.action.getBadgeText({ tabId }).catch(() => null)
+    if (badge !== null && badge !== badgeFor(result).text) problems.push('badge wrong: "' + badge + '"')
+  }
+  // Every Amazon product page is logged, so there's a count of good ones too;
+  // other sites only when something is off
+  if (!c.amazon && !problems.length) return
+  const m = marks.get(tabId) || {}
+  const after = (t) => (t ? Math.max(0, t - c.opened) : null) // ms since the page opened
+  logResult(tabId, {
+    outcome: problems.length ? 'check-problem' : 'check-ok', problems,
+    title: c.now?.title || last?.title || c.page, brand: c.now?.brand || null,
+    readings: c.sent.map(s => ({ title: s.title, brand: s.brand, at: after(s.at) })),
+    at: { dots: after(m.dots), result: after(m.result), parsed: after(c.parsedAt), loaded: after(c.loadedAt) },
+    background: c.hidden,
+  }, pageUrl)
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -449,6 +501,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleProduct(tabId, message, sender.tab.url)
   }
   if (message.action === 'clearProduct') clearTab(tabId)
+  if (message.action === 'selfCheck') logSelfCheck(tabId, message, sender.tab.url)
   if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title }, sender.tab.url)
 })
 
@@ -466,14 +519,20 @@ chrome.action.onClicked.addListener(async (tab) => {
 // (~3s to start) is ready by the time a product is read. Store listing and
 // search pages count too: a product page usually comes next. Sends nothing
 // about the page: just "warm=1", at most once every 90 seconds.
-const PRODUCT_URL = /\/(dp|gp\/product|ip|p|pd|product|products|item|itm|listing)\/|\.product\.|[?&](udm=28|tbm=shop|skuId=)/i
+const PRODUCT_URL = /amazon\.[a-z.]+\/(.*\/)?(clp|gp\/aw\/d)\/|\/(dp|gp\/product|ip|p|pd|product|products|item|itm|listing)\/|\.product\.|[?&](udm=28|tbm=shop|skuId=)/i
 const LISTING_URL = /\/(collections|category|categories|browse|shop|cp)\/|\/s\?(.*&)?k=|\/sch\//i
+// Never looked at: the same lists as in detect.js
+const PRIVATE_PATH = /\/(checkout|cart|basket|orders?|order-history|your-orders|your-account|account|myaccount|payments?|sign-?in|log-?in)(\/|\.|$)|\/gp\/(cart|buy|css)\//i
+const PRIVATE_HOST = /^(checkout|pay|payments?|accounts?|login|signin)\./i
+function isPrivate(url) {
+  try { const u = new URL(url); return PRIVATE_HOST.test(u.hostname) || PRIVATE_PATH.test(u.pathname) } catch { return false }
+}
 // Addresses that look like products but never are
 const NOT_STORES = /(^|\.)(instagram|substack|reddit|github|youtube|facebook|linkedin)\.com$/
 function looksLike(pattern, url) {
   try {
     const u = new URL(url)
-    return /^https?:$/.test(u.protocol) && !NOT_STORES.test(u.hostname) && pattern.test(u.pathname + u.search)
+    return /^https?:$/.test(u.protocol) && !NOT_STORES.test(u.hostname) && !isPrivate(url) && pattern.test(u.hostname + u.pathname + u.search)
   } catch { return false }
 }
 
@@ -525,7 +584,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   stopDots(tabId)
   newTurn(tabId)
   shown.delete(tabId)
-  for (const m of [counted, pages, lastCheck]) m.delete(tabId)
+  for (const m of [counted, marks, pages, lastCheck]) m.delete(tabId)
   chrome.storage.session.remove('tab_' + tabId)
 })
 

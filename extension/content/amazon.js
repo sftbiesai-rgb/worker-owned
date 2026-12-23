@@ -6,10 +6,16 @@ globalThis.__woAmazon = {
     return /(^|\.)amazon\.[a-z.]+$/.test(host)
   },
 
+  // The product code in the address (/dp/, /gp/product/, /clp/, and the
+  // mobile /gp/aw/d/), or null when it isn't a product page
+  productId() {
+    const m = location.pathname.match(/\/(?:dp|clp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:\/|$)/i)
+    return m && m[1].toUpperCase()
+  },
+
   extract() {
-    const m = location.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)
-    if (!m) return null
-    const asin = m[1]
+    const asin = this.productId()
+    if (!asin) return null
 
     const titleEl = document.getElementById('productTitle') || document.querySelector('#title span')
     const title = titleEl ? titleEl.textContent.trim() : null

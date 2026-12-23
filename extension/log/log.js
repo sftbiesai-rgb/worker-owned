@@ -9,20 +9,25 @@ const cell = (text, className) => {
   return td
 }
 
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return '' } }
+
 async function render() {
   const { testLog = [] } = await chrome.storage.local.get('testLog')
-  document.getElementById('count').textContent = `${testLog.length} pages`
+  document.getElementById('count').textContent = `${testLog.length} entries`
+  // Amazon pages the extension checked itself (see selfCheck in detect.js)
+  const checks = testLog.filter(e => /^check-/.test(e.outcome) && /(^|\.)amazon\./.test(hostOf(e.url)))
+  const bad = checks.filter(e => e.outcome === 'check-problem')
+  document.getElementById('checks').textContent = checks.length
+    ? `Amazon self-check: ${checks.length} pages, ${checks.length - bad.length} read correctly, ${bad.length} to look at.` : ''
   const tbody = document.getElementById('rows')
   tbody.replaceChildren()
   for (const e of [...testLog].reverse()) {
     const tr = document.createElement('tr')
-    let host = ''
-    try { host = new URL(e.url).hostname.replace(/^www\./, '') } catch {}
     tr.append(
       cell(e.outcome, 'o ' + e.outcome),
-      cell(host, 'site'),
+      cell(hostOf(e.url), 'site'),
       cell(e.title),
-      cell(e.match ? `${e.match} @${e.store}` : e.via ? `${e.via} -> ${e.open}` : ''),
+      cell(e.problems ? e.problems.join(', ') : e.match ? `${e.match} @${e.store}` : e.via ? `${e.via} -> ${e.open}` : ''),
     )
     tbody.appendChild(tr)
   }
