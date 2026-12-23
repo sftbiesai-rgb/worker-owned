@@ -44,6 +44,13 @@ const PAGES = [
   ['Starbucks Ground Coffee French Roast, 18 oz Bag', 'Starbucks', 'orange', /coffee/i],
   ['Anker Power Bank, 20,000mAh Portable Charger with 22.5W Max Fast Charging, 2 USB-A, 1 USB-C for iPhone 16/15/14/13/12 Series', 'Anker', 'orange', /power bank/i],
   ['Instant Pot Duo 6 Qt 7-in-1 Electric Pressure Cooker, Stainless Steel', 'Instant Pot', 'quiet'],
+  ['The Quencher® H2.0 FlowState™ Tumbler | 40 OZ', 'STANLEY', 'any', /stanley/i],
+  ['Rumours', '', 'not green'],
+  ['Rumours', 'Fleetwood Mac', 'green', /fleetwood mac\/rumours/i],
+  ["Smartwool Men's Hike Full Cushion Crew Socks", 'Smartwool', 'orange', /^men's smartwool/i],
+  ['The Quencher® H2.0 FlowState™ Tumbler | 40 OZ', '', 'green', /stanley/i],
+  ["Smartwool Men's Hike Full Cushion Crew Socks", '', 'orange', /^men's smartwool/i],
+  ['Hot Chocolate Nespresso Compatible Capsules Hot Cocoa Pods - Sugar Free - 10 Pod Package', '', 'orange', /cocoa|chocolate/i],
   ['Amazon Echo Dot (5th gen), Vibrant sounding speaker, Great for bedrooms, dining rooms and offices, Designed for Alexa+, Charcoal', 'Amazon', 'quiet'],
   ['Yankee Candle Soft Blanket Scented, Classic 22oz Large Jar Single Wick Candle, Over 110 Hours of Burn Time', '', 'orange', /candle/i],
 ]

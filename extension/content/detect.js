@@ -242,17 +242,21 @@
     const nav = performance.getEntriesByType('navigation')[0]
     tell({
       action: 'selfCheck', amazon: amazonProduct(), page: document.title.slice(0, 120), hidden: document.hidden,
-      layout: p || !amazonProduct() ? undefined : layout(),
+      layout: !amazonProduct() || (p && (p.brand || !/\/clp\//i.test(location.pathname))) ? undefined : layout(),
       sent, now: p && { title: p.title, brand: p.brand || '' }, opened, parsedAt,
       // The browser's own time for the full load, when it's this page's
       loadedAt: opened === pageOpenedAt() && nav?.loadEventEnd ? Math.round(performance.timeOrigin + nav.loadEventEnd) : loadedAt,
     }).catch(() => {})
   }
-  // An Amazon page the reader couldn't read: where it might keep the name
+  // An Amazon page the reader couldn't read, or a /clp/ page with no brand:
+  // where it might keep them
   const layout = () => {
+    let card = document.querySelector('[id^="clp-card-title-text"]')
+    while (card?.parentElement && card.parentElement.querySelectorAll('[id^="clp-card-title-text"]').length === 1) card = card.parentElement
     const say = (el) => (el.tagName + (el.id ? '#' + el.id : '') + (el.classList[0] ? '.' + el.classList[0] : '') + ': ' + (el.content || el.textContent || '').trim().replace(/\s+/g, ' ')).slice(0, 160)
     const some = (css, n) => [...document.querySelectorAll(css)].filter(e => (e.content || e.textContent || '').trim()).slice(0, n).map(say)
     return {
+      card: card ? (card.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 400) : null,
       heads: some('h1, h2', 6), titled: some('main [id*="title" i], #dp [id*="title" i], #a-page [id*="title" i]', 10),
       meta: some('meta[property="og:title"], meta[name="title"]', 3), brand: some('[id*="byline" i], [id*="brand" i]', 4),
       canonical: document.querySelector('link[rel="canonical"]')?.href.slice(0, 200) || null, elements: document.querySelectorAll('*').length,

@@ -297,6 +297,13 @@ export function scoreResult(product, result) {
     // a near match
     if (!brandHits && sumWeights(want) <= 3 && !PUBLISHED.has(pfmt)) score = Math.min(score, bare ? STRONG + 0.02 : STRONG - 0.05)
   }
+  // The page doesn't say whose it is, and shops have several things by that
+  // name ("Rumours" by Anna Tite): a one-word title is only a maybe, two
+  // words a near match
+  if ((!product.brand || product.guessed) && ['Books', 'Music', 'Movies', 'Movies & TV'].includes(result.site_section) && result.title.includes('/') && sumWeights(want) <= 2) {
+    const by = tokens(result.title.split('/')[0]), said = new Set(tokens(product.title))
+    if (!by.some(w => said.has(w))) score = Math.min(score, sumWeights(want) <= 1.3 ? STRONG - 0.05 : STRONG + 0.05)
+  }
   // Short titles need a tight match on the result's main part: "Dune" isn't
   // "Children of Dune"
   if (sumWeights(want) <= 3) {
@@ -610,8 +617,8 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
   if (!product.brand && /(^|\.)amazon(\.|$)/.test(product.site || '') && !formatOf(product.title)) {
     const first = tokens(product.title)[0]
     const long = LONG_BRANDS.find(b => normalize(product.title).startsWith(b + ' '))
-    if (long) product = { ...product, brand: long }
-    else if (first && !GENERIC.has(first) && !DESCRIPTOR.has(first) && !NUMBER.test(first)) product = { ...product, brand: first }
+    if (long) product = { ...product, brand: long, guessed: true }
+    else if (first && !GENERIC.has(first) && !DESCRIPTOR.has(first) && !NUMBER.test(first)) product = { ...product, brand: first, guessed: true }
   }
   const swap = detectSwap(product, swapTypes)
   if (!swap) return findItem(product, search, source)
@@ -838,9 +845,10 @@ async function findItem(product, search, source = SOURCES.worker) {
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }
   if (strong && !isSame(best)) {
-    // The size on the page goes first (the 40 oz bottle)
+    // The size on the page goes first (the 40 oz bottle), and the women's
+    // version goes after the men's on a men's page
     const oz = ouncesOf(product.title)
-    const rank = (r) => r.score + (oz && ouncesOf(r.title) === oz ? 0.1 : 0)
+    const rank = (r) => r.score + (oz && ouncesOf(r.title) === oz ? 0.1 : 0) - (differentWho(product, r) ? 0.3 : 0)
     return {
       kind: 'near', strong, query: bestQuery, ...topThree([...matches].sort((a, b) => rank(b) - rank(a))),
       label: `Similar from ${source.adj} shops`,
