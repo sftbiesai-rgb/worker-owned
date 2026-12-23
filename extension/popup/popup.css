@@ -152,10 +152,13 @@ body {
 
 .product-card .title {
   font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.35;
+  /* Two lines: versions often differ only at the end of the name */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .product-card .meta {
@@ -174,6 +177,8 @@ body {
 
 .product-card .store {
   color: #9B0620;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* CTA button */
@@ -204,6 +209,10 @@ body {
   font-size: 13px;
   text-decoration: none;
   margin-top: 8px;
+}
+
+#product-cta[hidden] {
+  display: none;
 }
 
 .cta-secondary:hover {

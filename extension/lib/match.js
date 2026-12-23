@@ -546,7 +546,9 @@ export function searchUrl(q, cat, source = SOURCES.worker) {
 }
 
 // Runs the whole match against a search function (q) => results[].
-// Returns { kind: 'swap'|'item'|'none', strong, query, matches[], openUrl, label }
+// Returns { kind: 'swap'|'near'|'item'|'none', strong, query, matches[] (up to
+// three to show), more (are there others), openUrl (the search behind "More
+// options"), label }
 // source: which kind of shop is searched (SOURCES.worker unless given)
 export async function findMatches(product, swapTypes, search, source = SOURCES.worker) {
   const swap = detectSwap(product, swapTypes)
@@ -567,7 +569,7 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
     if (results.length >= 3) {
       return {
         kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
-        matches: results.slice(0, 5).map(r => ({ ...r, score: null })),
+        ...topThree(results.map(r => ({ ...r, score: null }))),
         openUrl: searchUrl(q, cat && cat[1], source),
       }
     }
@@ -584,6 +586,79 @@ function nearQuery(product, best) {
   const shared = tokens(cleanTitle(product.title, product.brand), { forQuery: true })
     .filter((w, i, a) => got.has(w) && a.indexOf(w) === i)
   return shared.length >= 2 ? shared.slice(0, 5).join(' ') : null
+}
+
+// What the popup lists: the best three in stock, and whether there are more
+// behind "More options"
+const SHOW = 3
+function topThree(results) {
+  const inStock = results.filter(r => r.available !== false)
+  return { matches: inStock.slice(0, SHOW), more: inStock.length > SHOW }
+}
+
+// The release a listing is: an LP isn't the CD, or the Blu-ray Audio
+function pressing(text) {
+  const t = ' ' + normalize(text) + ' '
+  if (/ (blu ?ray audio|sacd|dvd audio) /.test(t)) return 'hi-res'
+  if (/ (vinyl|\d?lp|180g|45 ?rpm) /.test(t)) return 'vinyl'
+  if (/ (4k|uhd) /.test(t)) return '4k'
+  if (/ blu ?ray /.test(t)) return 'blu-ray'
+  if (/ dvd /.test(t)) return 'dvd'
+  if (/ \d?cd /.test(t)) return 'cd'
+  if (/ cassette /.test(t)) return 'cassette'
+  return null
+}
+const ouncesOf = (s) => { const m = String(s || '').match(/(\d+(?:\.\d+)?)[ -]*(?:fl\.? *)?(?:oz|ounces?)\b/i); return m && Number(m[1]) }
+
+// Words that don't make a listing another item: colors, and ways of saying
+// what it is
+const COLORS = new Set(tokens('black white red blue green grey gray navy brown tan pink purple yellow orange beige cream olive silver gold clear'))
+const PLAIN = new Set(tokens([...COLORS].join(' ') + ' natural men mens women womens unisex adult new oz ounce fl lb inch in size pack count ct styles colors may vary assorted ' +
+  'novel book paperback hardcover board game vinyl lp 1lp 2lp 3lp cd 2cd dvd blu ray bluray edition the a of and with for by'))
+// The part of a record's title that only names the pressing: "(Smoke Vinyl)"
+const PRESSING_NOTE = /\([^)]*\b(vinyl|lp|cd|edition|reissue|import|exclusive|anniversary)\b[^)]*\)/gi
+
+// Is this listing the same thing as the best one? It can't add anything that
+// neither the product nor the best listing mentions (a tote bag of the book,
+// a graphic novel, a lined version), or lack a word both of them have (a
+// bottle's cap without the bottle).
+function sameAs(anchor, r, product) {
+  const words = (x) => tokens(x.site_section === 'Music' ? x.title.replace(PRESSING_NOTE, ' ').replace(/\b\d{6,}\b/g, ' ') : x.title)
+  const mine = new Set(words(r)), its = new Set(words(anchor))
+  const asked = new Set(tokens(product.title))
+  const plain = new Set([...PLAIN, ...tokens(product.brand || ''), ...tokens(r.store_name || ''), ...tokens(anchor.store_name || '')])
+  for (const w of mine) if (!plain.has(w) && !its.has(w) && !asked.has(w)) return false
+  for (const w of its) if (!plain.has(w) && asked.has(w) && !mine.has(w)) return false
+  if (['Music', 'Books', 'Movies', 'Movies & TV'].includes(r.site_section)) return true
+  // Brown rice isn't white rice, when the product says which
+  if ([...asked].some(w => COLORS.has(w)) && [...mine].some(w => COLORS.has(w) && !asked.has(w))) return false
+  // Another pack size, set number or length
+  const numbers = (t) => (String(t).match(/\d+(\.\d+)?/g) || []).map(Number)
+  const known = new Set([...numbers(product.title), ...numbers(anchor.title)])
+  return numbers(r.title).every(n => known.has(n))
+}
+
+// Every listing of the same item, cheapest first
+function sameItems(product, pool, best, isSame) {
+  let all = pool.filter(r => r.url === best.url || (r.score >= GREEN && isSame(r)))
+  const keepIfAny = (fits) => { const some = all.filter(fits); if (some.length) all = some }
+  // The release or size on the page goes ahead of any other
+  const release = pressing(product.title)
+  if (release) keepIfAny(r => pressing(r.title) === release)
+  const oz = ouncesOf(product.title)
+  if (oz) keepIfAny(r => ouncesOf(r.title) === oz)
+  const anchor = all.find(r => r.url === best.url) || all[0] // sorted best first
+  const price = (r) => (Number(r.price) > 0 ? Number(r.price) : Infinity)
+  const seen = new Set()
+  return all
+    .filter(r => r.url === anchor.url || (pressing(r.title) === pressing(anchor.title) && ouncesOf(r.title) === ouncesOf(anchor.title) && sameAs(anchor, r, product)))
+    .sort((a, b) => price(a) - price(b) || b.score - a.score)
+    // The same listing twice (colors, sizes, or one shop under two names:
+    // "Gimme! Coffee" and "Gimme Coffee Cooperative"): keep the cheapest
+    .filter(r => {
+      const k = normalize(r.store_name).split(' ')[0] + '|' + normalize(r.title)
+      return !seen.has(k) && seen.add(k)
+    })
 }
 
 // Share of words two full titles have in common (nothing stripped)
@@ -615,7 +690,7 @@ async function findKind(product, search, source) {
   if (fits.length < 3) return null
   return {
     kind: 'near', strong: true, query: q, label: `“${product.title.trim()}” at ${source.adj} shops`,
-    matches: fits.slice(0, 5).map(r => ({ ...r, score: null })), openUrl: searchUrl(q, null, source),
+    ...topThree(fits.map(r => ({ ...r, score: null }))), openUrl: searchUrl(q, null, source),
   }
 }
 
@@ -633,51 +708,68 @@ async function findItem(product, search, source = SOURCES.worker) {
   // at the first strong match without waiting for the broader ones
   const qs = itemQueries(product)
   const searches = qs.map(q => search(q).catch(() => []))
-  for (const [k, q] of qs.entries()) {
-    const results = await searches[k]
+  const add = (results, judge, q) => {
     for (const r of results) {
+      if (r.available === false) continue // sold out
       const score = scoreResult(product, r)
       if (!pool.has(r.url) || pool.get(r.url).score < score) pool.set(r.url, { ...r, score })
       // Ties (often two editions both scoring 1) go to the listing whose
       // whole title is closest: "Project Hail Mary (Deluxe Edition)" beats
       // the Spanish "Proyecto Hail Mary / Project Hail Mary"
-      if (score > best.score || (score === best.score && closeness(product, r) > closeness(product, best))) {
+      if (judge && (score > best.score || (score === best.score && closeness(product, r) > closeness(product, best)))) {
         best = { ...r, score }; bestQuery = q
       }
     }
+  }
+  let k = 0
+  for (; k < qs.length; k++) {
+    add(await searches[k], true, qs[k])
     // The wrong model or the kids' version: keep looking for the right one
     if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best)) break
+  }
+  // The broader searches may know other shops with the same item. They were
+  // started together, so give them a moment, but don't hold up the answer
+  const rest = searches.slice(k + 1)
+  if (rest.length) {
+    const enough = new Promise(done => setTimeout(done, 300))
+    await Promise.all(rest.map(p => Promise.race([p.then(rs => add(rs, false)), enough])))
   }
 
   const matches = [...pool.values()]
     .filter(r => r.score >= WEAK)
     .sort((a, b) => b.score - a.score || closeness(product, b) - closeness(product, a))
-    .slice(0, 5)
   if (!matches.length) return { kind: 'none', strong: false, matches: [] }
   const strong = best.score >= STRONG
   // Same item from the same brand (or the book's author): green, open it.
   // A close match from another brand (Jif -> Once Again peanut butter) is a
   // near match: orange, open the search so there's a choice.
   const pfmt = formatOf(product.title)
-  const brandMiss = product.brand && !RECORD_LABEL.test(product.brand) && !PUBLISHED.has(pfmt) && !hasBrand(product, best)
   const pp = platformOf(product.title)
-  const otherPlatform = pp && platformOf(best.title) && platformOf(best.title) !== pp
-  // Borderline scores are often another model from the same brand; only
-  // the brand's own shop gets the benefit of the doubt
-  const ownShop = product.brand && hasWord(new Set(tokens(best.store_name || '')), productBrand(product)[0] || '~')
-  const borderline = best.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
-  if (strong && (brandMiss || otherPlatform || borderline || missingNumbers(product, best) ||
-    differentWho(product, best) || otherModel(product, best) || otherSize(product, best) ||
-    // A one-word search ("records") never means one particular item
-    (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))) {
+  const isSame = (r) => {
+    const brandMiss = product.brand && !RECORD_LABEL.test(product.brand) && !PUBLISHED.has(pfmt) && !hasBrand(product, r)
+    const otherPlatform = pp && platformOf(r.title) && platformOf(r.title) !== pp
+    // Borderline scores are often another model from the same brand; only
+    // the brand's own shop gets the benefit of the doubt
+    const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
+    const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
+    return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) ||
+      // A one-word search ("records") never means one particular item
+      (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
+  }
+  if (strong && !isSame(best)) {
     return {
-      kind: 'near', strong, query: bestQuery, matches,
+      kind: 'near', strong, query: bestQuery, ...topThree(matches),
       label: `Similar from ${source.adj} shops`,
       openUrl: searchUrl(nearQuery(product, best) || bestQuery, null, source),
     }
   }
-  return {
-    kind: 'item', strong, query: bestQuery, matches,
-    openUrl: strong ? best.url : searchUrl(bestQuery, null, source),
+  if (strong) {
+    const same = sameItems(product, matches, best, isSame)
+    return {
+      kind: 'item', strong, query: bestQuery, matches: same.slice(0, SHOW),
+      more: matches.length > Math.min(same.length, SHOW), openUrl: searchUrl(bestQuery, null, source),
+    }
   }
+  return { kind: 'item', strong, query: bestQuery, ...topThree(matches), openUrl: searchUrl(bestQuery, null, source) }
 }

@@ -2,8 +2,8 @@
 // same item (or the same kind of thing) on workerowned.info, and lights up
 // the toolbar icon.
 //
-//   same item     -> green badge; clicking the icon opens it directly
-//   near match    -> (coffee, socks...) orange badge; click opens search results
+//   same item     -> green badge; the popup lists who has it, cheapest first
+//   near match    -> (coffee, socks...) orange badge; the popup lists the best few
 //   weaker match  -> badge lit; clicking opens the popup with alternatives
 //   category only -> no badge; the popup offers the category page
 //   nothing       -> no badge
@@ -103,7 +103,6 @@ async function getCachedResult(key, ids, map) {
 // Sums up each kind's match into what the badge and a click do:
 //   found:  kinds with any match, in order
 //   strongs: kinds with a strong match (these light the badge)
-//   direct: one kind found, strongly: a click opens it without the popup
 // and copies the leading match's fields to the top level (kind, strong,
 // matches, openUrl, label, source), which counts and the test log read.
 function summarize(bySource, ids) {
@@ -115,7 +114,7 @@ function summarize(bySource, ids) {
     kind: m.kind, strong: !!m.strong, query: m.query ?? null, label: m.label ?? null,
     matches: found.flatMap(id => bySource[id].matches),
     openUrl: m.openUrl ?? null, source: lead,
-    found, strongs, direct: found.length === 1 && strongs.length === 1,
+    found, strongs,
   }
 }
 
@@ -294,17 +293,12 @@ function showResult(tabId, result) {
 // What the badge shows for a result in On mode
 function badgeFor(result) {
   if (result.strongs.length) {
-    // One kind found: clicking the icon goes straight to the match.
-    // Several: the badge shows each kind's shape, in the first one's color,
-    // and the popup shows each kind's results.
+    // The badge shows each kind's shape, in the first one's color
     const lead = result.bySource[result.strongs[0]]
-    const near = lead.kind === 'swap' || lead.kind === 'near'
     return {
       text: result.strongs.map(id => SOURCES[id].shape).join(''),
       color: colorFor(lead),
-      popup: result.direct ? '' : 'popup/popup.html',
-      title: !result.direct ? `Found at ${kindsText(result.found)} shops`
-        : near ? result.label : `Open this at a ${SOURCES[result.source].adj} shop`,
+      title: `${lead.kind === 'item' ? 'Found' : 'Similar items'} at ${kindsText(result.strongs)} shops`,
     }
   }
   if (result.matches.length) return { text: SMALL[result.found[0]], color: AMBER, title: `Similar items at ${kindsText(result.found)} shops` }
@@ -503,16 +497,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'clearProduct') clearTab(tabId)
   if (message.action === 'selfCheck') logSelfCheck(tabId, message, sender.tab.url)
   if (message.action === 'noProduct') logResult(tabId, { outcome: 'no-product', title: message.title }, sender.tab.url)
-})
-
-// Strong match: the popup is turned off for the tab, so a click lands here
-chrome.action.onClicked.addListener(async (tab) => {
-  const result = (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
-  if (result?.openUrl && (result.direct ?? true)) {
-    chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
-    modeReady.then(() => countClick(tab.id, mode))
-    logResult(tab.id, { outcome: 'clicked', via: 'icon', title: result.product?.title || null, open: result.openUrl })
-  }
 })
 
 // Wake the search server while a page is still loading, so a sleeping server

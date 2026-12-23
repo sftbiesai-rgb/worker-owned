@@ -31,15 +31,16 @@
     document.getElementById('count').textContent = left ? (links.length - left) + ' of ' + links.length + ' opened' : 'All ' + links.length + ' opened. Thank you!'
     document.getElementById('next').disabled = !left
   }
-  function open(a) {
+  // Not named open(): that would replace window.open
+  function visit(a) {
     // Every link uses the same second tab
     window.open(a.href, 'amazon-test')
     done.add(a.href)
     localStorage.setItem(key, JSON.stringify([...done]))
     show()
   }
-  links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(a) }))
-  document.getElementById('next').onclick = () => { const a = links.find(a => !done.has(a.href)); if (a) open(a) }
+  links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); visit(a) }))
+  document.getElementById('next').onclick = () => { const a = links.find(a => !done.has(a.href)); if (a) visit(a) }
   document.getElementById('reset').onclick = () => { done = new Set(); localStorage.removeItem(key); show() }
   show()
 </script>

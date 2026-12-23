@@ -1,5 +1,5 @@
-// Popup: shown when there are similar items but no strong match, or nothing
-// at all. (A strong match opens directly when the icon is clicked.)
+// Popup: opens on every click of the icon. Lists up to three matches (the
+// same item cheapest first), with "More options" when there are others.
 
 import { SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
 
@@ -20,23 +20,30 @@ function formatPrice(p) {
   return Number.isFinite(n) && n > 0 ? '$' + n.toFixed(2).replace(/\.00$/, '') : ''
 }
 
+// Chrome keeps the menu hidden until everything in it has loaded, and photos
+// can be slow while a store's page is still loading: add them once it's up
+const menuShown = new Promise(done => {
+  if (document.readyState === 'complete') done()
+  else window.addEventListener('load', () => setTimeout(done), { once: true })
+})
+
 function card(m) {
   const card = el('a', 'product-card')
   card.href = m.url
   card.target = '_blank'
   if (m.image) {
     const img = el('img')
-    img.src = m.image
+    menuShown.then(() => { img.src = m.image })
     img.alt = ''
     img.onerror = () => img.remove()
     card.appendChild(img)
   }
   const info = el('div', 'info')
+  info.appendChild(el('div', 'store', m.store_name))
   info.appendChild(el('div', 'title', m.title))
   const meta = el('div', 'meta')
   const price = formatPrice(m.price)
   if (price) meta.appendChild(el('span', 'price', price))
-  meta.appendChild(el('span', 'store', m.store_name))
   if (m.ownership_type) meta.appendChild(el('span', 'ownership', m.ownership_type))
   info.appendChild(meta)
   card.appendChild(info)
@@ -62,15 +69,16 @@ function renderMatches(result) {
   // One kind searched: as before, one list and one button
   if (ids.length === 1) {
     const exact = lead.kind === 'item' && lead.strong
+    const oneShop = new Set(lead.matches.map(m => m.store_name)).size === 1
     document.getElementById('product-headline').textContent =
       lead.kind === 'swap' || lead.kind === 'near' ? lead.label
-        : exact ? `This item at a ${adj} shop` : `Similar items at ${adj} shops`
+        : exact ? oneShop ? `This item at a ${adj} shop` : `This item at ${adj} shops` : `Similar items at ${adj} shops`
     document.getElementById('product-subtitle').textContent =
       exact || lead.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
-    for (const m of lead.matches.slice(0, 5)) cards.appendChild(card({ ...m, source: null }))
+    for (const m of lead.matches.slice(0, 3)) cards.appendChild(card({ ...m, source: null }))
     const src = SOURCES[ids[0]]
-    cta.hidden = false
-    cta.textContent = `See more on ${siteName(src)}`
+    cta.hidden = !lead.more
+    cta.textContent = `More options on ${siteName(src)} →`
     cta.href = lead.openUrl || `${src.site}/?q=${encodeURIComponent(lead.query || '')}`
     return
   }
@@ -98,12 +106,12 @@ function renderMatches(result) {
       const list = el('div', 'product-cards')
       for (const r of m.matches.slice(0, 3)) list.appendChild(card({ ...r, source: id }))
       group.appendChild(list)
-      const more = el('a', 'kind-more', `See more on ${siteName(src)} →`)
-      // A same-item match's openUrl is the item itself: "more" is the search
-      const search = `${src.site}/?q=${encodeURIComponent(m.query || '')}`
-      more.href = m.kind === 'item' && m.strong ? search : (m.openUrl || search)
-      more.target = '_blank'
-      group.appendChild(more)
+      if (m.more) {
+        const more = el('a', 'kind-more', `More options on ${siteName(src)} →`)
+        more.href = m.openUrl || `${src.site}/?q=${encodeURIComponent(m.query || '')}`
+        more.target = '_blank'
+        group.appendChild(more)
+      }
     }
     groups.appendChild(group)
   }
@@ -156,13 +164,6 @@ async function checkNow(tab) {
   const done = (result) => {
     clearTimeout(timer)
     chrome.storage.session.onChanged.removeListener(listen)
-    // In On mode a strong match opens right away, like clicking a lit icon
-    // (only when one kind of shop has it: several show here)
-    if (result.direct && result.openUrl && currentMode === 'on') {
-      countClick(tab.id)
-      chrome.tabs.create({ url: result.openUrl, index: tab.index + 1 })
-      return window.close()
-    }
     render(result)
   }
   const listen = (changes) => { if (changes[key]?.newValue) done(changes[key].newValue) }

@@ -52,7 +52,7 @@ export default function PrivacyPage() {
               <li>Which kinds of shop it searches (worker-owned, purpose-owned, local)</li>
             </ul>
             <p>The totals don't include what the products were, which sites you were on, or any ID for you. We add them to everyone else's, so we can't tell which ones were yours.</p>
-            <p><strong>To turn this off,</strong> click the extension's icon and uncheck "Share anonymous counts". If the icon opens a match instead, do it from any page that isn't a product. Everything else keeps working, and totals that haven't been sent are deleted.</p>
+            <p><strong>To turn this off,</strong> click the extension's icon and uncheck "Share anonymous counts". Everything else keeps working, and totals that haven't been sent are deleted.</p>
           </Section>
 
           <Section title="Hosting">
