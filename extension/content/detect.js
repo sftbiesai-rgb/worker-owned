@@ -8,6 +8,23 @@
 (function () {
   if (window.top !== window) return
 
+  // Updating or reloading the extension leaves this copy running in pages that
+  // were already open, cut off from the new one. It stops for good then.
+  let ticker = null
+  function cutOff() {
+    if (chrome.runtime?.id) return false
+    off = true
+    reading = false
+    clearTimeout(timer)
+    clearInterval(ticker)
+    return true
+  }
+  // Every message to the service worker goes through here
+  function tell(message) {
+    if (cutOff()) return Promise.resolve()
+    try { return chrome.runtime.sendMessage(message) } catch { return Promise.resolve() }
+  }
+
   const asArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v])
   const text = (v) => (typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? text(v.name) : '')
   const isType = (node, t) => asArray(node && node['@type']).some(x => String(x).toLowerCase() === t)
@@ -155,6 +172,7 @@
     let seenAt = 0
     step = () => {
       clearTimeout(timer)
+      if (cutOff()) return
       if (off) return finish(false)
       if (addressChanged()) return // reading starts over for the new address
       const now = Date.now()
@@ -177,7 +195,7 @@
         }
       } else if (parsed && lastSent) {
         lastSent = null
-        chrome.runtime.sendMessage({ action: 'clearProduct' }).catch(() => {})
+        tell({ action: 'clearProduct' }).catch(() => {})
       }
       if (parsed && (now - settledFrom >= (amazonProduct() ? SETTLE_AMAZON : SETTLE) || (!product && (isPrivate() || isArticle())))) {
         finish(true)
@@ -192,6 +210,7 @@
   let href = location.href
   let path = location.pathname
   function addressChanged() {
+    if (cutOff()) return true
     if (location.href === href) return false
     href = location.href
     const moved = location.pathname !== path
@@ -213,7 +232,7 @@
     if (id !== watchId || off) return // on another page by now
     const p = read()
     const nav = performance.getEntriesByType('navigation')[0]
-    chrome.runtime.sendMessage({
+    tell({
       action: 'selfCheck', amazon: amazonProduct(), page: document.title.slice(0, 120), hidden: document.hidden,
       sent, now: p && { title: p.title, brand: p.brand || '' }, opened, parsedAt,
       // The browser's own time for the full load, when it's this page's
@@ -233,13 +252,13 @@
     return product.source === 'jsonld' ? 100 : 700
   }
 
-  function finish(tell) {
+  function finish(report) {
     clearTimeout(timer)
     reading = false
     answer(!!lastSent)
     // Always say so: the badge may be animating from the address alone
-    if (tell && !lastSent) {
-      chrome.runtime.sendMessage({ action: 'clearProduct' }).catch(() => {})
+    if (report && !lastSent) {
+      tell({ action: 'clearProduct' }).catch(() => {})
       logNoProduct()
     }
   }
@@ -263,14 +282,14 @@
   function logNoProduct() {
     if (isPrivate()) return
     if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
-    if (PRODUCT_URL.test(location.pathname) && sells()) chrome.runtime.sendMessage({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
+    if (PRODUCT_URL.test(location.pathname) && sells()) tell({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
   }
 
   // force: the person clicked the icon to check this page (works even with
   // automatic checking turned off)
   // again: a second reading of a page that already sent one
   function send(product, force = false, again = false) {
-    chrome.runtime.sendMessage({
+    tell({
       force,
       again,
       search: !!product.search,
@@ -333,12 +352,12 @@
     // Debug mode: log decisions to the page console (unpacked installs, or
     // chrome.storage.local debug = true). Web Store installs stay quiet.
     chrome.storage.local.get('debug').then(d => { debug = debug || !!d.debug }).catch(() => {})
-    chrome.runtime.sendMessage({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
+    tell({ action: 'isDev' }).then(dev => { debug = debug || !!dev }).catch(() => {})
     watch(null, pageOpenedAt())
     document.addEventListener('readystatechange', () => { if (reading) step() })
     // Back/forward can bring a page back exactly as it was left, but the
     // badge starts over
-    window.addEventListener('pageshow', (e) => { if (e.persisted && !off) watch() })
-    setInterval(addressChanged, 250)
+    window.addEventListener('pageshow', (e) => { if (e.persisted && !cutOff() && !off) watch() })
+    ticker = setInterval(addressChanged, 250)
   }
 })()
