@@ -231,6 +231,8 @@ const SWAP_TYPES = [
     exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo)s?\\b',
     query: 'coffee',
     keep: ['decaf', 'espresso', 'cold brew', 'whole bean', 'ground', 'dark roast', 'medium roast', 'light roast', 'french roast', 'organic', 'colombia', 'ethiopia', 'guatemala', 'sumatra', 'peru', 'mexico'],
+    // Unroasted beans aren't a swap for a bag of coffee
+    drop: '\\b(green coffee|home roasting|unroasted|roast your own|coffee (scrub|soap|candle))\\b',
     label: 'Coffee from worker-owned roasters',
   },
   {
@@ -246,7 +248,7 @@ const SWAP_TYPES = [
     query: 'chocolate',
     keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
     // Cannabis and CBD edibles aren't a swap for a candy bar
-    drop: '\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook)\\b',
+    drop: '\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook|muffin|pancake|brownie|cake mix)\\b',
     label: 'Chocolate from worker-owned makers',
   },
   {
@@ -289,6 +291,7 @@ const SWAP_TYPES = [
     exclude: '\\b(rack|grinder|jar|organizer|candle|spice girls)\\b',
     query: '',
     keep: ['cinnamon', 'cumin', 'paprika', 'turmeric', 'peppercorn', 'black pepper', 'oregano', 'chili', 'curry', 'seasoning', 'organic'],
+    drop: '\\b(essential oil|fast acting|supplements?|extract|tincture|drops|capsules?|tablets?|gumm(y|ies)|cereal|granola|soap|lotion|balm|cleansing|cleanser|cream|serum|mask|candle|tea|syrup)\\b',
     label: 'Spices from worker-owned shops',
   },
   {

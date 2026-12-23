@@ -76,6 +76,7 @@ export function normalize(s) {
     .toLowerCase()
     .normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/['’]s\b/g, '')
+    .replace(/([a-z])\+(?=\s|$)/g, '$1 plus') // "Wave+"
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 }
@@ -262,9 +263,22 @@ const sumWeights = (ws) => [...ws].reduce((s, w) => s + weight(w), 0)
 // product's title words found in the result title (and vice versa), plus a
 // bonus when the brand (or a book's author) shows up in the result.
 export function scoreResult(product, result) {
+  const score = scoreAs(product, result)
+  // A brand's own shop leaves its name off its listings: compare without it
+  // too, when that still leaves a name to compare
+  if (!ownShop(product, result)) return score
+  const its = new Set([...brandTokens(product.brand), ...tokens(result.store_name)])
+  const rest = new Set(tokens(cleanTitle(product.title, product.brand)).filter(w => !its.has(w)))
+  if (sumWeights(rest) < 1) return score
+  const got = new Set(tokens(result.title))
+  const shared = sumWeights([...rest].filter(w => got.has(w))) / sumWeights(rest)
+  return shared < 0.6 ? score : Math.max(score, 0.9 * scoreAs(product, result, its))
+}
+function scoreAs(product, result, unbranded = null) {
   const want = new Set(tokens(cleanTitle(product.title, product.brand)))
   // Brand words not already in the title, e.g. the author of a book
   const extraBrand = productBrand(product).filter(w => !want.has(w))
+  if (unbranded) for (const w of [...want]) if (unbranded.has(w)) want.delete(w)
   // Result titles often lead with the author ("Andy Weir/Project Hail Mary");
   // leave those words out so they don't dilute the comparison.
   const got = new Set(tokens(result.title).filter(w => !extraBrand.includes(w)))
@@ -308,7 +322,8 @@ export function scoreResult(product, result) {
   // "Children of Dune"
   if (sumWeights(want) <= 3) {
     const main = new Set(tokens(mainPart(result.title, want, formatOf(product.title))).filter(w => !extraBrand.includes(w)))
-    const mainHit = [...main].filter(w => want.has(w))
+    const said = new Set(tokens(product.title))
+    const mainHit = [...main].filter(w => want.has(w) || said.has(w))
     if (main.size && sumWeights(mainHit) / sumWeights(main) < 0.6) score = Math.min(score, STRONG - 0.05)
   }
   // One-word movie titles ("Barbie") are too loose: the whole result title
@@ -374,6 +389,9 @@ export function scoreResult(product, result) {
   // Another size, or the large print edition: near at best, after the right one
   if (otherSize(product, result) || largePrint(product, result)) score = Math.min(score, STRONG + 0.05)
   if (otherWeight(product, result)) score = Math.min(score, STRONG + 0.05)
+  if (otherTier(product, result)) score = Math.min(score, GREEN - 0.005)
+  // An album or a movie isn't food or a tool with the same words in its name
+  if (DISC.test(product.title) && !DISC_SHELF.has(result.site_section)) score = Math.min(score, WEAK - 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !bare && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
@@ -387,10 +405,37 @@ const weightsOf = (s) => {
   return ['ultralight', 'light', 'mid', 'heavy'].filter(w => t.includes(' ' + w + ' '))
 }
 function otherWeight(product, result) {
-  if (result.site_section !== 'Apparel' && result.site_section !== 'Sporting Goods & Outdoors') return false
+  if (result.site_section !== 'Apparel' && !/^Sporting Goods/.test(result.site_section)) return false
   const a = weightsOf(product.title), b = weightsOf(result.title)
   return a.length > 0 && b.length > 0 && !a.some(w => b.includes(w))
 }
+
+// The Actik Core isn't the Actik, the EKG isn't the EKG Pro, and a bare tool
+// isn't the kit with batteries
+const TIERS = ['core', 'pro', 'plus', 'max', 'ultra', 'lite', 'elite']
+function otherTier(product, result) {
+  if (!GEAR.has(result.site_section)) return false
+  // ("20V MAX" is a voltage, "Pro-V" an ingredient)
+  const text = (s) => ' ' + normalize(String(s || '').replace(/\d+\s*v(olts?)?\s*max\b/gi, ' ').replace(/\bpro-/gi, ' ')) + ' '
+  const a = text(product.title + ' ' + (product.brand || '')), b = text(result.title), c = text(cleanTitle(product.title, product.brand))
+  if (TIERS.some(w => c.includes(' ' + w + ' ') ? !b.includes(' ' + w + ' ') : b.includes(' ' + w + ' ') && !a.includes(' ' + w + ' '))) return true
+  // Decaf isn't regular either
+  return [/ (tool only|bare tool) /, / (decaf|decaffeinated) /].some(re => re.test(a) !== re.test(b))
+}
+const GEAR = new Set(['Sporting Goods', 'Sporting Goods & Outdoors', 'Home Goods', 'Home Goods & Services', 'Food & Pantry', 'Food & Drink', 'Electronics', 'Other'])
+const DISC = /[([][^)\]]*\b(blu-?ray|dvd|cd|vinyl|lp|4k)\b[^)\]]*[)\]]/i
+const DISC_SHELF = new Set(['Books', 'Music', 'Movies', 'Movies & TV', 'Games'])
+
+// Is this the brand's own shop ("Patagonia", "King Arthur Baking Company")?
+function ownShop(product, result) {
+  const brand = productBrand(product).filter(w => !NUMBER.test(w))
+  const shop = new Set(tokens(result.store_name || ''))
+  return brand.length > 0 && brand.join('').length > 3 && brand.every(w => shop.has(w))
+}
+
+// Listings nobody shopping for the product wants: gift cards, samples, lab gear
+const NOT_IT = /\b(gift ?cards?|samples?|swatch(es)?|water quality)\b|^free\b/i
+const sellable = (product) => (r) => !NOT_IT.test(r.title) || DISC_SHELF.has(r.site_section) || NOT_IT.test(product.title)
 
 // The same set or model number in both titles ("LEGO ... 10311")
 function sameCode(product, result) {
@@ -406,6 +451,7 @@ const CHILD = / (kids?|child|childrens?|youth|boys?|girls?|toddlers?|baby|babies
 const ADULT = / (mens?|womens?|adults?|ladies) /
 const MEN = / (mens?) /, WOMEN = / (womens?|ladies) /
 const whoText = (s) => ' ' + String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '
+const kidsOnly = (s) => CHILD.test(whoText(s)) && !ADULT.test(whoText(s))
 // Only things that come in sizes for people: a "Family Game for Kids" is the
 // same game with or without those words
 function differentWho(product, result) {
@@ -470,7 +516,8 @@ const SLEEVE = / (short sleeve|long sleeve|sleeveless) /
 const CONFLICTS = [
   [/ (ibuprofen|acetaminophen|naproxen|aspirin|diphenhydramine|loratadine|cetirizine|fexofenadine|famotidine|omeprazole) /, WEAK - 0.05],
   [SLEEVE, STRONG - 0.05],
-  [/ (hammer drill|impact driver|drill driver) /, STRONG + 0.02],
+  [/ (softgel|tablet|capsule|gumm)(?:s|y|ies)? /, STRONG + 0.02],
+  [/ (hammer drill|impact driver|impact wrench|drill driver) /, STRONG + 0.02],
 ]
 const BODY_CARE = new Set('body lotion balm soap shampoo conditioner scrub deodorant'.split(' ').map(stem))
 
@@ -609,7 +656,8 @@ const LONG_BRANDS = ['darn tough', 'the north face', 'new balance', 'under armou
 // three to show), more (are there others), openUrl (the search behind "More
 // options"), label }
 // source: which kind of shop is searched (SOURCES.worker unless given)
-export async function findMatches(product, swapTypes, search, source = SOURCES.worker) {
+export async function findMatches(product, swapTypes, searchAll, source = SOURCES.worker) {
+  const search = async (q) => (await searchAll(q)).filter(sellable(product))
   // The company's full name, which shops leave off
   if (/^darn tough vermont\b/i.test(product.title)) product = { ...product, title: product.title.replace(/ vermont/i, '') }
   // Amazon doesn't always name the brand, but its titles nearly always start
@@ -652,7 +700,9 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
     }
   }
   for (const [k, q] of sq.entries()) {
-    const results = (await swapSearches[k]).filter(keep)
+    // Never kids' socks for grown-ups; kids' and the other cut go last
+    const last = (r) => (differentWho(product, r) ? 1 : 0) + (kidsOnly(r.title) && !kidsOnly(product.title) ? 2 : 0)
+    const results = (await swapSearches[k]).filter(r => keep(r) && differentWho(product, r) !== 'age').sort((a, b) => last(a) - last(b))
     if (results.length >= 3) {
       return {
         kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
@@ -812,7 +862,7 @@ async function findItem(product, search, source = SOURCES.worker) {
   for (; k < qs.length; k++) {
     add(await searches[k], true, qs[k])
     // The wrong model or the kids' version: keep looking for the right one
-    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !otherWeight(product, best) && !largePrint(product, best)) break
+    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !otherWeight(product, best) && !otherTier(product, best) && !largePrint(product, best) && !missingNumbers(product, best)) break
   }
   // The broader searches may know other shops with the same item. They were
   // started together, so give them a moment, but don't hold up the answer
@@ -840,10 +890,12 @@ async function findItem(product, search, source = SOURCES.worker) {
     const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
-      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || largePrint(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }
+  // The exact item can turn up in a later search than the first near match
+  if (strong && !isSame(best)) best = matches.find(r => r.score >= GREEN && r.score > best.score && isSame(r)) || best
   if (strong && !isSame(best)) {
     // The size on the page goes first (the 40 oz bottle), and the women's
     // version goes after the men's on a men's page

@@ -943,6 +943,7 @@
         "peru",
         "mexico"
       ],
+      "drop": "\\b(green coffee|home roasting|unroasted|roast your own|coffee (scrub|soap|candle))\\b",
       "label": "Coffee from worker-owned roasters"
     },
     {
@@ -984,7 +985,7 @@
         "bar",
         "baking"
       ],
-      "drop": "\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook)\\b",
+      "drop": "\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook|muffin|pancake|brownie|cake mix)\\b",
       "label": "Chocolate from worker-owned makers"
     },
     {
@@ -1088,6 +1089,7 @@
         "seasoning",
         "organic"
       ],
+      "drop": "\\b(essential oil|fast acting|supplements?|extract|tincture|drops|capsules?|tablets?|gumm(y|ies)|cereal|granola|soap|lotion|balm|cleansing|cleanser|cream|serum|mask|candle|tea|syrup)\\b",
       "label": "Spices from worker-owned shops"
     },
     {
@@ -1251,5 +1253,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "531cab7b1fde"
+  "version": "ece43262b1a9"
 }
