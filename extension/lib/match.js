@@ -239,6 +239,10 @@ export function itemQueries(product) {
   const inches = sizesOf(product.title).find(([, u]) => u === 'i')
   const thing = headWord(cleanTitle(product.title, product.brand), new Set(core), null)
   if (brand.length && inches && thing && !brand.includes(thing)) out.splice(1, 0, [...brand, thing, inches[0]].join(' '))
+  // Brand and thing ("hydro flask bottle"), when shops leave out a word
+  // between them ("hydro flask water bottle")
+  const short = [...brand, thing].join(' ')
+  if (brand.length && thing && !brand.includes(thing) && !PUBLISHED.has(formatOf(product.title)) && !out.includes(short)) out.push(short)
   return out
 }
 
@@ -362,10 +366,23 @@ export function scoreResult(product, result) {
   if (otherBook(product, result)) score = Math.min(score, STRONG - 0.05)
   // Another size, or the large print edition: near at best, after the right one
   if (otherSize(product, result) || largePrint(product, result)) score = Math.min(score, STRONG + 0.05)
+  if (otherWeight(product, result)) score = Math.min(score, STRONG + 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !bare && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   return Math.min(1, score)
+}
+
+// Midweight socks aren't the light ones: the weights each title names, when
+// they have none in common
+const weightsOf = (s) => {
+  const t = ' ' + normalize(s).replace(/\b(ultra ?light|light|mid|heavy) ?weight\b/g, '$1') + ' '
+  return ['ultralight', 'light', 'mid', 'heavy'].filter(w => t.includes(' ' + w + ' '))
+}
+function otherWeight(product, result) {
+  if (result.site_section !== 'Apparel' && result.site_section !== 'Sporting Goods & Outdoors') return false
+  const a = weightsOf(product.title), b = weightsOf(result.title)
+  return a.length > 0 && b.length > 0 && !a.some(w => b.includes(w))
 }
 
 // The same set or model number in both titles ("LEGO ... 10311")
@@ -442,9 +459,10 @@ function otherSize(product, result) {
 
 // Things a product can only be one of. The first group's cap keeps it out
 // of the popup too: a different medicine isn't a suggestion
+const SLEEVE = / (short sleeve|long sleeve|sleeveless) /
 const CONFLICTS = [
   [/ (ibuprofen|acetaminophen|naproxen|aspirin|diphenhydramine|loratadine|cetirizine|fexofenadine|famotidine|omeprazole) /, WEAK - 0.05],
-  [/ (short sleeve|long sleeve|sleeveless) /, STRONG - 0.05],
+  [SLEEVE, STRONG - 0.05],
   [/ (hammer drill|impact driver|drill driver) /, STRONG + 0.02],
 ]
 const BODY_CARE = new Set('body lotion balm soap shampoo conditioner scrub deodorant'.split(' ').map(stem))
@@ -602,12 +620,30 @@ export async function findMatches(product, swapTypes, search, source = SOURCES.w
   // at the same time, and each answer is used as soon as it's enough to decide.
   const sq = swapQueries(product, swap)
   const swapSearches = sq.map(q => search(q).catch(() => []))
+  // The same brand's own shirts or socks come before other brands' ones
+  const brand = productBrand(product)
+  const brandSearches = brand.length ? sq.slice(0, 3).map(q => search([...brand, q].join(' ')).catch(() => [])) : []
   const item = product.brand ? await findItem(product, search, source) : null
   if (item?.strong && hasBrand(product, item.matches[0])) return item
   // cat: keep the swap to one site section ("jam" also finds records)
   const cat = swapCat(swap, source)
   if (swap.cat && !cat) return item || findItem(product, search, source)
   const keep = swapKeeps(swap, cat)
+  const sleeve = (s) => (' ' + normalize(s) + ' ').match(SLEEVE)?.[1]
+  const fits = (r) => keep(r) && r.available !== false && hasBrand(product, r) && !differentWho(product, r) &&
+    !(sleeve(product.title) && sleeve(r.title) && sleeve(product.title) !== sleeve(r.title))
+  const own = new Map()
+  for (const [k, found] of brandSearches.entries()) {
+    for (const r of (await found).filter(fits)) if (!own.has(r.url)) own.set(r.url, { ...r, score: null })
+    if (own.size >= 3) {
+      return {
+        kind: 'swap', strong: true, query: [...brand, sq[k]].join(' '), label: swap.label.replace(/worker-owned/g, source.adj),
+        // Closest first (not the flame-resistant one for a plain tee)
+        ...topThree([...own.values()].sort((a, b) => scoreResult(product, b) - scoreResult(product, a))),
+        openUrl: searchUrl([...brand, sq[k]].join(' '), cat && cat[1], source),
+      }
+    }
+  }
   for (const [k, q] of sq.entries()) {
     const results = (await swapSearches[k]).filter(keep)
     if (results.length >= 3) {
@@ -769,7 +805,7 @@ async function findItem(product, search, source = SOURCES.worker) {
   for (; k < qs.length; k++) {
     add(await searches[k], true, qs[k])
     // The wrong model or the kids' version: keep looking for the right one
-    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !largePrint(product, best)) break
+    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !otherWeight(product, best) && !largePrint(product, best)) break
   }
   // The broader searches may know other shops with the same item. They were
   // started together, so give them a moment, but don't hold up the answer
@@ -797,13 +833,16 @@ async function findItem(product, search, source = SOURCES.worker) {
     const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
-      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || largePrint(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || largePrint(product, r) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }
   if (strong && !isSame(best)) {
+    // The size on the page goes first (the 40 oz bottle)
+    const oz = ouncesOf(product.title)
+    const rank = (r) => r.score + (oz && ouncesOf(r.title) === oz ? 0.1 : 0)
     return {
-      kind: 'near', strong, query: bestQuery, ...topThree(matches),
+      kind: 'near', strong, query: bestQuery, ...topThree([...matches].sort((a, b) => rank(b) - rank(a))),
       label: `Similar from ${source.adj} shops`,
       openUrl: searchUrl(nearQuery(product, best) || bestQuery, null, source),
     }

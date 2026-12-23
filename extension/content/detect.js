@@ -68,6 +68,7 @@
       title: text(p.name),
       brand: text(p.brand) || text(p.manufacturer),
       price: offer.price || (offer.priceSpecification && offer.priceSpecification.price) || null,
+      priced: Object.keys(offer).length > 0,
       categories,
     }
   }
@@ -129,12 +130,19 @@
     return a && a.matches(location.hostname) ? a.productId() : null
   }
 
+  // Review, health and housing sites mark up places and services as products
+  // for the stars in Google. What people look up there is their own business.
+  const NOT_SHOPS = /(^|\.)(yelp|tripadvisor|angi|thumbtack|healthgrades|zocdoc|webmd|psychologytoday|care|indeed|glassdoor|zillow|apartments|avvo|trustpilot)\.[a-z.]+$/
+
   // The page's product, or null
   function read() {
-    if (isPrivate()) return null
+    if (isPrivate() || NOT_SHOPS.test(location.hostname)) return null
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
     if (!product?.title) return null
+    // "Product" markup with no price, brand or code, on a page with nothing to
+    // buy: a service, a place or a list of them
+    if (/^(jsonld|microdata|opengraph)$/.test(product.source) && !product.price && !product.priced && !product.brand && !product.key && !sells()) return null
     // Error pages that still carry product markup ("Product not found")
     if (/^(product |page )?not found|^404\b|^sorry|unavailable$|^(we )?(couldn|can|could ?no|can ?no).{0,2}t find (this|that|the|your) (page|item|product)/i.test(product.title.trim())) return null
     return product
@@ -234,10 +242,21 @@
     const nav = performance.getEntriesByType('navigation')[0]
     tell({
       action: 'selfCheck', amazon: amazonProduct(), page: document.title.slice(0, 120), hidden: document.hidden,
+      layout: p || !amazonProduct() ? undefined : layout(),
       sent, now: p && { title: p.title, brand: p.brand || '' }, opened, parsedAt,
       // The browser's own time for the full load, when it's this page's
       loadedAt: opened === pageOpenedAt() && nav?.loadEventEnd ? Math.round(performance.timeOrigin + nav.loadEventEnd) : loadedAt,
     }).catch(() => {})
+  }
+  // An Amazon page the reader couldn't read: where it might keep the name
+  const layout = () => {
+    const say = (el) => (el.tagName + (el.id ? '#' + el.id : '') + (el.classList[0] ? '.' + el.classList[0] : '') + ': ' + (el.content || el.textContent || '').trim().replace(/\s+/g, ' ')).slice(0, 160)
+    const some = (css, n) => [...document.querySelectorAll(css)].filter(e => (e.content || e.textContent || '').trim()).slice(0, n).map(say)
+    return {
+      heads: some('h1, h2', 6), titled: some('main [id*="title" i], #dp [id*="title" i], #a-page [id*="title" i]', 10),
+      meta: some('meta[property="og:title"], meta[name="title"]', 3), brand: some('[id*="byline" i], [id*="brand" i]', 4),
+      canonical: document.querySelector('link[rel="canonical"]')?.href.slice(0, 200) || null, elements: document.querySelectorAll('*').length,
+    }
   }
   const pageOpenedAt = () => Math.round(performance.timeOrigin + (performance.getEntriesByType('navigation')[0]?.activationStart || 0))
 

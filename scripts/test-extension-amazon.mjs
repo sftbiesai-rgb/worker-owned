@@ -25,7 +25,7 @@ const PAGES = [
   ['Braiding Sweetgrass: Indigenous Wisdom, Scientific Knowledge and the Teachings of Plants', 'Robin Wall Kimmerer', 'green', /sweetgrass/i],
   ['Lessons in Chemistry: A Novel', 'Bonnie Garmus', 'orange', /garmus/i],
   ['Fourth Wing (Standard Edition) (The Empyrean, 1)', 'Rebecca Yarros', 'green', /yarros\/fourth wing/i],
-  ["Carhartt Men's Loose Fit Heavyweight Short-Sleeve Pocket T-Shirt", 'Carhartt', 'not green'],
+  ["Carhartt Men's Loose Fit Heavyweight Short-Sleeve Pocket T-Shirt", 'Carhartt', 'orange', /men's.*carhartt|carhartt men/i],
   ['LEGO Botanicals Orchid 10311 Artificial', '', 'green', /10311/],
   ['LEGO Botanicals Succulents 10309', '', 'green', /10309/],
   ['CATAN Board Game - Embark on a Journey of Discovery and Trade! Civilization Building Strategy Game, Family Game for Kids & Adults, Ages 10+, 3-4 Players, 60-90 Minute Playtime, Made by CATAN Studio', 'CATAN', 'green', /^catan\b/i],
@@ -36,6 +36,14 @@ const PAGES = [
   ['DEWALT 20V MAX* Cordless Drill/Driver Kit with Screwdriver/Drill Bit Set, 100-Piece (DCD771C2 & DWA2FTS100)', 'DEWALT', 'not green'],
   ['Hoka Mens Clifton 9', '', 'orange', /clifton/i],
   ["Darn Tough Vermont Men's Light Hiker Micro Crew Lightweight Hiking Socks", '', 'green', /darn tough men's light hiker micro crew/i],
+  ["Darn Tough Men's Hiker Micro Crew Midweight Cushion Hiking Socks", '', 'orange', /darn tough/i],
+  ['Hydro Flask Water Bottle - Insulated Stainless Steel - Wide Mouth Chug Lid, Non Spill, Leakproof in 40 Oz Tonal Birch Gray', 'Hydro Flask', 'any', /hydro flask.*bottle.*40/i],
+  ['Crocs Unisex Adult Classic Clog', '', 'green', /^crocs classic clogs$/i],
+  ['CeraVe Moisturizing Cream, Face & Body Moisturizer for Dry Skin, 19oz', 'CeraVe', 'green', /cerave/i],
+  ['The Women: A Novel', 'Kristin Hannah', 'green', /the women/i],
+  ['Starbucks Ground Coffee French Roast, 18 oz Bag', 'Starbucks', 'orange', /coffee/i],
+  ['Anker Power Bank, 20,000mAh Portable Charger with 22.5W Max Fast Charging, 2 USB-A, 1 USB-C for iPhone 16/15/14/13/12 Series', 'Anker', 'orange', /power bank/i],
+  ['Instant Pot Duo 6 Qt 7-in-1 Electric Pressure Cooker, Stainless Steel', 'Instant Pot', 'quiet'],
   ['Amazon Echo Dot (5th gen), Vibrant sounding speaker, Great for bedrooms, dining rooms and offices, Designed for Alexa+, Charcoal', 'Amazon', 'quiet'],
   ['Yankee Candle Soft Blanket Scented, Classic 22oz Large Jar Single Wick Candle, Over 110 Hours of Burn Time', '', 'orange', /candle/i],
 ]
@@ -47,7 +55,7 @@ const results = await Promise.all(PAGES.map(async ([title, brand]) => findMatche
 let bad = 0
 for (const [i, [title, , want, words]] of PAGES.entries()) {
   const m = results[i], got = outcome(m)
-  const ok = (want === 'not green' ? got !== 'green' : got === want) && (!words || words.test(m.matches[0]?.title || ''))
+  const ok = (want === 'any' ? got !== 'quiet' : want === 'not green' ? got !== 'green' : got === want) && (!words || words.test(m.matches[0]?.title || ''))
   if (!ok) bad++
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${got.padEnd(6)} ${title.slice(0, 60)}${ok ? '' : ` (wanted ${want})`}`)
   for (const r of m.matches) console.log(`       $${r.price} ${r.title.slice(0, 80)} @${r.store_name}`)

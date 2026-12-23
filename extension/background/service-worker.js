@@ -469,7 +469,7 @@ async function logSelfCheck(tabId, c, pageUrl) {
     title: c.now?.title || last?.title || c.page, brand: c.now?.brand || null,
     readings: c.sent.map(s => ({ title: s.title, brand: s.brand, at: after(s.at) })),
     at: { dots: after(m.dots), result: after(m.result), parsed: after(c.parsedAt), loaded: after(c.loadedAt) },
-    background: c.hidden,
+    background: c.hidden, ...(c.layout && { layout: c.layout }),
   }, pageUrl)
 }
 
