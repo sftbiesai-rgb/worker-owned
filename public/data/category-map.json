@@ -1146,7 +1146,7 @@
     },
     {
       "match": "\\bcandles?\\b",
-      "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b",
+      "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|(?<!single |double |triple |\\d )wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b",
       "query": "candle",
       "cat": "Home Goods & Services",
       "keep": [
@@ -1251,5 +1251,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "f499d2f74a99"
+  "version": "531cab7b1fde"
 }

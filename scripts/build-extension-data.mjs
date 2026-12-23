@@ -321,7 +321,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\bcandles?\\b',
-    exclude: '\\b(holders?|warmers?|lighters?|snuffers?|wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b',
+    exclude: '\\b(holders?|warmers?|lighters?|snuffers?|(?<!single |double |triple |\\d )wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b',
     query: 'candle',
     cat: 'Home Goods & Services',
     keep: ['beeswax', 'soy', 'unscented', 'taper', 'pillar', 'lavender', 'pine', 'vanilla', 'balsam'],

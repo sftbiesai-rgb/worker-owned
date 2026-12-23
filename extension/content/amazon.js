@@ -25,9 +25,12 @@ globalThis.__woAmazon = {
     let brand = [...document.querySelectorAll('#bylineInfo .author a.a-link-normal')]
       .map(a => a.textContent.trim()).filter(Boolean).slice(0, 2).join(' ')
     if (!brand) {
-      const byline = document.getElementById('bylineInfo')
-      brand = byline ? byline.textContent.trim()
-        .replace(/^Visit the\s+/i, '').replace(/\s+Store$/i, '').replace(/^Brand:\s*/i, '') : ''
+      // The byline, or the "Brand" row of the details table when there's none
+      const el = [document.getElementById('bylineInfo'), document.querySelector('tr.po-brand td:last-child')]
+        .find(e => e && e.textContent.trim())
+      brand = el ? el.textContent.trim().replace(/\s+/g, ' ')
+        .replace(/^(Visit the|Shop( the)?)\s+/i, '').replace(/\s+Store$/i, '').replace(/^Brand:\s*/i, '')
+        .replace(/^See more\s+(.+?)\s+products$/i, '$1') : ''
     }
 
     const crumbs = document.querySelectorAll('#wayfinding-breadcrumbs_container a')

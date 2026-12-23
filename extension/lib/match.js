@@ -123,7 +123,8 @@ export function cleanTitle(title, brand) {
   const seg = segs[i]
   // "Taylor Swift - Folklore - Vinyl": a short first part followed by another
   // is usually artist + title, so keep both
-  if (seg && i === 0 && segs.length > 1 && tokens(seg).length <= 3 && /\s[-–—|]\s/.test(t)) t = seg + ' ' + segs[1]
+  // ("CATAN Board Game - Embark on a Journey" is a name and a slogan)
+  if (seg && i === 0 && segs.length > 1 && tokens(seg).length <= 3 && /\s[-–—|]\s/.test(t) && formatOf(seg) !== 'tabletop') t = seg + ' ' + segs[1]
   else if (seg && tokens(seg).length >= 2) t = seg
   return t
 }
@@ -234,6 +235,10 @@ export function itemQueries(product) {
   const model = rest.find(w => !GENERIC.has(w))
   const out = [...new Set(qs)].slice(0, 6)
   if (brand.length && model && !out.includes([...brand, model].join(' '))) out.push([...brand, model].join(' '))
+  // Brand, thing and size ("lodge skillet 10.25"), for things sold in many sizes
+  const inches = sizesOf(product.title).find(([, u]) => u === 'i')
+  const thing = headWord(cleanTitle(product.title, product.brand), new Set(core), null)
+  if (brand.length && inches && thing && !brand.includes(thing)) out.splice(1, 0, [...brand, thing, inches[0]].join(' '))
   return out
 }
 
@@ -245,6 +250,7 @@ const GENERIC = new Set(`game board card puzzle toy shoe sneaker boot sandal shi
   series volume vol part record album soundtrack movie film season complete player
   running hiking walking training indoor outdoor sleeve long fit regular pocket
   crew fleece sweater hoodie dress top cotton wool organic natural`.split(/\s+/).filter(Boolean).map(stem))
+const WORN = new Set('shoe sneaker boot sandal jacket'.split(' '))
 const weight = (w) => (GENERIC.has(w) || DESCRIPTOR.has(w) ? 0.3 : 1)
 const sumWeights = (ws) => [...ws].reduce((s, w) => s + weight(w), 0)
 
@@ -274,6 +280,7 @@ export function scoreResult(product, result) {
   const counted = [...got].filter(w => want.has(w) || !audio || !FORMAT_WORD.test(w))
   const precision = sumWeights(hit) / (sumWeights(new Set(counted)) || 1)
   let score = 0.7 * recall + 0.3 * precision
+  const bare = result.site_section === 'Books' && normalize(result.title) === normalize(product.title)
   if (extraBrand.length) {
     const resultWords = new Set(tokens([result.title, ...(result.tags || [])].join(' ')))
     const brandHits = extraBrand.filter(w => resultWords.has(w)).length
@@ -282,7 +289,9 @@ export function scoreResult(product, result) {
     // things; without the author or artist they can't be a strong match.
     // (Games and movies list the publisher or studio, which stores leave out)
     const pfmt = formatOf(product.title)
-    if (!brandHits && sumWeights(want) <= 3 && !PUBLISHED.has(pfmt)) score = Math.min(score, STRONG - 0.05)
+    // A shop that lists just "Dune", with no author, is probably that book:
+    // a near match
+    if (!brandHits && sumWeights(want) <= 3 && !PUBLISHED.has(pfmt)) score = Math.min(score, bare ? STRONG + 0.02 : STRONG - 0.05)
   }
   // Short titles need a tight match on the result's main part: "Dune" isn't
   // "Children of Dune"
@@ -323,7 +332,11 @@ export function scoreResult(product, result) {
   // A different main noun also keeps it out of the popup (Orange Cream soda
   // isn't Deodorant Cream)
   const head = headWord(result.title, want, formatOf(product.title))
-  if (head && !hasWord(itemWords(product, want), head)) score = Math.min(score * 0.6, STRONG - 0.05)
+  // ...unless both give the same set number (LEGO 10311), or the product's
+  // title never says what it is ("Hoka Mens Clifton 9") and the brand is right
+  const unsaid = WORN.has(head) && !hasWord(itemWords(product, want), head) && ![...productAll].some(w => GENERIC.has(w)) && hasBrand(product, result)
+  if (unsaid) score = Math.min(score, STRONG + 0.02)
+  if (head && !sameCode(product, result) && !unsaid && !hasWord(itemWords(product, want), head)) score = Math.min(score * 0.6, STRONG - 0.05)
   // Different media format (the movie vs. its soundtrack or a toy)
   const pf = formatOf(product.title)
   const rf = formatOf([result.title, ...(result.tags || [])].join(' '))
@@ -347,11 +360,22 @@ export function scoreResult(product, result) {
   const other = otherModel(product, result)
   if (other) score = Math.min(score, STRONG + (other === 'first' ? 0.02 : 0.05))
   if (otherBook(product, result)) score = Math.min(score, STRONG - 0.05)
+  // Another size, or the large print edition: near at best, after the right one
+  if (otherSize(product, result) || largePrint(product, result)) score = Math.min(score, STRONG + 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
-  if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
+  if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !bare && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   return Math.min(1, score)
 }
+
+// The same set or model number in both titles ("LEGO ... 10311")
+function sameCode(product, result) {
+  const codes = (s) => normalize(s).split(' ').filter(w => /^\d{5,6}$/.test(w))
+  const theirs = new Set(codes(result.title))
+  return codes(product.title).some(c => theirs.has(c))
+}
+
+const largePrint = (product, result) => / large print /.test(' ' + normalize(result.title) + ' ') && !/ large print /.test(' ' + normalize(product.title) + ' ')
 
 // Who a title says it's for
 const CHILD = / (kids?|child|childrens?|youth|boys?|girls?|toddlers?|baby|babies|infants?|newborns?) /
@@ -405,11 +429,15 @@ function otherBook(product, result) {
 }
 
 // A cooler, pack or tent in another size is a near match, not the same item
-const SIZE = /(\d+(?:\.\d+)?)[ -]*(qt|quarts?|gal|gallons?|persons?|l|liters?)\b/i
+const SIZE = /(\d+(?:\.\d+)?)[ -]*(?:(qt|quarts?|gal|gallons?|persons?|l|liters?|inch|inches|in)\b|(["”″˝]))/gi
+const sizesOf = (s) => [...String(s || '').matchAll(SIZE)].map(m => [Number(m[1]), m[3] ? 'i' : m[2][0].toLowerCase()])
 function otherSize(product, result) {
-  const read = (s) => { const m = String(s || '').match(SIZE); return m && [Number(m[1]), m[2][0].toLowerCase()] }
-  const a = read(product.title), b = read(result.title)
-  return !!(a && b && a[1] === b[1] && a[0] !== b[0])
+  const a = sizesOf(product.title), b = sizesOf(result.title)
+  // The page gives inches and the listing doesn't say: can't be sure
+  if (a.some(([, u]) => u === 'i') && !b.length) return true
+  // Same unit in both, and no size in common
+  const shared = a.filter(([, u]) => b.some(([, v]) => u === v))
+  return shared.length > 0 && !shared.some(([n, u]) => b.some(([m, v]) => u === v && n === m))
 }
 
 // Things a product can only be one of. The first group's cap keeps it out
@@ -545,12 +573,28 @@ export function searchUrl(q, cat, source = SOURCES.worker) {
   return `${source.site}/?q=${encodeURIComponent(q)}` + (cat ? `&cat=${encodeURIComponent(cat)}` : '')
 }
 
+// Brands of more than one word, for titles that come without a brand
+const LONG_BRANDS = ['darn tough', 'the north face', 'new balance', 'under armour', 'hydro flask',
+  'yankee candle', 'burt bees', 'red wing', 'la sportiva', 'black diamond', 'sea to summit', 'big agnes', 'outdoor research',
+  'mountain hardwear', 'dr martens', 'dr bronner', 'klean kanteen', 'le creuset', 'instant pot', 'melissa doug', 'fisher price',
+  'hot wheels', 'ray ban', 'life is good', 'eagles nest outfitters']
+
 // Runs the whole match against a search function (q) => results[].
 // Returns { kind: 'swap'|'near'|'item'|'none', strong, query, matches[] (up to
 // three to show), more (are there others), openUrl (the search behind "More
 // options"), label }
 // source: which kind of shop is searched (SOURCES.worker unless given)
 export async function findMatches(product, swapTypes, search, source = SOURCES.worker) {
+  // The company's full name, which shops leave off
+  if (/^darn tough vermont\b/i.test(product.title)) product = { ...product, title: product.title.replace(/ vermont/i, '') }
+  // Amazon doesn't always name the brand, but its titles nearly always start
+  // with it ("LEGO Botanicals...", "Darn Tough Vermont Men's...")
+  if (!product.brand && /(^|\.)amazon(\.|$)/.test(product.site || '') && !formatOf(product.title)) {
+    const first = tokens(product.title)[0]
+    const long = LONG_BRANDS.find(b => normalize(product.title).startsWith(b + ' '))
+    if (long) product = { ...product, brand: long }
+    else if (first && !GENERIC.has(first) && !DESCRIPTOR.has(first) && !NUMBER.test(first)) product = { ...product, brand: first }
+  }
   const swap = detectSwap(product, swapTypes)
   if (!swap) return findItem(product, search, source)
   // Branded swap items (Carhartt tee, Darn Tough socks): the same item from a
@@ -725,7 +769,7 @@ async function findItem(product, search, source = SOURCES.worker) {
   for (; k < qs.length; k++) {
     add(await searches[k], true, qs[k])
     // The wrong model or the kids' version: keep looking for the right one
-    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best)) break
+    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !largePrint(product, best)) break
   }
   // The broader searches may know other shops with the same item. They were
   // started together, so give them a moment, but don't hold up the answer
@@ -753,7 +797,7 @@ async function findItem(product, search, source = SOURCES.worker) {
     const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
-      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || largePrint(product, r) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }

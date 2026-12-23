@@ -316,6 +316,7 @@
         lastSent = sigOf(product)
         lastTitle = product.title
         send(product, true)
+        sent.push({ title: product.title, brand: product.brand || '', at: Date.now() })
       } else if (reading) {
         // Still loading: answer once the page has been read
         waiting.push(sendResponse)
