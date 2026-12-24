@@ -1,10 +1,12 @@
 // Builds the product search index off the main thread (several seconds on
 // ~200K products) and answers queries with result ids, so the page never freezes.
-import { buildProductIndex, searchProducts, hydrateSearchData } from './search'
+import { buildProductIndex, hydrateSearchData } from './search'
+import { buildStoreNames, searchWithStores } from './storeSearch'
 import { dataUrl } from './dataUrl'
 
 let products = null
 let index = null
+let storeNames = null
 
 self.onmessage = async ({ data: msg }) => {
   if (msg.type === 'load') {
@@ -15,12 +17,13 @@ self.onmessage = async ({ data: msg }) => {
       self.postMessage({ type: 'data', buf: copy }, [copy])
       products = hydrateSearchData(JSON.parse(new TextDecoder().decode(buf)))
       index = buildProductIndex(products)
+      storeNames = buildStoreNames(products, msg.companies)
       self.postMessage({ type: 'ready' })
     } catch (err) {
       self.postMessage({ type: 'error', message: String(err) })
     }
   } else if (msg.type === 'search') {
-    const ids = index ? searchProducts(msg.query, products, index).map(p => p.id) : []
-    self.postMessage({ type: 'results', query: msg.query, ids })
+    const { results, stores } = storeNames ? searchWithStores(msg.query, products, index, storeNames) : { results: [], stores: [] }
+    self.postMessage({ type: 'results', query: msg.query, ids: results.map(p => p.id), stores: stores.map(s => s.name) })
   }
 }

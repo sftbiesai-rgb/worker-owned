@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ArrowUpDown, ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { SECTIONS } from '../lib/categories'
 import { searchCompanies, hydrateSearchData } from '../lib/search'
 import marketplaceData from '../data/marketplace.json'
@@ -42,6 +42,28 @@ function SearchProgress() {
       </div>
     </div>
   )
+}
+
+// Shown above the results when the search names a store. Stores with products
+// here open their page on this site, the others open their own website.
+function StoreLink({ store }) {
+  const cls = 'flex items-center gap-3 bg-white rounded-md border border-gray-200 shadow-sm w-full px-4 py-3 mb-3 hover:border-[#003580] transition-colors'
+  const inner = (
+    <>
+      {store.url && <img src={faviconUrl(store.url)} alt="" width="20" height="20" className="shrink-0" />}
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-sm font-semibold text-gray-900">{store.name}</span>
+          <OwnershipBadge type={store.ownership_type} />
+        </span>
+        <span className="block text-xs text-[#003580]">{store.hasPage ? 'See everything from this store' : 'Visit their website'}</span>
+      </span>
+      <ChevronRight size={16} className="text-gray-400 shrink-0" />
+    </>
+  )
+  return store.hasPage
+    ? <Link to={`/store/${slugify(store.name)}`} className={cls}>{inner}</Link>
+    : <a href={store.url} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
 }
 
 function pickFeatured(items) {
@@ -134,12 +156,12 @@ function MarketplaceIndexPage() {
       } else if (msg.type === 'ready') {
         setIndexReady(true)
       } else if (msg.type === 'results') {
-        setSearchResult({ query: msg.query, ids: msg.ids })
+        setSearchResult({ query: msg.query, ids: msg.ids, stores: msg.stores })
       } else if (msg.type === 'error') {
         setSearchFailed(true)
       }
     }
-    worker.postMessage({ type: 'load' })
+    worker.postMessage({ type: 'load', companies: marketplaceData.map(c => c.name) })
     workerRef.current = worker
   }, [])
 
@@ -208,7 +230,7 @@ function MarketplaceIndexPage() {
       .then(data => {
         if (cancelled) return
         setCatalog(data.catalog)
-        setSearchResult({ query: data.query, items: data.results, total: data.total })
+        setSearchResult({ query: data.query, items: data.results, total: data.total, stores: data.stores })
       })
       .catch(() => { if (!cancelled) startSearchWorker() })
     return () => { cancelled = true }
@@ -217,10 +239,14 @@ function MarketplaceIndexPage() {
   const allCompanies = useMemo(() => dedupeByUrl(marketplaceData), [])
   const scrapedStores = useMemo(() => new Set(catalog ? catalog.stores : products.map(p => p.store_name)), [catalog, products])
   const companyResults = useMemo(() =>
-    searchCompanies(query, allCompanies).filter(c => !scrapedStores.has(c.name)),
-    [query, allCompanies, scrapedStores])
+    searchCompanies(query, allCompanies).filter(c => !scrapedStores.has(c.name) && !searchResult?.stores?.includes(c.name)),
+    [query, allCompanies, scrapedStores, searchResult])
   // Ignore a late reply for an earlier query
   const resultIds = searchResult?.query === query ? searchResult : null
+  const namedStores = useMemo(() => (resultIds?.stores || []).flatMap(name => {
+    const c = marketplaceData.find(m => m.name === name)
+    return c ? [{ ...c, hasPage: scrapedStores.has(name) }] : []
+  }), [resultIds, scrapedStores])
   const results = useMemo(() => {
     if (!resultIds) return []
     if (resultIds.items) return resultIds.items
@@ -331,10 +357,12 @@ function MarketplaceIndexPage() {
             <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
               <SearchProgress />
             </div>
-          ) : results.length === 0 && companyResults.length === 0 ? (
+          ) : results.length === 0 && (companyResults.length === 0 || namedStores.length > 0) ? (
+            <div>
+            {namedStores.map(s => <StoreLink key={s.name} store={s} />)}
             <div className="bg-white rounded-md border border-gray-200 shadow-sm w-full px-6 py-5">
               <div className="text-center py-4">
-                <p className="text-sm text-gray-500 mb-4">No results for "{query}"</p>
+                <p className="text-sm text-gray-500 mb-4">{namedStores.length > 0 ? 'We don\u2019t have their products listed here yet.' : `No results for "${query}"`}</p>
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Browse by category</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {SECTIONS.map(cat => (
@@ -348,6 +376,7 @@ function MarketplaceIndexPage() {
                   ))}
                 </div>
               </div>
+            </div>
             </div>
           ) : (
             <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
@@ -365,6 +394,7 @@ function MarketplaceIndexPage() {
                 onClear={handleClearFilters}
               />
               <div className="flex-1 min-w-0">
+                {namedStores.map(s => <StoreLink key={s.name} store={s} />)}
                 {/* Inline refine bar - always visible */}
                 <div className="bg-white rounded-2xl border border-[#003580]/40 shadow-sm w-full px-4 py-3 mb-3 flex items-center gap-2">
                   <SlidersHorizontal size={14} className="text-gray-400 shrink-0" />

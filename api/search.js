@@ -5,6 +5,7 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { searchProducts, loadProductIndex, hydrateSearchData } from '../src/lib/search.js'
+import { buildStoreNames, searchWithStores } from '../src/lib/storeSearch.js'
 import { deserializeProductIndex } from '../src/lib/searchSnapshot.js'
 
 // Very broad queries ("shirt") can match tens of thousands of items; the page
@@ -24,7 +25,9 @@ function load() {
   }
   const stores = [...new Set(products.map(p => p.store_name))]
   const storeCount = new Set(products.map(p => p.store_url)).size
-  state = { products, index, catalog: { count: products.length, storeCount, stores } }
+  const companies = JSON.parse(readFileSync(join(process.cwd(), 'src/data/marketplace.json'), 'utf8')).map(c => c.name)
+  const storeNames = buildStoreNames(products, companies)
+  state = { products, index, storeNames, catalog: { count: products.length, storeCount, stores } }
   return state
 }
 
@@ -33,7 +36,7 @@ function load() {
 load()
 
 export default function handler(req, res) {
-  const { products, index, catalog } = load()
+  const { products, index, storeNames, catalog } = load()
 
   // The page pings this when someone focuses the search box, so a cold
   // instance loads before the real query arrives. Never cache it.
@@ -43,13 +46,14 @@ export default function handler(req, res) {
   }
 
   const query = String(req.query.q || '').slice(0, 200)
-  const all = searchProducts(query, products, index)
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400')
   // The browser extension asks for a handful of results (?limit=20) and
   // doesn't need the catalog summary.
   const limit = parseInt(req.query.limit, 10)
   if (limit > 0) {
+    const all = searchProducts(query, products, index)
     return res.status(200).json({ query, total: all.length, results: all.slice(0, Math.min(limit, 50)) })
   }
-  res.status(200).json({ query, total: all.length, results: all.slice(0, MAX_RESULTS), catalog })
+  const { results, stores } = searchWithStores(query, products, index, storeNames)
+  res.status(200).json({ query, total: results.length, results: results.slice(0, MAX_RESULTS), stores: stores.map(s => s.name), catalog })
 }
