@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/sols1176.bsky.social/post/3n5dwipehqk2k',
+    text: "that's exactly why i made the site @cooperatives.bsky.social linked! if you know an employee-owned business that's missing, tell me and i'll look into adding it",
+  },
+  {
     url: 'https://bsky.app/profile/julietacamp.bsky.social/post/3n56i3iyyyk2r',
     text: "good timing! workerowned.info is an amazon-like search, but it only shows stuff sold or made by worker-owned companies. links go straight to their sites, no login, no fees",
   },
