@@ -473,3 +473,12 @@ export function browseOrder(category, products) {
   })
 }
 
+// Title and description of a category page like /music/vinyl. Used by the page
+// and by scripts/prerender.mjs, so search engines and visitors get the same.
+export function subcategoryMeta(section, sub) {
+  return {
+    title: `${sub.label} — Worker Owned ${section.label} | Worker Owned Marketplace`,
+    description: `Shop ${section.label}: ${sub.label}. From worker cooperatives and employee-owned companies, all in one place.`,
+    canonical: `https://www.workerowned.info/${section.slug}/${sub.slug}`,
+  }
+}

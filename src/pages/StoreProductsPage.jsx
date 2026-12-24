@@ -83,7 +83,9 @@ function StoreProductsPage() {
     if (!entry) return
     const label = sectionLabel || section
     document.title = `${entry.name} — ${label} | Worker Owned Marketplace`
-  }, [entry, sectionLabel, section])
+    // Search engines should show the store's main page, not each small section
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://www.workerowned.info/store/${store}`)
+  }, [entry, store, sectionLabel, section])
 
   if (!entry) return <Navigate to="/" replace />
   if (notFound) return <Navigate to={`/store/${store}`} replace />

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import marketplaceData from '../data/marketplace.json'
 import { slugify, faviconUrl, dedupeByUrl, interleaveByStore, storeKey } from '../lib/utils'
-import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, stockTiers, isApparelUnmatched } from '../lib/categories'
+import { SECTIONS, SUBCATEGORIES, FILTERS, GENDER_FILTERS, GENDER_FILTER_CATEGORIES, productInSubcategory, productMatchesGender, apparelBrowseOrder, browseOrder, stockTiers, isApparelUnmatched, subcategoryMeta } from '../lib/categories'
 import { filterPlaceholder } from '../lib/filterExamples'
 import OwnershipBadge from '../components/OwnershipBadge'
 import CategoryTabs from '../components/CategoryTabs'
@@ -80,13 +80,9 @@ function MarketplacePage() {
 
   useEffect(() => {
     if (!section) return
-    const title = activeSub
-      ? `${activeSub.label} — ${section.label} | Worker Owned Marketplace`
-      : section.title
-    const desc = activeSub
-      ? `Browse ${activeSub.label.toLowerCase()} from worker owned businesses. Shop cooperatively made products.`
-      : section.description
-    const canonical = `https://www.workerowned.info/${section.slug}${activeSub ? '/' + activeSub.slug : ''}`
+    const { title, description: desc, canonical } = activeSub
+      ? subcategoryMeta(section, activeSub)
+      : { title: section.title, description: section.description, canonical: `https://www.workerowned.info/${section.slug}` }
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', desc)
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical)

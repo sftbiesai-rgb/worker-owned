@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { SECTIONS, hasPopularPicks } from '../src/lib/categories.js'
+import { SECTIONS, SUBCATEGORIES, hasPopularPicks, subcategoryMeta } from '../src/lib/categories.js'
 import { PICK_GROUPS, picksTitle } from '../src/lib/picks.js'
 import { brandTitle, brandDescription, BRANDS_TITLE, BRANDS_DESCRIPTION } from '../src/lib/brands.js'
 
@@ -269,35 +269,41 @@ const routes = [
   },
 ]
 
-// Subcategory routes
-const subcategoryRoutes = [
-  { cat: 'apparel', sub: 'shoes', label: 'Shoes & Footwear', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'shirts', label: 'Shirts & Tops', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'pants', label: 'Pants & Bottoms', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'accessories', label: 'Hats & Accessories', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'outerwear', label: 'Jackets & Outerwear', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'dresses', label: 'Dresses & Skirts', parent: 'Apparel' },
-  { cat: 'apparel', sub: 'swim-sleep', label: 'Swim, Sleep & Underwear', parent: 'Apparel' },
-  { cat: 'home-goods', sub: 'jewelry', label: 'Jewelry', parent: 'Home Goods' },
-  { cat: 'home-goods', sub: 'art', label: 'Art & Prints', parent: 'Home Goods' },
-  { cat: 'home-goods', sub: 'woodworking', label: 'Woodworking', parent: 'Home Goods' },
-  { cat: 'home-goods', sub: 'ceramics', label: 'Ceramics & Pottery', parent: 'Home Goods' },
-  { cat: 'home-goods', sub: 'decor', label: 'Candles & Decor', parent: 'Home Goods' },
-  { cat: 'home-goods', sub: 'paper', label: 'Paper Goods', parent: 'Home Goods' },
-  { cat: 'food-pantry', sub: 'seeds', label: 'Seeds & Garden', parent: 'Food & Drink' },
-  { cat: 'food-pantry', sub: 'cheese', label: 'Cheese & Dairy', parent: 'Food & Drink' },
-  { cat: 'food-pantry', sub: 'meat', label: 'Meat & Butcher', parent: 'Food & Drink' },
-  { cat: 'food-pantry', sub: 'chocolate', label: 'Chocolate & Sweets', parent: 'Food & Drink' },
-  { cat: 'food-pantry', sub: 'pantry', label: 'Pantry Staples', parent: 'Food & Drink' },
-  { cat: 'food-pantry', sub: 'beer', label: 'Beer', parent: 'Food & Drink' },
-].map(s => ({
-  url: `/${s.cat}/${s.sub}`,
-  title: `${s.label} — Worker Owned ${s.parent} | Worker Owned Marketplace`,
-  description: `Browse ${s.label.toLowerCase()} from worker owned businesses. Shop cooperatively made products.`,
-  canonical: `https://www.workerowned.info/${s.cat}/${s.sub}`,
-}))
-
+// Subcategory routes: every subcategory in src/lib/categories.js. Any page
+// missing here is served the homepage's HTML, and search engines take it for a
+// copy of the homepage. Nearly empty ones are built but left out of the sitemap.
+const MIN_LISTED = 8
+const subcategoryRoutes = SECTIONS.flatMap(section => {
+  const index = JSON.parse(readFileSync(resolve(root, `public/data/browse/${section.slug}.json`), 'utf-8'))
+  return (SUBCATEGORIES[section.slug] || []).map(sub => ({
+    url: `/${section.slug}/${sub.slug}`,
+    ...subcategoryMeta(section, sub),
+    unlisted: (index.subs?.[sub.slug]?.total || 0) < MIN_LISTED,
+  }))
+})
 routes.push(...subcategoryRoutes)
+
+routes.push(
+  {
+    url: '/faq',
+    title: 'FAQ | Worker Owned',
+    description: 'Frequently asked questions about Worker Owned, a searchable marketplace for worker and employee owned businesses.',
+    canonical: 'https://www.workerowned.info/faq',
+  },
+  {
+    url: '/contact',
+    title: 'Contact | Worker Owned',
+    description: 'Get in touch with Worker Owned. General inquiries, de-listing requests, and feedback.',
+    canonical: 'https://www.workerowned.info/contact',
+  },
+  {
+    url: '/privacy',
+    title: 'Privacy | Worker Owned',
+    description: 'What workerowned.info and the Worker Owned browser extension send and keep, and how to turn it off.',
+    canonical: 'https://www.workerowned.info/privacy',
+    unlisted: true,
+  },
+)
 
 // Popular picks pages (titles match src/pages/PopularPicksPage.jsx)
 routes.push(...SECTIONS.filter(s => hasPopularPicks(s.slug)).map(s => ({
@@ -336,6 +342,16 @@ const storeRoutes = allStores.map(s => {
 })
 
 routes.push(...storeRoutes)
+
+// Sections inside a store (/store/x/shirts) point search engines to the store's
+// main page. Many are small, so they are not pages of their own in search.
+for (const store of storeRoutes) {
+  const f = resolve(root, `public/data${store.url.replace('/store/', '/stores/')}.json`)
+  if (!existsSync(f)) continue
+  for (const s of JSON.parse(readFileSync(f, 'utf-8')).sectionIndex || []) {
+    routes.push({ ...store, url: `${store.url}/${s.slug}`, title: store.title.replace(' — ', ` — ${s.label} — `), unlisted: true })
+  }
+}
 
 // Brand pages carry their products in the HTML (pageData), so search engines see them
 const brandIndex = JSON.parse(readFileSync(resolve(root, 'public/data/brands/index.json'), 'utf-8'))
@@ -438,7 +454,7 @@ for (const route of routes) {
 }
 
 // Sitemap = every prerendered page, so new pages are listed without hand edits
-const sitemapUrls = [...new Set(routes.map(r => r.canonical).filter(Boolean))]
+const sitemapUrls = [...new Set(routes.filter(r => !r.unlisted).map(r => r.canonical).filter(Boolean))]
 writeFileSync(resolve(root, 'dist/sitemap.txt'), sitemapUrls.join('\n') + '\n')
 writeFileSync(resolve(root, 'dist/sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + sitemapUrls.map(u => `  <url><loc>${escMeta(u)}</loc></url>`).join('\n') + '\n</urlset>\n')

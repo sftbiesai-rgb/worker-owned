@@ -17,8 +17,12 @@ function ContactPage() {
   const [formName, setFormName] = useState('')
   const [formEmail, setFormEmail] = useState('')
   const [formMessage, setFormMessage] = useState('')
-  const [captchaA] = useState(Math.floor(Math.random() * 10) + 3)
-  const [captchaB] = useState(Math.floor(Math.random() * 10) + 1)
+  // Picked after load: this page is prerendered, and random numbers in the
+  // first render would not match the HTML
+  const [[captchaA, captchaB], setCaptcha] = useState([3, 1])
+  useEffect(() => {
+    setCaptcha([Math.floor(Math.random() * 10) + 3, Math.floor(Math.random() * 10) + 1])
+  }, [])
   const [captchaAnswer, setCaptchaAnswer] = useState('')
   const [honeypot, setHoneypot] = useState('')
   const [submitted, setSubmitted] = useState(false)
