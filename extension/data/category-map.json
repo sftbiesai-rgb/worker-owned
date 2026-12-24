@@ -45,8 +45,8 @@
   "sections": {
     "coffee-tea": {
       "label": "Coffee & Tea",
-      "count": 919,
-      "storeCount": 18,
+      "count": 860,
+      "storeCount": 17,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -77,8 +77,8 @@
     },
     "home-goods": {
       "label": "Home Goods & Services",
-      "count": 23250,
-      "storeCount": 44,
+      "count": 23247,
+      "storeCount": 43,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -109,8 +109,8 @@
     },
     "apparel": {
       "label": "Apparel",
-      "count": 54769,
-      "storeCount": 48,
+      "count": 54761,
+      "storeCount": 47,
       "stores": [
         {
           "name": "Scheels All Sports",
@@ -1253,5 +1253,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "ece43262b1a9"
+  "version": "87973e14de4e"
 }

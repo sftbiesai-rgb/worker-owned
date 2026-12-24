@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/store/gimme-coffee", "destination": "/store/gimme-coffee-cooperative", "permanent": true },
     {
       "source": "/marketplace/store/:path*",
       "destination": "/store/:path*",

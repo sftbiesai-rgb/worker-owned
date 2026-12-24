@@ -249,6 +249,15 @@ for (const p of products) {
 }
 if (normalized > 0) console.log(`Normalized ${normalized} product titles`)
 
+// Stores collected under a second name: use the directory's name, or their
+// products show twice and link to a store page that doesn't exist.
+const STORE_ALIASES = {
+  'Gimme! Coffee': { store_name: 'Gimme Coffee Cooperative', store_url: 'https://gimmecoffee.com' },
+}
+for (const p of products) {
+  if (STORE_ALIASES[p.store_name]) Object.assign(p, STORE_ALIASES[p.store_name])
+}
+
 // A few feeds (Eileen Fisher) come without product ids; give them a stable
 // one from the store and URL so lists, keys and store pages can tell them apart.
 let idsAdded = 0
@@ -341,7 +350,7 @@ for (const p of products) {
 if (collectiblesMoved > 0) console.log(`Moved ${collectiblesMoved} fan collectibles to Home Goods`)
 
 // Coffee roasters whose whole catalog was filed under Food.
-const COFFEE_STORES = new Set(['Gimme! Coffee', 'Just Us! Coffee Roasters'])
+const COFFEE_STORES = new Set(['Gimme Coffee Cooperative', 'Just Us! Coffee Roasters'])
 let coffeeMoved = 0
 for (const p of products) {
   if (COFFEE_STORES.has(p.store_name) && p.site_section === 'Food & Drink') {
