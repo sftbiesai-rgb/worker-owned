@@ -46,6 +46,9 @@ function FAQPage() {
               <p className="mt-2">
                 We do not include consumer cooperatives (like REI), investor-owned companies, or businesses where employee ownership is token or nominal.
               </p>
+              <p className="mt-2">
+                We also don't list very small businesses owned by one to three people, even when the owners do all the work. At that size there usually isn't a formal structure for sharing ownership with everyone who contributes, which is what we look for. If your business grows and brings in more worker-owners, we'd love to hear from you.
+              </p>
             </section>
 
             <section>
