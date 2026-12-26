@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/verasev.northsky.social/post/3n5gf4rczrs25',
+    text: "Microcosm Publishing in Portland is worker-owned and has Monsieur leather journals, sewn so they lay flat, with a ribbon. there's a navy ruled one for $13.95: https://microcosmpublishing.com/catalog/journals/7607",
+  },
+  {
     url: 'https://bsky.app/profile/sols1176.bsky.social/post/3n5dwipehqk2k',
     text: "that's exactly why i made the site @cooperatives.bsky.social linked! if you know an employee-owned business that's missing, tell me and i'll look into adding it",
   },
@@ -377,7 +381,7 @@ function parsePostUrl(url) {
 }
 
 function buildFacets(text) {
-  const urlRegex = /https?:\/\/[^\s,;!?).]+|workerowned\.info[^\s,;!?.)]*/g;
+  const urlRegex = /https?:\/\/[^\s,;!?)]*[^\s,;!?).]|workerowned\.info[^\s,;!?.)]*/g;
   const facets = [];
   let match;
   while ((match = urlRegex.exec(text)) !== null) {
