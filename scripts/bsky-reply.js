@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/andyzahn.bsky.social/post/3n5kktdr2kc2x',
+    text: "a whole family doing it together is great. worker-owned shops are a good one to add for next year too, since the money goes to the people doing the work",
+  },
+  {
     url: 'https://bsky.app/profile/verasev.northsky.social/post/3n5gf4rczrs25',
     text: "Microcosm Publishing in Portland is worker-owned and has Monsieur leather journals, sewn so they lay flat, with a ribbon. there's a navy ruled one for $13.95: https://microcosmpublishing.com/catalog/journals/7607",
   },
