@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/thatdale.bsky.social/post/3n5nrl6wnpk2k',
+    text: "LocalRiver is a great name. we made something close: workerowned.info is an amazon-like search, but it only shows stuff sold or made by worker-owned businesses. it's not by location, but the links go straight to the shops, no login or fees",
+  },
+  {
     url: 'https://bsky.app/profile/andyzahn.bsky.social/post/3n5kktdr2kc2x',
     text: "a whole family doing it together is great. worker-owned shops are a good one to add for next year too, since the money goes to the people doing the work",
   },
