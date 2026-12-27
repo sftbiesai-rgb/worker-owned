@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/danaw.djparticle.com/post/3n5ndk2mkqc2f',
+    text: "for Blu-rays, Zia Records and Bull Moose both ship and they're employee-owned. lots of used ones too, so it can come out pretty cheap",
+  },
+  {
     url: 'https://bsky.app/profile/thatdale.bsky.social/post/3n5nrl6wnpk2k',
     text: "LocalRiver is a great name. we made something close: workerowned.info is an amazon-like search, but it only shows stuff sold or made by worker-owned businesses. it's not by location, but the links go straight to the shops, no login or fees",
   },
