@@ -18,6 +18,7 @@ import time
 import sys
 import re
 import html
+from email import message_from_bytes
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from html.parser import HTMLParser
@@ -142,6 +143,19 @@ def save_draft(entry):
     msg = build_message(entry)
     with imaplib.IMAP4_SSL('imap.gmail.com') as imap:
         imap.login(FROM_EMAIL, load_password())
+        # A "Re:" subject answers their latest email, so keep the draft in that thread.
+        if entry['subject'].lower().startswith('re:'):
+            imap.select('"[Gmail]/All Mail"', readonly=True)
+            _, found = imap.search(None, 'FROM', f'"{entry["to"]}"')
+            if found[0]:
+                _, data = imap.fetch(found[0].split()[-1],
+                                     '(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID REFERENCES)])')
+                head = message_from_bytes(data[0][1])
+                mid = ' '.join((head['Message-ID'] or '').split())
+                refs = ' '.join((head['References'] or '').split())
+                if mid:
+                    msg['In-Reply-To'] = mid
+                    msg['References'] = f'{refs} {mid}'.strip()
         # Replace an earlier draft to the same address, so a redo doesn't pile up.
         imap.select('"[Gmail]/Drafts"')
         _, ids = imap.search(None, 'TO', f'"{entry["to"]}"')
