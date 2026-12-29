@@ -22,6 +22,18 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/kbb2025.bsky.social/post/3n5qraqac622u',
+    text: "for next time, Thrifty White is an employee-owned pharmacy that sells test strips online. they have OneTouch, FreeStyle and Accu-Chek",
+  },
+  {
+    url: 'https://bsky.app/profile/sarkat.bsky.social/post/3n5r3qajtvc26',
+    text: "workerowned.info might help with the Amazon part. it's an amazon-like search, but it only shows stuff sold or made by worker-owned businesses, so that bit of research is already done. links go straight to the shops, no login or fees",
+  },
+  {
+    url: 'https://bsky.app/profile/omivel.bsky.social/post/3n5p7uciz3s2p',
+    text: "what's the business? we keep a directory of worker-owned ones and we're always looking for more to add",
+  },
+  {
     url: 'https://bsky.app/profile/danaw.djparticle.com/post/3n5ndk2mkqc2f',
     text: "for Blu-rays, Zia Records and Bull Moose both ship and they're employee-owned. lots of used ones too, so it can come out pretty cheap",
   },
