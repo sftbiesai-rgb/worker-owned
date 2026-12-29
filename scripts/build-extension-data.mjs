@@ -228,7 +228,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\b(coffee|espresso)\\b',
-    exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo)s?\\b',
+    exclude: '\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?|run)s?\\b',
     query: 'coffee',
     keep: ['decaf', 'espresso', 'cold brew', 'whole bean', 'ground', 'dark roast', 'medium roast', 'light roast', 'french roast', 'organic', 'colombia', 'ethiopia', 'guatemala', 'sumatra', 'peru', 'mexico'],
     // Unroasted beans aren't a swap for a bag of coffee
@@ -261,6 +261,8 @@ const SWAP_TYPES = [
   {
     match: '\\b(t ?shirts?|tees?)\\b',
     exclude: '\\b(golf tees?|tee ball|tee time|graphic novel)\\b',
+    // Shops file these under "Tops + Tees" too
+    other: '\\b(cami(sole)?s?|tanks?|hoodies?|sweatshirts?|sweaters?|cardigans?|pullovers?|jackets?|vests?|blouses?|bodysuits?|dress(es)?|jeans?|pants?|leggings?|shorts?|skirts?|polos?|button ?(up|down)s?|flannels?|bras?|bralettes?)\\b',
     query: 't-shirt',
     keep: ['organic', 'cotton', 'long sleeve', 'women', 'men', 'kids', 'pocket'],
     label: 'T-shirts from worker-owned shops',
@@ -340,7 +342,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b',
-    exclude: '\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b',
+    exclude: '\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp|moon|gel|nails?|polish|manicure|stress|squish\\w*|squeez\\w*|fidget|sensory|toys?|slime|lips?|blush|tint|makeup|cleanser|moisturizer|mask|candles?|belly|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?)\\b',
     query: 'jam',
     cat: 'Food & Drink',
     keep: ['strawberry', 'raspberry', 'blueberry', 'peach', 'apricot', 'grape', 'orange', 'fig', 'cherry', 'blackberry'],

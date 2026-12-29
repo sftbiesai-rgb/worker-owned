@@ -132,17 +132,32 @@
 
   // Review, health and housing sites mark up places and services as products
   // for the stars in Google. What people look up there is their own business.
-  const NOT_SHOPS = /(^|\.)(yelp|tripadvisor|angi|thumbtack|healthgrades|zocdoc|webmd|psychologytoday|care|indeed|glassdoor|zillow|apartments|avvo|trustpilot)\.[a-z.]+$/
+  const NOT_SHOPS = /(^|\.)(yelp|tripadvisor|angi|thumbtack|healthgrades|zocdoc|webmd|psychologytoday|care|indeed|glassdoor|zillow|redfin|realtor|trulia|apartments|airbnb|vrbo|booking|hotels|expedia|opentable|avvo|trustpilot)\.[a-z.]+$/
+  // A doctor's, dentist's or lawyer's own site: its address or its schema.org
+  // type says so
+  const PRACTICE_HOST = /(surgery|surgeons?|surgical|dental|dentists?|dentistry|orthodontics?|clinic|medspa|dermatology|healthcare|hospital|attorneys?|lawfirm|therapist|counseling)\b/i
+  const PRACTICE_TYPE = /"@type"\s*:\s*(\[[^\]]*)?"(https?:\/\/schema\.org\/)?(Physician|Dentist|Hospital|Medical(Clinic|Business|Organization|Procedure|Therapy|Condition|WebPage)|SurgicalProcedure|PlasticSurgery|LegalService|Attorney|LodgingBusiness|Hotel|VacationRental|RealEstateListing|RealEstateAgent)"/
+  const isPractice = () => PRACTICE_HOST.test(location.hostname) ||
+    [...document.querySelectorAll('script[type="application/ld+json"]')].some(s => PRACTICE_TYPE.test(s.textContent))
+  // Not anyone else's business: never read, never logged
+  const isPersonal = () => isPrivate() || NOT_SHOPS.test(location.hostname) || (isPractice() && !sells())
+
+  // A category, search or help page ("/c/tops", "/collections/necklaces")
+  // that some shops mark up like a product
+  const LISTING_PATH = /\/(c|s|cat|category|categories|search|content|help)(\/|$)|\/collections?\/[^/]+\/?$|^\/$/i
+  const ITEM_PATH = /\/(p|dp|ip|pd|products?|item|listing)\//i
+  const isListing = () => LISTING_PATH.test(location.pathname) && !ITEM_PATH.test(location.pathname)
 
   // The page's product, or null
   function read() {
-    if (isPrivate() || NOT_SHOPS.test(location.hostname)) return null
+    if (isPersonal()) return null
     let product = null
     try { product = extract() } catch { /* page did something odd */ }
     if (!product?.title) return null
     // "Product" markup with no price, brand or code, on a page with nothing to
     // buy: a service, a place or a list of them
     if (/^(jsonld|microdata|opengraph)$/.test(product.source) && !product.price && !product.priced && !product.brand && !product.key && !sells()) return null
+    if (/^(jsonld|microdata|opengraph)$/.test(product.source) && !product.price && !product.priced && isListing()) return null
     // Error pages that still carry product markup ("Product not found")
     if (/^(product |page )?not found|^404\b|^sorry|unavailable$|^(we )?(couldn|can|could ?no|can ?no).{0,2}t find (this|that|the|your) (page|item|product)/i.test(product.title.trim())) return null
     return product
@@ -303,7 +318,7 @@
   // (logged only by unpacked installs; see service-worker.js)
   const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
   function logNoProduct() {
-    if (isPrivate()) return
+    if (isPersonal()) return
     if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
     if (PRODUCT_URL.test(location.pathname) && sells()) tell({ action: 'noProduct', title: document.title.slice(0, 200) }).catch(() => {})
   }

@@ -923,7 +923,7 @@
     },
     {
       "match": "\\b(coffee|espresso)\\b",
-      "exclude": "\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo)s?\\b",
+      "exclude": "\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?|run)s?\\b",
       "query": "coffee",
       "keep": [
         "decaf",
@@ -1011,6 +1011,7 @@
     {
       "match": "\\b(t ?shirts?|tees?)\\b",
       "exclude": "\\b(golf tees?|tee ball|tee time|graphic novel)\\b",
+      "other": "\\b(cami(sole)?s?|tanks?|hoodies?|sweatshirts?|sweaters?|cardigans?|pullovers?|jackets?|vests?|blouses?|bodysuits?|dress(es)?|jeans?|pants?|leggings?|shorts?|skirts?|polos?|button ?(up|down)s?|flannels?|bras?|bralettes?)\\b",
       "query": "t-shirt",
       "keep": [
         "organic",
@@ -1182,7 +1183,7 @@
     },
     {
       "match": "\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b",
-      "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp)\\b",
+      "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp|moon|gel|nails?|polish|manicure|stress|squish\\w*|squeez\\w*|fidget|sensory|toys?|slime|lips?|blush|tint|makeup|cleanser|moisturizer|mask|candles?|belly|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?)\\b",
       "query": "jam",
       "cat": "Food & Drink",
       "keep": [
@@ -1253,5 +1254,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "87973e14de4e"
+  "version": "75840225af4a"
 }

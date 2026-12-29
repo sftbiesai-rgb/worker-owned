@@ -155,9 +155,14 @@ function brandTokens(brand) {
 // --- "Same kind of thing" swaps (coffee, socks...) ---
 
 export function detectSwap(product, swapTypes = []) {
+  const title = normalize(product.title)
   const hay = normalize([product.title, ...(product.categories || [])].join(' '))
   for (const row of swapTypes) {
-    if (!new RegExp(row.match, 'i').test(hay)) continue
+    const match = new RegExp(row.match, 'i')
+    if (!match.test(hay)) continue
+    // Only the shop's category says so ("Tops + Tees"), and the title names
+    // something else (a hoodie)
+    if (row.other && !match.test(title) && new RegExp(row.other, 'i').test(title)) continue
     if (row.exclude && new RegExp(row.exclude, 'i').test(normalize(product.title))) continue
     return row
   }
@@ -382,6 +387,8 @@ function scoreAs(product, result, unbranded = null) {
   const who = differentWho(product, result)
   if (who === 'age') score = Math.min(score, STRONG - 0.05)
   else if (who) score -= 0.04
+  // The page doesn't say who it's for: probably not only for kids
+  else if (result.site_section === 'Apparel' && kidsOnly(result.title) && !CHILD.test(whoText([product.title, ...(product.categories || [])].join(' ')))) score = Math.min(score - 0.04, STRONG - 0.05)
   // Another model from the brand, or another book in the series
   const other = otherModel(product, result)
   if (other) score = Math.min(score, STRONG + (other === 'first' ? 0.02 : 0.05))
@@ -392,6 +399,10 @@ function scoreAs(product, result, unbranded = null) {
   if (otherTier(product, result)) score = Math.min(score, GREEN - 0.005)
   // An album or a movie isn't food or a tool with the same words in its name
   if (DISC.test(product.title) && !DISC_SHELF.has(result.site_section)) score = Math.min(score, WEAK - 0.05)
+  // A book or record that shares only some of the words, by someone the page
+  // doesn't mention: "The Mirror & the Light" for a mirror with lights
+  // ("tabletop" can be a mirror's)
+  if (MEDIA.has(result.site_section) && (!pf || pf === 'tabletop') && recall < 0.75 && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !bare && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
@@ -566,7 +577,8 @@ function mainPart(title, want, fmt) {
   t = t.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(media ? /\s+[|–—-]\s+|,\s+/ : /\s+[|–—-]\s+|,\s+|:\s+/)[0]
   // "Mantis By Exploding Kittens": the part after "by" is the maker;
   // "Charcoal Grate for 14 inch Grills": the part after "for" is what it fits
-  return t.replace(/\s+(by|for)\s+.*$/i, '')
+  // (not in "Author/A Time For Grief", where it's all the title)
+  return t.replace(String(title).includes('/') ? /\s+by\s+.*$/i : /\s+(by|for)\s+.*$/i, '')
 }
 
 // Words that mark a variant, add-on or spin-off of an item
