@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/rileytchiweenie2.bsky.social/post/3n5szslqhjk2b',
+    text: "for anyone who needs somewhere else to shop in the meantime, workerowned.info is an amazon-like search, but only for stuff sold or made by worker-owned companies",
+  },
+  {
     url: 'https://bsky.app/profile/kbb2025.bsky.social/post/3n5qraqac622u',
     text: "for next time, Thrifty White is an employee-owned pharmacy that sells test strips online. they have OneTouch, FreeStyle and Accu-Chek",
   },
