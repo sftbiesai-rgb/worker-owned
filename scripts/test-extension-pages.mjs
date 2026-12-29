@@ -82,7 +82,16 @@ const TITLES = [
   ['Children of Time', 'Adrian Tchaikovsky', [], /grief/i],
   ['LED Vanity Lights For Mirror, Vanity Lights Stick on with 10 Dimmable Bulbs', 'Bairth', [], /novel/i],
   ['Gold Makup Mirror with Lights, 10X Magnifying Lighted Vanity Mirror, 8 Inches 360 Swivel Two-Sided Tabletop Mirror', 'AMZTOLIFE', [], /novel/i],
+  ['Chocolate Brown Suede Chelsea Boots for Women', 'DREAM PAIRS', [], /chocolate|cocoa/i],
+  ['Tea Length Bridesmaid Dress, Navy', 'GRACE KARIN', [], /\btea\b/i],
+  ['Coffee Scrub for Cellulite, Arabica Body Scrub, 10 oz', 'Brooklyn Botany', [], /roast|coffee, /i],
+  ['Beer Can Cooler Sleeves, 12 Pack', 'TahoeBay', [], /ipa|ale/i],
+  ['Honey Blonde Clip-In Hair Extensions, 18 Inch', 'GOO GOO', [], /honey/i],
   // ...and what has to keep working
+  // Near, not the same item: another material, size or set
+  ["Allbirds Men's Wool Runner, Natural Grey", 'Allbirds', [], null, 'orange'],
+  ['Hydro Flask 40 oz All Around Travel Tumbler', 'Hydro Flask', [], null, 'orange'],
+  ['Melissa & Doug Wooden Building Blocks Set, 100 Blocks', 'Melissa & Doug', [], null, 'orange'],
   ['Smucker\'s Strawberry Jam, 18 oz', "Smucker's", [], null, 'orange'],
   ['Welch\'s Concord Grape Jelly', "Welch's", [], null, 'orange'],
   ['Pike Place Medium Roast Whole Bean', 'Starbucks', ['Grocery', 'Coffee'], null, 'orange'],

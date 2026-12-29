@@ -890,7 +890,7 @@
   "swapTypes": [
     {
       "match": "\\b(hot (chocolate|cocoa)|cocoa mix|drinking chocolate)\\b",
-      "exclude": "\\b(maker|machine|frother|mug|cup|pot|kettle|candle|book|bombs?|pods?|capsules?|dvd|blu ?ray)s?\\b",
+      "exclude": "\\b(maker|machine|frother|mug|cup|pot|kettle|candle|book|bombs?|pods?|capsules?|dvd|blu ?ray)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "hot chocolate",
       "keep": [
         "peppermint",
@@ -908,7 +908,7 @@
     },
     {
       "match": "\\b(k ?cups?|(coffee|espresso) pods?)\\b",
-      "exclude": "\\b(maker|machine|brewer|holder|organizer|drawer|storage|reusable|refillable|filter|descal\\w*|nespresso|vertuo|cocoa|chocolate|tea|cider)s?\\b",
+      "exclude": "\\b(maker|machine|brewer|holder|organizer|drawer|storage|reusable|refillable|filter|descal\\w*|nespresso|vertuo|cocoa|chocolate|tea|cider)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "k-cup",
       "keep": [
         "dark roast",
@@ -923,7 +923,7 @@
     },
     {
       "match": "\\b(coffee|espresso)\\b",
-      "exclude": "\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?|run)s?\\b",
+      "exclude": "\\b(maker|machine|grinder|mill|mug|cup|table|filter|pod holder|brewer|press|kettle|scale|carafe|pot|creamer|tumbler|frother|dripper|book|k ?cup|pod|capsule|nespresso|vertuo|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?|run)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "coffee",
       "keep": [
         "decaf",
@@ -948,7 +948,7 @@
     },
     {
       "match": "\\btea\\b",
-      "exclude": "\\b(kettle|pot|cup|mug|towel|infuser|strainer|light|tree|party|set|book|table)s?\\b",
+      "exclude": "\\b(kettle|pot|cup|mug|towel|infuser|strainer|light|tree|party|set|book|table)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "tea",
       "keep": [
         "green",
@@ -969,7 +969,7 @@
     },
     {
       "match": "\\b(chocolate|cocoa|candy bar)\\b",
-      "exclude": "\\b(mold|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella)s?\\b",
+      "exclude": "\\b(mold|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "chocolate",
       "keep": [
         "dark",
@@ -1061,7 +1061,7 @@
     },
     {
       "match": "\\bhot sauce\\b",
-      "exclude": "",
+      "exclude": "\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "hot sauce",
       "keep": [
         "habanero",
@@ -1075,7 +1075,7 @@
     },
     {
       "match": "\\b(spices?|seasoning|peppercorns?|cinnamon|cumin|paprika|turmeric)\\b",
-      "exclude": "\\b(rack|grinder|jar|organizer|candle|spice girls)\\b",
+      "exclude": "\\b(rack|grinder|jar|organizer|candle|spice girls)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "",
       "keep": [
         "cinnamon",
@@ -1095,7 +1095,7 @@
     },
     {
       "match": "\\b(beer|ale|ipa|lager|stout|porter)\\b",
-      "exclude": "\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong|kit|brewing|homebrew|homebrewing)s?\\b",
+      "exclude": "\\b(glass|mug|stein|koozie|opener|fridge|book|bong|pong|kit|brewing|homebrew|homebrewing)s?\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "beer",
       "keep": [
         "ipa",
@@ -1149,7 +1149,7 @@
     },
     {
       "match": "\\bcandles?\\b",
-      "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|(?<!single |double |triple |\\d )wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b",
+      "exclude": "\\b(holders?|warmers?|lighters?|snuffers?|(?<!single |double |triple |\\d )wicks?|making|birthday|flameless|led|candlesticks?|lanterns?|bulbs?|book)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|mug rugs?|coasters?)\\b",
       "query": "candle",
       "cat": "Home Goods & Services",
       "keep": [
@@ -1167,7 +1167,7 @@
     },
     {
       "match": "\\bhoney\\b",
-      "exclude": "\\b(mustard|dijon|bbq|barbecue|nut|nuts|bunches|graham|grahams|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper|granola|bars?|oats|cereal|crackers?|cheerios|yogurt|tea|bread|wheat|chicken|wings|sauce|dressing)\\b",
+      "exclude": "\\b(mustard|dijon|bbq|barbecue|nut|nuts|bunches|graham|grahams|ham|roasted|honeydew|honeywell|lip balm|soap|shampoo|lotion|candle|book|dipper|granola|bars?|oats|cereal|crackers?|cheerios|yogurt|tea|bread|wheat|chicken|wings|sauce|dressing)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "honey",
       "cat": "Food & Drink",
       "keep": [
@@ -1183,7 +1183,7 @@
     },
     {
       "match": "\\b(jams?|jelly|jellies|preserves|fruit spread|marmalade)\\b",
-      "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp|moon|gel|nails?|polish|manicure|stress|squish\\w*|squeez\\w*|fidget|sensory|toys?|slime|lips?|blush|tint|makeup|cleanser|moisturizer|mask|candles?|belly|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?)\\b",
+      "exclude": "\\b(pearl jam|traffic|paper|jelly ?beans?|jellyfish|petroleum|jelly roll|book|shoes?|sandals?|lubricant|session|cd|vinyl|lp|moon|gel|nails?|polish|manicure|stress|squish\\w*|squeez\\w*|fidget|sensory|toys?|slime|lips?|blush|tint|makeup|cleanser|moisturizer|mask|candles?|belly|trousers?|pants?|joggers?|leggings?|shorts?|jeans?|skirts?|dress(es)?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|jackets?|boots?|shoes?|sneakers?|sandals?)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne|can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?)\\b",
       "query": "jam",
       "cat": "Food & Drink",
       "keep": [
@@ -1223,7 +1223,7 @@
     },
     {
       "match": "\\b(blankets?|afghans?)\\b",
-      "exclude": "\\b(electric|heated|emergency|mylar|space|horse|moving|fire|book)\\b",
+      "exclude": "\\b(electric|heated|emergency|mylar|space|horse|moving|fire|book)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|mug rugs?|coasters?)\\b",
       "query": "blanket",
       "keep": [
         "wool",
@@ -1240,7 +1240,7 @@
     },
     {
       "match": "\\b(mugs?|coffee cups?)\\b",
-      "exclude": "\\b(warmers?|tree|rack|holders?|stand|book|mugshot|cozy|press|smart|heated|temperature|ember)\\b",
+      "exclude": "\\b(warmers?|tree|rack|holders?|stand|book|mugshot|cozy|press|smart|heated|temperature|ember)\\b|\\b(boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?|mug rugs?|coasters?)\\b",
       "query": "mug",
       "keep": [
         "ceramic",
@@ -1254,5 +1254,5 @@
       "label": "Mugs from worker-owned shops"
     }
   ],
-  "version": "acfe1177fd0c"
+  "version": "df61c2ee8c3f"
 }

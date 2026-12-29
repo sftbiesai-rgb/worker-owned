@@ -376,6 +376,18 @@ const SWAP_TYPES = [
   },
 ]
 
+// Titles that only borrow the word: a color ("Chocolate Brown" boots, "Stout
+// Brown"), a scent or ingredient (coffee scrub, tea tree shampoo), a cut
+// ("tea length" dress) or something for the thing (beer can sleeves)
+const WEAR = 'boots?|shoes?|sneakers?|sandals?|clogs?|heels|loafers?|slippers?|pants?|trousers?|leggings?|jeans?|shorts|skirts?|dress(es)?|gowns?|shirts?|tees?|hoodies?|sweatshirts?|sweaters?|cardigans?|jackets?|coats?|pajamas?|robes?|bras?|hats?|beanies?|purses?|handbags?|earrings?|necklaces?|bracelets?'
+const BODY = 'soaps?|lotions?|scrubs?|shampoos?|conditioners?|body wash|(face|facial|sheet|clay|hair|lip|sleeping) masks?|masks?|serums?|cleansers?|toners?|moisturizers?|lip balms?|deodorants?|hair|essential oils?|tree oil|cocoa butter|perfume|cologne'
+const HOME = 'can (coolers?|sleeves?|holders?)|cooler sleeves?|coolers?|koozies?|coasters?|signs?|posters?|wallpaper|curtains?|rugs?|pillows?|lamps?'
+const notThese = (row, words) => { row.exclude = [row.exclude, `\\b(${words})\\b`].filter(Boolean).join('|') }
+for (const row of SWAP_TYPES) {
+  if (/^(Hot chocolate|Coffee|Tea|Chocolate|Hot sauce|Spices|Beer|Honey|Jams)/.test(row.label)) notThese(row, [WEAR, BODY, HOME].join('|'))
+  if (/^(Candles|Blankets|Mugs)/.test(row.label)) notThese(row, WEAR + '|mug rugs?|coasters?')
+}
+
 const categoryMap = {
   amazonCategories: AMAZON_TO_SECTION,
   sections,

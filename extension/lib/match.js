@@ -430,6 +430,8 @@ function otherTier(product, result) {
   const text = (s) => ' ' + normalize(String(s || '').replace(/\d+\s*v(olts?)?\s*max\b/gi, ' ').replace(/\bpro-/gi, ' ')) + ' '
   const a = text(product.title + ' ' + (product.brand || '')), b = text(result.title), c = text(cleanTitle(product.title, product.brand))
   if (TIERS.some(w => c.includes(' ' + w + ' ') ? !b.includes(' ' + w + ' ') : b.includes(' ' + w + ' ') && !a.includes(' ' + w + ' '))) return true
+  // The straw version, when the page doesn't mention a straw
+  if (/ straw /.test(b) && !/ straws? /.test(a)) return true
   // Decaf isn't regular either
   return [/ (tool only|bare tool) /, / (decaf|decaffeinated) /].some(re => re.test(a) !== re.test(b))
 }
@@ -478,6 +480,7 @@ function differentWho(product, result) {
   return null
 }
 
+const MATERIAL = ['wool', 'cotton', 'leather', 'suede', 'canvas', 'linen', 'silk', 'fleece', 'down']
 // The first words after the brand usually name the model (Jetboil *Flash*,
 // Scarlett *Solo*). Same brand, one of them missing and another in its place (Jetboil *MicroMo*):
 // a different model. A set number both titles give settles it (LEGO 10309).
@@ -490,7 +493,16 @@ function otherModel(product, result) {
   const names = (w) => !brand.has(w) && !GENERIC.has(w) && !DESCRIPTOR.has(w) && !NUMBER.test(w)
   const model = tokens(cleanTitle(product.title, product.brand)).filter(names).slice(0, 2)
   const got = new Set(tokens(result.title))
-  if (model.every(w => hasWord(got, w))) return false
+  if (model.every(w => hasWord(got, w))) {
+    // Same start, but it lacks what the product is and says two other things
+    // ("Wooden Building Blocks", "Wooden Big Rig Building Set"), or it's in
+    // another material ("Wool Runner", "Tree Runner")
+    const all = tokens(cleanTitle(product.title, product.brand)), said = new Set(tokens(product.title))
+    const extra = tokens(mainPart(result.title, said, null)).filter(w => !brand.has(w) && !DESCRIPTOR.has(w) && !NUMBER.test(w) && !hasWord(said, w))
+    const lacks = all.filter(w => names(w) && !hasWord(got, w))
+    if (lacks.length && extra.filter(names).length >= 2) return 'second'
+    return MATERIAL.some(w => all.includes(w) && !got.has(w)) && extra.some(names) ? 'second' : false
+  }
   const ours = new Set(tokens(product.title))
   if (!tokens(mainPart(result.title, ours, null)).some(w => names(w) && !hasWord(ours, w))) return false
   return hasWord(got, model[0]) ? 'second' : 'first' // which name word is missing
@@ -512,8 +524,14 @@ function otherBook(product, result) {
 // A cooler, pack or tent in another size is a near match, not the same item
 const SIZE = /(\d+(?:\.\d+)?)[ -]*(?:(qt|quarts?|gal|gallons?|persons?|l|liters?|inch|inches|in)\b|(["”″˝]))/gi
 const sizesOf = (s) => [...String(s || '').matchAll(SIZE)].map(m => [Number(m[1]), m[3] ? 'i' : m[2][0].toLowerCase()])
+const DRINKWARE = /\b(mugs?|tumblers?|bottles?|cups?|jugs?|flasks?|growlers?)\b/i
 function otherSize(product, result) {
   const a = sizesOf(product.title), b = sizesOf(result.title)
+  // A 14 oz mug isn't the 20 oz one (ounces of soap are just a bigger bottle)
+  if (GEAR.has(result.site_section) && !/^Food/.test(result.site_section) && DRINKWARE.test(product.title) && DRINKWARE.test(result.title)) {
+    const x = ouncesOf(product.title), y = ouncesOf(result.title)
+    if (x && y && x !== y) return true
+  }
   // The page gives inches and the listing doesn't say: can't be sure
   if (a.some(([, u]) => u === 'i') && !b.length) return true
   // Same unit in both, and no size in common
