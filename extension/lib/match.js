@@ -711,18 +711,23 @@ export async function findMatches(product, swapTypes, searchAll, source = SOURCE
       }
     }
   }
+  // Three in stock, or failing that the first search with anything in stock
+  let few = null
   for (const [k, q] of sq.entries()) {
     // Never kids' socks for grown-ups; kids' and the other cut go last
     const last = (r) => (differentWho(product, r) ? 1 : 0) + (kidsOnly(r.title) && !kidsOnly(product.title) ? 2 : 0)
     const results = (await swapSearches[k]).filter(r => keep(r) && differentWho(product, r) !== 'age').sort((a, b) => last(a) - last(b))
-    if (results.length >= 3) {
-      return {
-        kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
-        ...topThree(results.map(r => ({ ...r, score: null }))),
-        openUrl: searchUrl(q, cat && cat[1], source),
-      }
+    const inStock = results.filter(r => r.available !== false).length
+    if (results.length < 3 || !inStock) continue
+    const answer = {
+      kind: 'swap', strong: true, query: q, label: swap.label.replace(/worker-owned/g, source.adj),
+      ...topThree(results.map(r => ({ ...r, score: null }))),
+      openUrl: searchUrl(q, cat && cat[1], source),
     }
+    if (inStock >= 3) return answer
+    few ||= answer
   }
+  if (few) return few
   return item || findItem(product, search, source)
 }
 

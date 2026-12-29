@@ -248,7 +248,7 @@ const SWAP_TYPES = [
     query: 'chocolate',
     keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
     // Cannabis and CBD edibles aren't a swap for a candy bar
-    drop: '\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook|muffin|pancake|brownie|cake mix)\\b',
+    drop: '\\b(\\d+ ?mg|thc|cbd|cannabis|hemp|infused|delta|gumm(y|ies)|recipes?|cookbook|muffin|pancake|brownie|cakes?)\\b',
     label: 'Chocolate from worker-owned makers',
   },
   {
