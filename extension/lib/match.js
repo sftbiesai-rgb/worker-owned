@@ -169,6 +169,9 @@ export function detectSwap(product, swapTypes = []) {
   return null
 }
 
+// A child's shirt or socks: only children's ones will do
+const forKids = (product, row) => (row.keep || []).includes('kids') && kidsOnly(product.title)
+
 // Most specific first: all kept attributes + type, then fewer, then type alone
 export function swapQueries(product, row) {
   const title = ' ' + normalize(product.title) + ' '
@@ -183,6 +186,7 @@ export function swapQueries(product, row) {
   const base = row.query || ''
   const qs = []
   const add = (q) => { q = q.trim().replace(/\s+/g, ' '); if (q && !qs.includes(q)) qs.push(q) }
+  if (forKids(product, row)) add('kids ' + base)
   for (let n = Math.min(attrs.length, 3); n >= 1; n--) add([...attrs.slice(0, n), base].join(' '))
   // "stout" on its own, when breweries name the style but not "beer"
   if (row.alone) for (const a of attrs) add(a)
@@ -349,6 +353,10 @@ function scoreAs(product, result, unbranded = null) {
     const a = pAll.match(re), b = rAll.match(re)
     if (a && b && a[1] !== b[1]) score = Math.min(score, cap)
   }
+  // The cover, cable or bucket for it isn't the thing itself
+  if (!MEDIA.has(result.site_section) && ADD_ON.test(rAll) && !ADD_ON.test(pAll)) score = Math.min(score, WEAK - 0.05)
+  // A cap or lid isn't the bottle it goes on
+  if (/ (caps?|lids?|straws?) /.test(rAll) && !DRINKWARE.test(result.title.replace(/hydro flask/i, '')) && DRINKWARE.test(product.title.replace(/hydro flask/i, ''))) score = Math.min(score, WEAK - 0.05)
   // Mac & cheese isn't cheddar (but Fleetwood Mac is still Fleetwood Mac)
   if (rAll.includes(' mac cheese ') && !pAll.includes(' mac cheese ')) score = Math.min(score, STRONG - 0.05)
   // Body care in the result but not the product: almond butter isn't almond body butter
@@ -417,6 +425,8 @@ const weightsOf = (s) => {
 }
 function otherWeight(product, result) {
   if (result.site_section !== 'Apparel' && !/^Sporting Goods/.test(result.site_section)) return false
+  // Nor are the insulated overalls the plain ones
+  if (/\b(bibs?|overalls?|pants)\b/i.test(product.title) && /\binsulated\b/i.test(product.title) !== /\binsulated\b/i.test(result.title)) return true
   const a = weightsOf(product.title), b = weightsOf(result.title)
   return a.length > 0 && b.length > 0 && !a.some(w => b.includes(w))
 }
@@ -447,7 +457,7 @@ function ownShop(product, result) {
 }
 
 // Listings nobody shopping for the product wants: gift cards, samples, lab gear
-const NOT_IT = /\b(gift ?cards?|samples?|swatch(es)?|water quality)\b|^free\b/i
+const NOT_IT = /\b(gift ?(cards?|certificates?)|samples?|swatch(es)?|water quality)\b|^free\b/i
 const sellable = (product) => (r) => !NOT_IT.test(r.title) || DISC_SHELF.has(r.site_section) || NOT_IT.test(product.title)
 
 // The same set or model number in both titles ("LEGO ... 10311")
@@ -481,6 +491,16 @@ function differentWho(product, result) {
 }
 
 const MATERIAL = ['wool', 'cotton', 'leather', 'suede', 'canvas', 'linen', 'silk', 'fleece', 'down']
+// The listing never says what the product is: a "Franklin Pickleball" for a
+// "Franklin Pickleball Paddle". Sporting goods only: drugstores leave out
+// "body wash" or "moisturizer" all the time, and so do brands' own shops.
+function unnamed(product, result) {
+  if (!/^Sporting Goods/.test(result.site_section) || PUBLISHED.has(formatOf(product.title)) || ownShop(product, result) || sameCode(product, result)) return false
+  const title = cleanTitle(product.title, product.brand)
+  const head = headWord(title, new Set(tokens(title)), null)
+  return !!head && !GENERIC.has(head) && !brandTokens(product.brand).includes(head) && !hasWord(new Set(tokens(result.title)), head)
+}
+
 // The first words after the brand usually name the model (Jetboil *Flash*,
 // Scarlett *Solo*). Same brand, one of them missing and another in its place (Jetboil *MicroMo*):
 // a different model. A set number both titles give settles it (LEGO 10309).
@@ -524,11 +544,16 @@ function otherBook(product, result) {
 // A cooler, pack or tent in another size is a near match, not the same item
 const SIZE = /(\d+(?:\.\d+)?)[ -]*(?:(qt|quarts?|gal|gallons?|persons?|l|liters?|inch|inches|in)\b|(["”″˝]))/gi
 const sizesOf = (s) => [...String(s || '').matchAll(SIZE)].map(m => [Number(m[1]), m[3] ? 'i' : m[2][0].toLowerCase()])
-const DRINKWARE = /\b(mugs?|tumblers?|bottles?|cups?|jugs?|flasks?|growlers?)\b/i
+const DRINKWARE = /\b(jars?|mugs?|tumblers?|bottles?|cups?|jugs?|flasks?|growlers?)\b/i
 function otherSize(product, result) {
+  // The baby lotion isn't the regular one
+  if (!MEDIA.has(result.site_section) && /\bbaby\b/i.test(result.title) && !/\bbaby\b/i.test([product.title, product.brand, ...(product.categories || [])].join(' '))) return true
+  // Two set numbers (LEGO 75375, 75426)
+  const codes = (s) => normalize(s).split(' ').filter(w => /^\d{5}$/.test(w))
+  if (!MEDIA.has(result.site_section) && codes(product.title).length && codes(result.title).length && !sameCode(product, result)) return true
   const a = sizesOf(product.title), b = sizesOf(result.title)
   // A 14 oz mug isn't the 20 oz one (ounces of soap are just a bigger bottle)
-  if (GEAR.has(result.site_section) && !/^Food/.test(result.site_section) && DRINKWARE.test(product.title) && DRINKWARE.test(result.title)) {
+  if (!MEDIA.has(result.site_section) && !/^Food/.test(result.site_section) && DRINKWARE.test(product.title) && DRINKWARE.test(result.title)) {
     const x = ouncesOf(product.title), y = ouncesOf(result.title)
     if (x && y && x !== y) return true
   }
@@ -539,6 +564,7 @@ function otherSize(product, result) {
   return shared.length > 0 && !shared.some(([n, u]) => b.some(([m, v]) => u === v && n === m))
 }
 
+const ADD_ON = / ((?<!hard |soft )covers?|cables?|buckets?|protein chips|(paddle|racket|racquet|bat|ski|snowboard|tent) bags?) /
 // Things a product can only be one of. The first group's cap keeps it out
 // of the popup too: a different medicine isn't a suggestion
 const SLEEVE = / (short sleeve|long sleeve|sleeveless) /
@@ -546,6 +572,9 @@ const CONFLICTS = [
   [/ (ibuprofen|acetaminophen|naproxen|aspirin|diphenhydramine|loratadine|cetirizine|fexofenadine|famotidine|omeprazole) /, WEAK - 0.05],
   [SLEEVE, STRONG - 0.05],
   [/ (softgel|tablet|capsule|gumm)(?:s|y|ies)? /, STRONG + 0.02],
+  [/ (wide|regular|narrow) mouth /, STRONG + 0.02],
+  [/ (black|white|brown|green|red) (?:truffle|tea|pepper|peppercorn|rice|bean)s? /, STRONG + 0.02],
+  [/ (slim|straight|relaxed|skinny|bootcut|boot cut) /, STRONG + 0.02],
   [/ (hammer drill|impact driver|impact wrench|drill driver) /, STRONG + 0.02],
 ]
 const BODY_CARE = new Set('body lotion balm soap shampoo conditioner scrub deodorant'.split(' ').map(stem))
@@ -734,7 +763,7 @@ export async function findMatches(product, swapTypes, searchAll, source = SOURCE
   for (const [k, q] of sq.entries()) {
     // Never kids' socks for grown-ups; kids' and the other cut go last
     const last = (r) => (differentWho(product, r) ? 1 : 0) + (kidsOnly(r.title) && !kidsOnly(product.title) ? 2 : 0)
-    const results = (await swapSearches[k]).filter(r => keep(r) && differentWho(product, r) !== 'age').sort((a, b) => last(a) - last(b))
+    const results = (await swapSearches[k]).filter(r => keep(r) && differentWho(product, r) !== 'age' && (!forKids(product, swap) || kidsOnly(r.title))).sort((a, b) => last(a) - last(b))
     const inStock = results.filter(r => r.available !== false).length
     if (results.length < 3 || !inStock) continue
     const answer = {
@@ -925,7 +954,7 @@ async function findItem(product, search, source = SOURCES.worker) {
     const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
-      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) || unnamed(product, r) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }
