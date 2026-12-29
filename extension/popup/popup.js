@@ -1,9 +1,12 @@
 // Popup: opens on every click of the icon. Lists up to three matches (the
 // same item cheapest first), with "More options" when there are others.
 
-import { SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
+import { SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources, levelOf, LEVEL_COLOR, SMALL_SHAPE } from '../lib/match.js'
 
+const openedAt = Date.now()
+const shows = [] // test log: what came up, and after how long
 function showState(id) {
+  shows.push(id.replace('state-', '') + ' ' + (Date.now() - openedAt) + 'ms')
   document.querySelectorAll('.state').forEach(el => el.classList.remove('active'))
   document.getElementById(id).classList.add('active')
 }
@@ -47,7 +50,7 @@ function card(m) {
   if (m.ownership_type) meta.appendChild(el('span', 'ownership', m.ownership_type))
   info.appendChild(meta)
   card.appendChild(info)
-  if (m.source && SOURCES[m.source]) card.style.setProperty('--kind', SOURCES[m.source].color)
+  if (m.color) card.style.setProperty('--kind', m.color)
   return card
 }
 
@@ -55,6 +58,7 @@ const siteName = (src) => new URL(src.site).hostname.replace(/^www\./, '')
 
 function renderMatches(result) {
   showState('state-product')
+  document.getElementById('product-headline').style.color = ''
   const groups = document.getElementById('product-groups')
   const cards = document.getElementById('product-cards')
   const cta = document.getElementById('product-cta')
@@ -68,6 +72,7 @@ function renderMatches(result) {
 
   // One kind searched: as before, one list and one button
   if (ids.length === 1) {
+    document.getElementById('product-headline').style.color = LEVEL_COLOR[levelOf(lead)] || ''
     const exact = lead.kind === 'item' && lead.strong
     const oneShop = new Set(lead.matches.map(m => m.store_name)).size === 1
     document.getElementById('product-headline').textContent =
@@ -75,7 +80,7 @@ function renderMatches(result) {
         : exact ? oneShop ? `This item at a ${adj} shop` : `This item at ${adj} shops` : `Similar items at ${adj} shops`
     document.getElementById('product-subtitle').textContent =
       exact || lead.kind === 'swap' ? '' : "Not an exact match, but close. Checkout happens on the shop's own site."
-    for (const m of lead.matches.slice(0, 3)) cards.appendChild(card({ ...m, source: null }))
+    for (const m of lead.matches.slice(0, 3)) cards.appendChild(card({ ...m, color: LEVEL_COLOR[levelOf(lead)] }))
     const src = SOURCES[ids[0]]
     cta.hidden = !lead.more
     cta.textContent = `More options on ${siteName(src)} →`
@@ -85,26 +90,33 @@ function renderMatches(result) {
 
   // Several kinds: a group for each, in its color; a line for kinds with nothing
   cta.hidden = true
-  document.getElementById('product-headline').textContent =
-    `Found at ${found.map(id => SOURCES[id].adj).join(' and ')} shops`
+  // The same words, shape and color as the icon: the closest match leads
+  const best = levelOf(by[found[0]])
+  const top = found.filter(id => levelOf(by[id]) === best).map(id => SOURCES[id].adj).join(' and ')
+  const headline = document.getElementById('product-headline')
+  headline.textContent = best === 'same' ? `This item at ${top} shops` : best === 'similar' ? `Similar items at ${top} shops` : 'Possible matches'
+  headline.style.color = LEVEL_COLOR[best]
   document.getElementById('product-subtitle').textContent = "Checkout happens on the shop's own site."
-  for (const id of ids) {
+  for (const id of [...found, ...ids.filter(id => !found.includes(id))]) {
     const src = SOURCES[id]
     const m = by[id]
+    const level = levelOf(m)
     const group = el('div', 'kind-group')
-    group.style.setProperty('--kind', src.color)
+    group.style.setProperty('--kind', level ? LEVEL_COLOR[level] : '#888')
     const head = el('div', 'kind-head')
-    head.appendChild(el('span', 'kind-shape', src.shape))
+    head.appendChild(el('span', 'kind-shape', level === 'loose' ? SMALL_SHAPE[id] : src.shape))
     head.appendChild(el('span', null, src.label + ' shops'))
     group.appendChild(head)
     if (src.soon) {
       group.appendChild(el('div', 'kind-empty', 'Coming soon'))
+    } else if (result.pending?.includes(id)) {
+      group.appendChild(el('div', 'kind-empty', 'Still looking…'))
     } else if (!m?.matches?.length) {
       group.appendChild(el('div', 'kind-empty', `No ${src.adj} match for this one yet`))
     } else {
-      if (m.kind === 'swap' || m.kind === 'near') group.appendChild(el('div', 'kind-note', m.label))
+      group.appendChild(el('div', 'kind-note', level === 'same' ? 'Same item' : level === 'similar' ? m.label : 'Might be close'))
       const list = el('div', 'product-cards')
-      for (const r of m.matches.slice(0, 3)) list.appendChild(card({ ...r, source: id }))
+      for (const r of m.matches.slice(0, 3)) list.appendChild(card({ ...r, color: LEVEL_COLOR[level] }))
       group.appendChild(list)
       if (m.more) {
         const more = el('a', 'kind-more', `More options on ${siteName(src)} →`)
@@ -148,33 +160,52 @@ async function init() {
   if (chosen.every(id => SOURCES[id].soon)) return showState('state-soon')
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
   pageTabId = tab?.id ?? null
-  const result = tab && (await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]
-
-  if (!result) return checkNow(tab)
-  render(result)
+  if (!tab) return showIdle()
+  follow(tab)
+  const key = 'tab_' + tab.id
+  const result = (await chrome.storage.session.get(key))[key]
+  if (result) render(result)
+  else checkNow(tab)
 }
 
-// No result for this tab yet (checking is off, or the page loaded before the
-// extension): ask the page to check now, and show the answer when it lands
+// Keep up with the page while the popup is open: the other kind of shop
+// answering, a corrected answer, or another page in the same tab
+let following = null
+function follow(tab) {
+  if (following === tab.id) return
+  following = tab.id
+  chrome.storage.session.onChanged.addListener((changes) => {
+    const change = changes['tab_' + tab.id]
+    if (change?.newValue) render(change.newValue)
+    else if (change) checkNow(tab)
+  })
+}
+
+// No result for this tab yet: the page is still loading, or it loaded before
+// the extension. Says it's looking, asks the page to check now, and follow()
+// shows the answer. Gives up only once the page has loaded with no product.
+let checking = 0
 async function checkNow(tab) {
-  if (!tab) return showIdle()
+  const id = ++checking
+  showState('state-loading')
   const key = 'tab_' + tab.id
-  const reply = await chrome.tabs.sendMessage(tab.id, { action: 'woCheckNow' }).catch(() => null)
-  if (!reply?.found) return showIdle()
-  const done = (result) => {
-    clearTimeout(timer)
-    chrome.storage.session.onChanged.removeListener(listen)
-    render(result)
+  const until = Date.now() + 15000
+  let asked = false
+  while (id === checking && Date.now() < until) {
+    const now = (await chrome.storage.session.get(key))[key]
+    if (id !== checking) return
+    if (now) return render(now)
+    if (!asked) {
+      // No answer: the page hasn't loaded far enough to be asked
+      const reply = await chrome.tabs.sendMessage(tab.id, { action: 'woCheckNow' }).catch(() => null)
+      if (id !== checking) return
+      const loading = (await chrome.tabs.get(tab.id).catch(() => null))?.status === 'loading'
+      if (reply?.found) asked = true
+      else if (!loading) return showIdle()
+    }
+    await new Promise(r => setTimeout(r, 150))
   }
-  const listen = (changes) => { if (changes[key]?.newValue) done(changes[key].newValue) }
-  chrome.storage.session.onChanged.addListener(listen)
-  const timer = setTimeout(() => {
-    chrome.storage.session.onChanged.removeListener(listen)
-    showIdle()
-  }, 15000)
-  // It may already have landed (cached result)
-  const now = (await chrome.storage.session.get(key))[key]
-  if (now) done(now)
+  if (id === checking) showIdle()
 }
 
 // Anonymous daily counts (see lib/counts.js)
@@ -242,6 +273,7 @@ for (const b of document.querySelectorAll('.modes button')) {
 }
 
 function render(result) {
+  checking++ // an answer is up: stop looking
   if (result.matches && result.matches.length) renderMatches(result)
   else if (result.section) renderCategory(result)
   else {
@@ -270,3 +302,11 @@ document.addEventListener('click', async (e) => {
   const via = a.classList.contains('product-card') ? 'popup listing' : a.id === 'product-cta' ? 'popup see more' : 'popup link'
   chrome.runtime.sendMessage({ action: 'logClick', tabId: tab?.id, via, title: a.querySelector('.title')?.textContent || a.textContent.trim().slice(0, 100), url: a.href }).catch(() => {})
 })
+
+// Test log: what this click brought up, half a second in and again later if it
+// was still looking (test-only: delete with the test log before publishing)
+const tellShown = () => pageTabId != null && chrome.runtime.sendMessage({ action: 'popupShown', tabId: pageTabId, title: document.getElementById('product-headline').textContent || null, shows }).catch(() => {})
+setTimeout(() => {
+  tellShown()
+  if (shows[shows.length - 1]?.startsWith('loading')) setTimeout(tellShown, 3000)
+}, 500)

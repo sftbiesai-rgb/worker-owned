@@ -13,7 +13,7 @@
 // a match (✓ worker, ▲ purpose, ■ local); with several, it shows each
 // shape and a click opens the popup with each kind's results.
 
-import { findMatches, withoutBlocked, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources } from '../lib/match.js'
+import { findMatches, withoutBlocked, SITE, SOURCES, SOURCE_IDS, DEFAULT_SOURCES, chosenSources, levelOf, LEVELS, LEVEL_COLOR, SMALL_SHAPE } from '../lib/match.js'
 import { countCheck, countClick, sendCounts } from '../lib/counts.js'
 
 const API = `${SITE}/api/search`
@@ -23,9 +23,6 @@ const MAP_KEY = 'categoryMap'
 const MAP_TTL = 60 * 60 * 1000
 const RESULT_TTL = 24 * 60 * 60 * 1000
 
-const GREEN = '#1E8E3E' // the same item
-const ORANGE = '#E8710A' // the same kind of thing (coffee, socks...)
-const AMBER = '#C77700' // similar items, popup only
 
 // --- category map (swap table, skip list, Amazon categories) ---
 
@@ -101,13 +98,14 @@ async function getCachedResult(key, ids, map) {
 }
 
 // Sums up each kind's match into what the badge and a click do:
-//   found:  kinds with any match, in order
-//   strongs: kinds with a strong match (these light the badge)
+//   found:  kinds with any match, the closest first
+//   strongs: kinds that light the badge: the closest ones, if they're strong
 // and copies the leading match's fields to the top level (kind, strong,
 // matches, openUrl, label, source), which counts and the test log read.
 function summarize(bySource, ids) {
-  const found = ids.filter(id => bySource[id]?.matches?.length)
-  const strongs = found.filter(id => bySource[id].strong)
+  const rank = (id) => LEVELS.indexOf(levelOf(bySource[id]))
+  const found = ids.filter(id => levelOf(bySource[id])).sort((a, b) => rank(a) - rank(b))
+  const strongs = found.filter(id => bySource[id].strong && rank(id) === rank(found[0]))
   const lead = strongs[0] || found[0] || ids[0]
   const m = bySource[lead] || { kind: 'none', strong: false, matches: [] }
   return {
@@ -252,10 +250,6 @@ function searching(tabId) {
   dotTimers.set(tabId, timer)
 }
 
-// Same item green, near match orange
-const colorFor = (m) => (m.kind === 'swap' || m.kind === 'near' ? ORANGE : GREEN)
-// Weaker matches (popup only) get a smaller shape
-const SMALL = { worker: '•', purpose: '▴', local: '▪' }
 const kindsText = (ids) => ids.map(id => SOURCES[id].adj).join(' and ')
 
 // clearTab and showResult make all their calls in one go, without waiting in
@@ -270,8 +264,7 @@ function clearTab(tabId) {
   setBadge(tabId, { title: 'Worker Owned Alternatives' })
 }
 
-function setBadge(tabId, { text = '', color, title, popup = 'popup/popup.html' }) {
-  chrome.action.setPopup({ tabId, popup }).catch(() => {})
+function setBadge(tabId, { text = '', color, title }) {
   if (color) chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(() => {})
   chrome.action.setBadgeText({ tabId, text }).catch(() => {})
   chrome.action.setTitle({ tabId, title }).catch(() => {})
@@ -293,15 +286,15 @@ function showResult(tabId, result) {
 // What the badge shows for a result in On mode
 function badgeFor(result) {
   if (result.strongs.length) {
-    // The badge shows each kind's shape, in the first one's color
+    // The shape of each kind with the closest match, in that match's color
     const lead = result.bySource[result.strongs[0]]
     return {
       text: result.strongs.map(id => SOURCES[id].shape).join(''),
-      color: colorFor(lead),
+      color: LEVEL_COLOR[levelOf(lead)],
       title: `${lead.kind === 'item' ? 'Found' : 'Similar items'} at ${kindsText(result.strongs)} shops`,
     }
   }
-  if (result.matches.length) return { text: SMALL[result.found[0]], color: AMBER, title: `Similar items at ${kindsText(result.found)} shops` }
+  if (result.matches.length) return { text: SMALL_SHAPE[result.found[0]], color: LEVEL_COLOR.loose, title: `Possible matches at ${kindsText(result.found)} shops` }
   return { text: '', title: 'Worker Owned Alternatives' }
 }
 
@@ -339,6 +332,7 @@ async function handleProduct(tabId, product, pageUrl) {
     const sumUp = () => ({
       ...summarize(bySource, ids),
       bySource: { ...bySource }, sources: ids,
+      pending: ids.filter(id => !bySource[id]), // still being searched
       product: { title: product.title, site: product.site },
       section: ids.includes('worker') ? findSection(product.categories, map) : null,
       timestamp: Date.now(),
@@ -354,7 +348,10 @@ async function handleProduct(tabId, product, pageUrl) {
         // A match at one kind of shop shows right away; the other kind joins
         // it when its (maybe sleeping) site answers. Silent has no badge to light.
         const pending = ids.some(k => !bySource[k])
-        if (m.strong && pending && mode === 'on' && !movedOn()) showResult(tabId, sumUp())
+        if (!pending || movedOn()) return
+        if (m.strong && mode === 'on') showResult(tabId, sumUp())
+        // Not enough to light up yet, but an open popup can show it
+        else if (m.matches.length && !shown.has(tabId)) chrome.storage.session.set({ ['tab_' + tabId]: sumUp() })
       }))
       if (failed && !ids.some(id => bySource[id].matches.length)) throw new Error('search failed')
     } catch (e) {
@@ -480,6 +477,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
   const tabId = sender.tab?.id
+  if (message.action === 'popupShown') {
+    // Test log: what a click on the icon brought up, and how fast. Only on
+    // product pages, or while the icon is looking: nothing else is logged
+    const key = 'tab_' + message.tabId
+    return void Promise.all([chrome.storage.session.get(key), chrome.action.getBadgeText({ tabId: message.tabId })]).then(([s, badge]) => {
+      if (s[key] || badge) logResult(message.tabId, { outcome: 'popup-opened', title: message.title, shows: message.shows, badge })
+    }).catch(() => {})
+  }
   if (message.action === 'countClick') return void modeReady.then(() => countClick(message.tabId, mode))
   if (message.action === 'logClick') {
     // Only on pages with a product: links clicked elsewhere aren't logged

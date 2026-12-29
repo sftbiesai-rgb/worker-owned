@@ -23,6 +23,17 @@ export const SOURCES = {
 export const SOURCE_IDS = ['worker', 'purpose', 'local']
 export const DEFAULT_SOURCES = { worker: true, purpose: false, local: false }
 
+// How close a kind's match is. The icon and the popup both go by this, so
+// they always show the same shape and color.
+export function levelOf(m) {
+  if (!m?.matches?.length) return null
+  return !m.strong ? 'loose' : m.kind === 'item' ? 'same' : 'similar'
+}
+export const LEVELS = ['same', 'similar', 'loose'] // best first
+// Loose matches get a smaller shape
+export const SMALL_SHAPE = { worker: '•', purpose: '▴', local: '▪' }
+export const LEVEL_COLOR = { same: '#1E8E3E', similar: '#E8710A', loose: '#C77700' }
+
 // The chosen kinds, in order; worker owned if nothing valid is saved
 export function chosenSources(saved) {
   const ids = SOURCE_IDS.filter(id => saved && saved[id])
@@ -245,6 +256,9 @@ export function itemQueries(product) {
   const model = rest.find(w => !GENERIC.has(w))
   const out = [...new Set(qs)].slice(0, 6)
   if (brand.length && model && !out.includes([...brand, model].join(' '))) out.push([...brand, model].join(' '))
+  // "sony mdr 7506", for shops that write MDR7506 as MDR-7506
+  const code = rest.map(w => w.match(/^([a-z]{2,})(\d{3,}[a-z]*)$/)).find(Boolean)
+  if (code) out.splice(1, 0, [...brand, code[1], code[2]].join(' '))
   // Brand, thing and size ("lodge skillet 10.25"), for things sold in many sizes
   const inches = sizesOf(product.title).find(([, u]) => u === 'i')
   const thing = headWord(cleanTitle(product.title, product.brand), new Set(core), null)
@@ -710,12 +724,32 @@ const LONG_BRANDS = ['darn tough', 'the north face', 'new balance', 'under armou
   'mountain hardwear', 'dr martens', 'dr bronner', 'klean kanteen', 'le creuset', 'instant pot', 'melissa doug', 'fisher price',
   'hot wheels', 'ray ban', 'life is good', 'eagles nest outfitters']
 
+// Stores space model numbers their own way: "MDR7506", "MDR-7506", "MDR 7506".
+// Rewrites a listing's title the way the page has it, for comparing.
+function asPageWrites(title, pageTitle) {
+  const words = String(pageTitle || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+  const page = new Set(words)
+  const pairs = new Map()
+  for (let i = 0; i + 1 < words.length; i++) if (/^[a-z]+$/.test(words[i]) && /\d/.test(words[i + 1])) pairs.set(words[i] + words[i + 1], words[i] + ' ' + words[i + 1])
+  return String(title || '')
+    .replace(/\b([a-z]+)[- ]([a-z]{0,2}\d+[a-z]*)\b/gi, (all, a, b) => (page.has((a + b).toLowerCase()) ? a + b : all))
+    .replace(/\b[a-z]+\d+[a-z]*\b/gi, (w) => (!page.has(w.toLowerCase()) && pairs.get(w.toLowerCase())) || w)
+}
+
 // Runs the whole match against a search function (q) => results[].
 // Returns { kind: 'swap'|'near'|'item'|'none', strong, query, matches[] (up to
 // three to show), more (are there others), openUrl (the search behind "More
 // options"), label }
 // source: which kind of shop is searched (SOURCES.worker unless given)
 export async function findMatches(product, swapTypes, searchAll, source = SOURCES.worker) {
+  const result = await match(product, swapTypes, async (q) => (await searchAll(q)).map(r => {
+    const title = asPageWrites(r.title, product.title)
+    return title === r.title ? r : { ...r, title, listed: r.title }
+  }), source)
+  // Show each listing's own title
+  return { ...result, matches: result.matches.map(({ listed, ...r }) => (listed ? { ...r, title: listed } : r)) }
+}
+async function match(product, swapTypes, searchAll, source) {
   const search = async (q) => (await searchAll(q)).filter(sellable(product))
   // The company's full name, which shops leave off
   if (/^darn tough vermont\b/i.test(product.title)) product = { ...product, title: product.title.replace(/ vermont/i, '') }

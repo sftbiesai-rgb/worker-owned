@@ -9,13 +9,15 @@ import { fileURLToPath } from 'url'
 import puppeteer from 'puppeteer-core'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-// [title, brand, badge wanted: any of ✓ (worker) and ▲ (purpose), or '' for nothing]
+// [title, brand, badge wanted: ✓ (worker), ▲ (purpose) or both, whichever has the
+// closest match; '' for nothing]
 const ITEMS = [
-  ["Patagonia Men's Nano Puff Jacket", 'Patagonia', '▲'],
+  ["Patagonia Men's Nano Puff Jacket", 'Patagonia', '✓▲'],
+  ['Sony MDR7506 Professional Large Diaphragm Headphone', 'Sony', '✓'],
   ['YETI Rambler 26 oz Bottle with Chug Cap', 'YETI', '✓▲'],
-  ["Bombas Women's Gripper Slipper Socks", 'Bombas', '▲'],
+  ["Bombas Women's Gripper Slipper Socks", 'Bombas', '✓▲'],
   ['Shards of Earth (The Final Architecture Book 1)', 'Adrian Tchaikovsky', '✓'],
-  ['Lodge Pre-Seasoned Cast Iron Skillet, 10.25 Inches', 'Lodge', '✓▲'],
+  ['Lodge Pre-Seasoned Cast Iron Skillet, 10.25 Inches', 'Lodge', '✓'],
   ['Starbucks Ground Coffee French Roast, 18 oz Bag', 'Starbucks', '✓▲'],
   ['Speks Gump Loop Memory Gel Stress Ball – Moon Jelly', 'Speks', ''],
   ['Amazon Echo Dot (5th gen), Vibrant sounding speaker, Charcoal', 'Amazon', ''],
@@ -32,6 +34,8 @@ let bad = 0
 try {
   const target = await browser.waitForTarget(t => t.type() === 'service_worker' && t.url().endsWith('service-worker.js'), { timeout: 15000 })
   const sw = await target.worker()
+  // Keep the made-up pages out of a test log being collected on this computer
+  await sw.evaluate(() => { const real = globalThis.fetch; globalThis.fetch = (u, o) => (String(u).includes('127.0.0.1') ? Promise.resolve(new Response()) : real(u, o)) })
   await sw.evaluate(() => chrome.storage.sync.set({ mode: 'on', sources: { worker: true, purpose: true, local: false } }))
   await new Promise(r => setTimeout(r, 500))
   const badge = (url) => sw.evaluate(async (u) => {
@@ -56,7 +60,7 @@ try {
       await new Promise(r => setTimeout(r, 60))
     }
     got = last
-    const ok = want ? got !== 'dots' && [...want].every(c => got.includes(c)) : got === ''
+    const ok = want ? got === want : got === ''
     if (!ok) bad++
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${(got || '(nothing)').padEnd(9)} ${((at - from) / 1000).toFixed(1)}s  ${title.slice(0, 60)}${ok ? '' : `  (wanted ${want || 'nothing'})`}`)
     await page.close()

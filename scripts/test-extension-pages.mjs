@@ -104,6 +104,7 @@ const TITLES = [
   ['Hydro Flask 32 oz Wide Mouth Bottle Flex Cap', 'Hydro Flask', [], null, 'orange'],
   ['Mens Socks Dress Black Cotton 12 Pack', 'Generic', [], null, 'orange'],
   ['TRUFF Black Truffle Hot Sauce, 6 oz', 'Truff', [], /white/i],
+  ['Sony MDR7506 Professional Large Diaphragm Headphone', 'Sony', [], /M1/, 'green'],
   ['Hydro Flask 40 oz All Around Travel Tumbler', 'Hydro Flask', [], null, 'orange'],
   ['Melissa & Doug Wooden Building Blocks Set, 100 Blocks', 'Melissa & Doug', [], null, 'orange'],
   ['Smucker\'s Strawberry Jam, 18 oz', "Smucker's", [], null, 'orange'],
