@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/savoy234ever.bsky.social/post/3n5uewzpb7s2v',
+    text: "and for stuff you can't find locally, workerowned.info only shows things sold or made by worker-owned companies",
+  },
+  {
     url: 'https://bsky.app/profile/sirkidd2003.bsky.social/post/3n5ttowaets26',
     text: "co-ops + unions is a great combo. the more people buy from the worker-owned places that already exist, the more of them we get",
   },
