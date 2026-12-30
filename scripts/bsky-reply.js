@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/autonomynews.co/post/3n5vpzsndyk2l',
+    text: "Almost there, let's go! Worker-owned news is worth paying for.",
+  },
+  {
     url: 'https://bsky.app/profile/savoy234ever.bsky.social/post/3n5uewzpb7s2v',
     text: "and for stuff you can't find locally, workerowned.info only shows things sold or made by worker-owned companies",
   },
