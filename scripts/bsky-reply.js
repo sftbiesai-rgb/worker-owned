@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/vegascookies.bsky.social/post/3n5v2z7gnfc25',
+    text: "bingo is a fun way to do it. for the Amazon boxes, workerowned.info might help: it's an amazon-like search, but it only shows stuff sold or made by worker-owned companies. links go straight to the shops, no login or fees",
+  },
+  {
     url: 'https://bsky.app/profile/rileytchiweenie2.bsky.social/post/3n5szslqhjk2b',
     text: "for anyone who needs somewhere else to shop in the meantime, workerowned.info is an amazon-like search, but only for stuff sold or made by worker-owned companies",
   },
