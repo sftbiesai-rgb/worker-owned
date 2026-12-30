@@ -1052,6 +1052,9 @@ async function findItem(product, search, source = SOURCES.worker) {
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
       differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) || unnamed(product, r) || otherGame(product, r) ||
+      // Nobody names the brand in a search, so a listing without one of its
+      // words ("lodge", "owala") may be anyone's
+      (product.search && tokens(product.title).some(w => !hasWord(new Set(tokens(r.title)), w))) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }

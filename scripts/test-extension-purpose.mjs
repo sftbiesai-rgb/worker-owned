@@ -23,6 +23,10 @@ const PAGES = [
   ['LEATHERMAN Wave Plus Multitool', 'Leatherman', 'green', /wave\+/i],
   ['YETI Rambler 26 oz Bottle with Chug Cap', 'YETI', 'green', /rambler.*26 oz/i],
   ['Fellow Stagg EKG Electric Gooseneck Kettle', 'Fellow', 'green', /stagg ekg (?!pro)/i],
+  // Google Shopping searches
+  ['yeti rambler tumbler', '', 'green', /yeti rambler tumbler/i, 0, 'search'],
+  ['lodge cast iron skillet', '', 'not green', undefined, 0, 'search'],
+  ['owala water bottle', '', 'not green', undefined, 0, 'search'],
   // Another model, or without the batteries
   ['Petzl Actik Core Headlamp', 'Petzl', 'orange', /actik/i],
   ['Milwaukee M18 FUEL 1/2" Hammer Drill Kit', 'Milwaukee', 'orange', /hammer drill/i],
@@ -44,7 +48,7 @@ const PAGES = [
 const search = async (q) => withoutBlocked((await (await fetch(`${API}?limit=20&q=${encodeURIComponent(q)}`)).json()).results || [], blockStores)
 const outcome = (m) => (m.strong ? (m.kind === 'item' ? 'green' : 'orange') : m.matches.length ? 'popup' : 'quiet')
 
-const results = await Promise.all(PAGES.map(async ([title, brand]) => findMatches({ site: 'amazon.com', title, brand }, swapTypes, search, SOURCES.purpose)))
+const results = await Promise.all(PAGES.map(async ([title, brand, , , , search_]) => findMatches({ site: search_ ? 'google.com' : 'amazon.com', title, brand, ...(search_ && { search: true }) }, swapTypes, search, SOURCES.purpose)))
 let bad = 0
 for (const [i, [title, , want, words]] of PAGES.entries()) {
   const m = results[i], got = outcome(m)
