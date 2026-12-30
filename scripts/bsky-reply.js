@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/sirkidd2003.bsky.social/post/3n5ttowaets26',
+    text: "co-ops + unions is a great combo. the more people buy from the worker-owned places that already exist, the more of them we get",
+  },
+  {
     url: 'https://bsky.app/profile/vegascookies.bsky.social/post/3n5v2z7gnfc25',
     text: "bingo is a fun way to do it. for the Amazon boxes, workerowned.info might help: it's an amazon-like search, but it only shows stuff sold or made by worker-owned companies. links go straight to the shops, no login or fees",
   },
