@@ -115,6 +115,14 @@ export function tokens(s, { forQuery = false } = {}) {
 // list of features most retailers tack on after a comma, dash or pipe.
 export function cleanTitle(title, brand) {
   let t = String(title || '')
+  // "The Lodge by Natasha Preston (Paperback)": the author isn't the title
+  const by = t.toLowerCase().lastIndexOf(' by ' + String(brand || '~').toLowerCase())
+  if (by > 0 && BOOK_FORMAT.test(t)) t = t.slice(0, by)
+  // "Catan - The Game Strategy Board Game for Ages 10 and up, from Asmodee"
+  if (formatOf(t) === 'tabletop') t = t.replace(/,?\s+from asmodee\b.*$/i, '').replace(/\s+for (ages )?\d+.*$/i, '').replace(/\s+[-–—]\s+the game\b/i, '')
+  t = t
+    // Walmart adds this to every record
+    .replace(/\s+-\s+music & performance\b/i, ' ')
     .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
     // Marketplace listing noise (eBay): "Brand New/Sealed", "Factory Sealed",
     // "Free Shipping", "1 LP" -> "LP"
@@ -140,6 +148,10 @@ export function cleanTitle(title, brand) {
   else if (seg && tokens(seg).length >= 2) t = seg
   return t
 }
+
+// How stores mark a book ("Hardcover" alone can be a notebook)
+const BOOK_FORMAT = /\((mass market )?(paperback|hardcover|hardback|board book)\)|,\s*(paperback|hardcover|hardback)\s*$/i
+const isBook = (product) => (BOOK_FORMAT.test(product.title) || /^books$/i.test((product.categories || [])[0] || '')) && !/\b(notebook|journal|planner|sketchbook)\b/i.test(product.title)
 
 const RECORD_LABEL = /\b(records|recordings|music group|entertainment)\b/i
 
@@ -252,6 +264,11 @@ export function itemQueries(product) {
   // "CATAN Board Game": the name is the brand, and "board game" alone finds
   // every board game
   if (brand.length && PUBLISHED.has(formatOf(product.title)) && rest.every(w => GENERIC.has(w))) qs.splice(1, 0, brand.join(' '))
+  // Adele's "21": the album's name is a number, which searches usually skip
+  if (formatOf(product.title) === 'audio' && brand.length && !rest.some(w => !FORMAT_WORD.test(w) && !GENERIC.has(w) && !brand.includes(w))) {
+    const nums = tokens(cleanTitle(product.title, product.brand)).filter(w => NUMBER.test(w))
+    if (nums.length) qs.unshift([...brand, nums[0]].join(' '))
+  }
   // Brand and model alone ("jetboil flash"), when stores word the rest differently
   const model = rest.find(w => !GENERIC.has(w))
   const out = [...new Set(qs)].slice(0, 6)
@@ -419,8 +436,30 @@ function scoreAs(product, result, unbranded = null) {
   if (otherSize(product, result) || largePrint(product, result)) score = Math.min(score, STRONG + 0.05)
   if (otherWeight(product, result)) score = Math.min(score, STRONG + 0.05)
   if (otherTier(product, result)) score = Math.min(score, GREEN - 0.005)
+  // AirPods Pro aren't a shoe in "Tart Apple"
+  if (result.site_section === 'Apparel' && /\b(airpods?|iphone|ipad|macbook|earbuds?|headphones?)\b/i.test(product.title) && !/\b(airpods?|iphone|ipad|macbook|earbuds?|headphones?)\b/i.test(result.title)) score = Math.min(score, WEAK - 0.05)
+  // A board game isn't the record or movie of that name ("Ticket To Ride")
+  if (pf === 'tabletop' && MEDIA.has(result.site_section) && rf !== 'tabletop') score = Math.min(score, WEAK - 0.05)
+  // A book isn't a kit, a poster or the soundtrack
+  if (isBook(product) && (result.site_section !== 'Books' || rf)) score = Math.min(score, WEAK - 0.05)
+  // The platform isn't the game's name: "Paw Patrol World" for Switch isn't
+  // "Yoshi's Crafted World" for Switch
+  if (pf === 'game' && rf === 'game') {
+    const name = [...want].filter(w => !PLATFORM.has(w))
+    if (name.length && sumWeights(name.filter(w => got.has(w))) / sumWeights(name) < 0.6) score = Math.min(score, WEAK - 0.05)
+  }
+  // Another album by the same artist
+  if (audio && result.title.includes('/')) {
+    const artist = new Set(tokens(result.title.split('/')[0]))
+    const album = [...want].filter(w => !artist.has(w) && !FORMAT_WORD.test(w) && !extraBrand.includes(w))
+    if (album.length && sumWeights(album.filter(w => got.has(w))) / sumWeights(album) < 0.5) score = Math.min(score, STRONG - 0.05)
+  }
+  // A pan that comes with a lid isn't the lid
+  if (/\blids?\b/i.test(result.title.split(/\s+with\s+/i)[0]) && !/\blids?\b/i.test(product.title.split(/\s+with\s+/i)[0])) score = Math.min(score, WEAK - 0.05)
+  // Regular before decaf, and the other way around
+  if (DECAF.test(pAll) !== DECAF.test(rAll)) score -= 0.04
   // An album or a movie isn't food or a tool with the same words in its name
-  if (DISC.test(product.title) && !DISC_SHELF.has(result.site_section)) score = Math.min(score, WEAK - 0.05)
+  if ((DISC.test(product.title) || RECORD_PAGE.test(product.title)) && !DISC_SHELF.has(result.site_section)) score = Math.min(score, WEAK - 0.05)
   // A book or record that shares only some of the words, by someone the page
   // doesn't mention: "The Mirror & the Light" for a mirror with lights
   // ("tabletop" can be a mirror's)
@@ -445,6 +484,16 @@ function otherWeight(product, result) {
   return a.length > 0 && b.length > 0 && !a.some(w => b.includes(w))
 }
 
+// Splendor: Marvel isn't Splendor, and Catan's Seafarers expansion isn't
+// Catan: a word of a board game's name that the listing leaves out
+function otherGame(product, result) {
+  if (formatOf(product.title) !== 'tabletop') return false
+  const name = product.title.replace(/\([^)]*\)/g, ' ').split(/\b(?:(?:classic|original|family|strategy|kids|preschool|word|fun)\s+)*(?:board |card )?games?\b/i).find(x => tokens(x).length) || ''
+  const got = new Set(tokens([result.title, result.store_name].join(' '))), brand = new Set(brandTokens(product.brand))
+  return tokens(name).some(w => !brand.has(w) && !DESCRIPTOR.has(w) && !NUMBER.test(w) && !NAME_EXTRA.has(w) && !hasWord(got, w))
+}
+const NAME_EXTRA = new Set(tokens('refresh mystery electronic classic original family strategy player game board card'))
+
 // The Actik Core isn't the Actik, the EKG isn't the EKG Pro, and a bare tool
 // isn't the kit with batteries
 const TIERS = ['core', 'pro', 'plus', 'max', 'ultra', 'lite', 'elite']
@@ -457,10 +506,14 @@ function otherTier(product, result) {
   // The straw version, when the page doesn't mention a straw
   if (/ straw /.test(b) && !/ straws? /.test(a)) return true
   // Decaf isn't regular either
-  return [/ (tool only|bare tool) /, / (decaf|decaffeinated) /].some(re => re.test(a) !== re.test(b))
+  return [/ (tool only|bare tool) /, DECAF].some(re => re.test(a) !== re.test(b))
 }
+const DECAF = / (decaf|decaffeinated) /
+const PLATFORM = new Set(tokens('nintendo switch playstation ps3 ps4 ps5 xbox series one wii game physical 2 3 4 5 x s'))
 const GEAR = new Set(['Sporting Goods', 'Sporting Goods & Outdoors', 'Home Goods', 'Home Goods & Services', 'Food & Pantry', 'Food & Drink', 'Electronics', 'Other'])
 const DISC = /[([][^)\]]*\b(blu-?ray|dvd|cd|vinyl|lp|4k)\b[^)\]]*[)\]]/i
+// "Michael Jackson - Off The Wall - Vinyl"
+const RECORD_PAGE = /\s-\s.*\b(vinyl|lps?|cd)\b/i
 const DISC_SHELF = new Set(['Books', 'Music', 'Movies', 'Movies & TV', 'Games'])
 
 // Is this the brand's own shop ("Patagonia", "King Arthur Baking Company")?
@@ -562,6 +615,9 @@ const DRINKWARE = /\b(jars?|mugs?|tumblers?|bottles?|cups?|jugs?|flasks?|growler
 function otherSize(product, result) {
   // The baby lotion isn't the regular one
   if (!MEDIA.has(result.site_section) && /\bbaby\b/i.test(result.title) && !/\bbaby\b/i.test([product.title, product.brand, ...(product.categories || [])].join(' '))) return true
+  // Nor is the kids' bottle, when the page never mentions kids
+  if (!DISC_SHELF.has(result.site_section) && result.site_section !== 'Toys & Games' && formatOf(product.title) !== 'tabletop' && !sameCode(product, result) &&
+    kidsOnly(result.title) && !CHILD.test(whoText([product.title, ...(product.categories || [])].join(' ')))) return true
   // Two set numbers (LEGO 75375, 75426)
   const codes = (s) => normalize(s).split(' ').filter(w => /^\d{5}$/.test(w))
   if (!MEDIA.has(result.site_section) && codes(product.title).length && codes(result.title).length && !sameCode(product, result)) return true
@@ -618,7 +674,7 @@ function isTranslation(product, result) {
   const has = new Set(tokens(product.title))
   return tokens(m[1]).some(w => !has.has(w))
 }
-const OTHER_RELEASE = / (live|karaoke|tribute|remixe?s|remixed|demos|instrumentals?|unplugged|reforged|songs of|in the style of|as made famous) /
+const OTHER_RELEASE = / (live|karaoke|tribute|remixe?s|remixed|drumless|demos|instrumentals?|unplugged|reforged|songs of|in the style of|as made famous) /
 
 // The part of a result title that names the item. Bull Moose style titles
 // ("Artist/Title@Format") use the part after the slash; feature lists after
@@ -753,6 +809,11 @@ async function match(product, swapTypes, searchAll, source) {
   const search = async (q) => (await searchAll(q)).filter(sellable(product))
   // The company's full name, which shops leave off
   if (/^darn tough vermont\b/i.test(product.title)) product = { ...product, title: product.title.replace(/ vermont/i, '') }
+  // Walmart gives a record's label as its brand ("Epic"): the artist is in the
+  // title ("Michael Jackson - Thriller - Vinyl")
+  const parts = product.title.split(/\s-\s/)
+  if (parts.length > 1 && RECORD_PAGE.test(product.title) && (parts.length > 2 || (product.categories || []).some(c => /^music/i.test(c))) &&
+    !brandTokens(product.brand).some(w => tokens(product.title).includes(w)) && tokens(parts[0]).length) product = { ...product, brand: parts[0].trim() }
   // Amazon doesn't always name the brand, but its titles nearly always start
   // with it ("LEGO Botanicals...", "Darn Tough Vermont Men's...")
   if (!product.brand && /(^|\.)amazon(\.|$)/.test(product.site || '') && !formatOf(product.title)) {
@@ -960,7 +1021,7 @@ async function findItem(product, search, source = SOURCES.worker) {
   for (; k < qs.length; k++) {
     add(await searches[k], true, qs[k])
     // The wrong model or the kids' version: keep looking for the right one
-    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !otherWeight(product, best) && !otherTier(product, best) && !largePrint(product, best) && !missingNumbers(product, best)) break
+    if (best.score >= STRONG && !differentWho(product, best) && !otherModel(product, best) && !otherSize(product, best) && !otherWeight(product, best) && !otherTier(product, best) && !largePrint(product, best) && !otherGame(product, best) && !missingNumbers(product, best)) break
   }
   // The broader searches may know other shops with the same item. They were
   // started together, so give them a moment, but don't hold up the answer
@@ -981,6 +1042,8 @@ async function findItem(product, search, source = SOURCES.worker) {
   const pfmt = formatOf(product.title)
   const pp = platformOf(product.title)
   const isSame = (r) => {
+    // The set number settles it (LEGO 10696)
+    if (sameCode(product, r) && hasBrand(product, r) && r.score >= STRONG) return true
     const brandMiss = product.brand && !RECORD_LABEL.test(product.brand) && !PUBLISHED.has(pfmt) && !hasBrand(product, r)
     const otherPlatform = pp && platformOf(r.title) && platformOf(r.title) !== pp
     // Borderline scores are often another model from the same brand; only
@@ -988,7 +1051,7 @@ async function findItem(product, search, source = SOURCES.worker) {
     const ownShop = product.brand && hasWord(new Set(tokens(r.store_name || '')), productBrand(product)[0] || '~')
     const borderline = r.score < GREEN && !ownShop && !PUBLISHED.has(pfmt)
     return !(brandMiss || otherPlatform || borderline || missingNumbers(product, r) ||
-      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) || unnamed(product, r) ||
+      differentWho(product, r) || otherModel(product, r) || otherSize(product, r) || otherWeight(product, r) || otherTier(product, r) || largePrint(product, r) || unnamed(product, r) || otherGame(product, r) ||
       // A one-word search ("records") never means one particular item
       (product.search && sumWeights(new Set(tokens(product.title))) <= 1.3))
   }
