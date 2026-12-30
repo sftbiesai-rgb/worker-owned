@@ -349,7 +349,7 @@ async function handleProduct(tabId, product, pageUrl) {
   let failed = 0
   // The details are part of the key: a page read early, or one that changes
   // products without reloading, can carry another product's number
-  const saveKey = [product.key, product.title, product.brand, ...(product.categories || [])].join('|')
+  const saveKey = [product.key, product.title, product.brand, product.who || '', ...(product.categories || [])].join('|')
   let result = await getCachedResult(saveKey, ids, map)
   if (movedOn()) return
   const cached = !!result
@@ -536,7 +536,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // (~3s to start) is ready by the time a product is read. Store listing and
 // search pages count too: a product page usually comes next. Sends nothing
 // about the page: just "warm=1", at most once every 90 seconds.
-const PRODUCT_URL = /amazon\.[a-z.]+\/(.*\/)?(clp|gp\/aw\/d)\/|\/(dp|gp\/product|ip|p|pd|product|products|item|itm|listing)\/|\.product\.|[?&](udm=28|tbm=shop|skuId=)/i
+const PRODUCT_URL = /amazon\.[a-z.]+\/(.*\/)?(clp|gp\/aw\/d)\/|\/(dp|pdp|gp\/product|ip|p|pd|product|products|item|itm|listing)\/|\.product\.|[?&](udm=28|tbm=shop|skuId=)/i
 const LISTING_URL = /\/(collections|category|categories|browse|shop|cp)\/|\/s\?(.*&)?k=|\/sch\//i
 // Never looked at: the same lists as in detect.js
 const PRIVATE_PATH = /\/(checkout|cart|basket|orders?|order-history|your-orders|your-account|account|myaccount|payments?|sign-?in|log-?in)(\/|\.|$)|\/gp\/(cart|buy|css)\//i

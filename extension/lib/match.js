@@ -406,7 +406,9 @@ function scoreAs(product, result, unbranded = null) {
   // title never says what it is ("Hoka Mens Clifton 9") and the brand is right
   const unsaid = WORN.has(head) && !hasWord(itemWords(product, want), head) && ![...productAll].some(w => GENERIC.has(w)) && hasBrand(product, result)
   if (unsaid) score = Math.min(score, STRONG + 0.02)
-  if (head && !sameCode(product, result) && !unsaid && !hasWord(itemWords(product, want), head)) score = Math.min(score * 0.6, STRONG - 0.05)
+  // ("JBL - Endurance Peak 4 - True Wireless Earbuds": what it is comes late)
+  const later = productAll.has(head) && /\s-\s.*\s-\s/.test(product.title) && hasBrand(product, result)
+  if (head && !sameCode(product, result) && !unsaid && !later && !hasWord(itemWords(product, want), head)) score = Math.min(score * 0.6, STRONG - 0.05)
   // Different media format (the movie vs. its soundtrack or a toy)
   const pf = formatOf(product.title)
   const rf = formatOf([result.title, ...(result.tags || [])].join(' '))
@@ -464,6 +466,13 @@ function scoreAs(product, result, unbranded = null) {
   // doesn't mention: "The Mirror & the Light" for a mirror with lights
   // ("tabletop" can be a mirror's)
   if (MEDIA.has(result.site_section) && (!pf || pf === 'tabletop') && recall < 0.75 && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
+  // Something sold by the ounce isn't a record or a book ("Bon Appetit
+  // Danish, 3 oz" and the album "Bon Appetit!")
+  if (MEDIA.has(result.site_section) && !pf && / \d+ ?(oz|ounces?|fl oz|lbs?|ml) /.test(pAll)) score = Math.min(score, WEAK - 0.05)
+  // A listing that has only the product's flavor in common ("Protein Bars -
+  // Cookies & Cream" and the ice cream "Cookies & Cream")
+  const parts = product.title.split(/\s+-\s+/).map(normalize)
+  if (!MEDIA.has(result.site_section) && parts.indexOf(normalize(result.title)) > 0 && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
   // One meaningful word in common and a different brand is a coincidence:
   // OLIPOP "Orange Cream" soda and a deodorant cream
   if (extraBrand.length && sumWeights(want) <= 1.3 && !PUBLISHED.has(pf) && !bare && !hasBrand(product, result)) score = Math.min(score, WEAK - 0.05)
@@ -542,11 +551,20 @@ const ADULT = / (mens?|womens?|adults?|ladies) /
 const MEN = / (mens?) /, WOMEN = / (womens?|ladies) /
 const whoText = (s) => ' ' + String(s || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '
 const kidsOnly = (s) => CHILD.test(whoText(s)) && !ADULT.test(whoText(s))
+// Who the product is for: its title, or when that doesn't say, the page
+// ("Ultra Mini Classic Boot" under Women > Shoes)
+function audience(product) {
+  const title = whoText(product.title)
+  if (CHILD.test(title) || ADULT.test(title)) return title
+  const page = whoText([product.who, ...(product.categories || [])].join(' '))
+  const says = [MEN, WOMEN, CHILD].filter(re => re.test(page))
+  return says.length === 1 ? title + page.match(says[0])[1] + ' ' : title
+}
 // Only things that come in sizes for people: a "Family Game for Kids" is the
 // same game with or without those words
 function differentWho(product, result) {
   if (['Books', 'Music', 'Movies', 'Games', 'Movies & TV', 'Toys & Games'].includes(result.site_section)) return null
-  const p = whoText(product.title), r = whoText(result.title)
+  const p = audience(product), r = whoText(result.title)
   const pc = CHILD.test(p), rc = CHILD.test(r)
   // "Unisex Kids and Adults" is for both
   if ((ADULT.test(p) && !pc && rc) || (pc && !ADULT.test(p) && ADULT.test(r) && !rc)) return 'age'
@@ -816,7 +834,7 @@ async function match(product, swapTypes, searchAll, source) {
     !brandTokens(product.brand).some(w => tokens(product.title).includes(w)) && tokens(parts[0]).length) product = { ...product, brand: parts[0].trim() }
   // Amazon doesn't always name the brand, but its titles nearly always start
   // with it ("LEGO Botanicals...", "Darn Tough Vermont Men's...")
-  if (!product.brand && /(^|\.)amazon(\.|$)/.test(product.site || '') && !formatOf(product.title)) {
+  if (!product.brand && (/(^|\.)amazon(\.|$)/.test(product.site || '') || product.source === 'heading') && !formatOf(product.title)) {
     const first = tokens(product.title)[0]
     const long = LONG_BRANDS.find(b => normalize(product.title).startsWith(b + ' '))
     if (long) product = { ...product, brand: long, guessed: true }
@@ -1012,7 +1030,9 @@ async function findItem(product, search, source = SOURCES.worker) {
       // Ties (often two editions both scoring 1) go to the listing whose
       // whole title is closest: "Project Hail Mary (Deluxe Edition)" beats
       // the Spanish "Proyecto Hail Mary / Project Hail Mary"
-      if (judge && (score > best.score || (score === best.score && closeness(product, r) > closeness(product, best)))) {
+      // ...after the right one for whoever it's for (the women's boot)
+      const wrong = differentWho(product, r) ? 1 : 0, worse = best.title && differentWho(product, best) ? 1 : 0
+      if (judge && (score > best.score || (score === best.score && (wrong < worse || (wrong === worse && closeness(product, r) > closeness(product, best)))))) {
         best = { ...r, score }; bestQuery = q
       }
     }

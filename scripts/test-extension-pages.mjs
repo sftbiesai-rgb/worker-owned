@@ -24,7 +24,11 @@ const og = (title) => `<meta property="og:type" content="product"><meta property
 const product = (name, more = {}) => ld({ '@type': 'Product', name, ...more })
 const offers = { '@type': 'Offer', price: '40' }
 const ADD = '<button>Add to bag</button>'
-// [name, address, page, read as a product?]
+const crumbs = ld({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', name: 'Bedding' }] })
+const plain = (title, h1) => `<title>${title}</title>${crumbs}<h1>${h1}</h1>` + ADD
+// Product data that turns up well after the page has loaded
+const late = (name, ms) => `<title>${name}</title><script>setTimeout(() => { const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = JSON.stringify({ '@type': 'Product', name: '${name}', offers: { price: 40 } }); document.head.append(s) }, ${ms})</script>`
+// [name, address, page, read as a product? (or the name it should read), wait]
 const SITES = [
   ['clothes: product page', 'https://shop.test/us/en/p/women/tops/plush-tee/1', og('Plush Tee') + ADD, true],
   ['clothes: category page', 'https://shop.test/us/en/c/women/tops/cat10049', og("Women's Tops, Shirts, and Tees") + ADD, false],
@@ -41,6 +45,18 @@ const SITES = [
   ['medical office, by address', 'https://www.testplasticsurgery.com/procedures/x', product('A Procedure', { brand: 'Dr. Test' }), false],
   ['medical office, by type', 'https://www.drtest.test/gallery/x', product('A Procedure', { brand: 'Dr. Test' }) + ld({ '@type': 'Physician', name: 'Dr. Test' }), false],
   ["a doctor's skincare shop", 'https://drtest.test/products/serum', product('Redness Serum', { offers }) + ld({ '@type': 'MedicalBusiness', name: 'Dr. Test' }) + ADD, true],
+  // Seen on real stores, Dec 30 2026
+  ['no product data (Wayfair)', 'https://shop.test/decor/pdp/eddie-bauer-blanket-erb1.html', plain('Eddie Bauer Plush Fleece Blanket & Reviews | Shop', 'Eddie Bauer Plush Fleece Blanket'), 'Eddie Bauer Plush Fleece Blanket', 5000],
+  ['no product data (Newegg)', 'https://shop.test/logitech-960/p/N82E168', plain('Logitech Brio 300 Webcam - Shop', 'Logitech Brio 300 Webcam'), 'Logitech Brio 300 Webcam', 5000],
+  ['no product data: a list (Newegg)', 'https://shop.test/p/pl?N=100', plain('Gaming Laptops - Shop', 'Gaming Laptops'), false, 5000],
+  ['no product data: a search', 'https://shop.test/p/all?q=web+cam', plain('Web cam - Shop', 'Web cam'), false, 5000],
+  ['no product data: a category', 'https://shop.test/c/laptops', plain('Gaming Laptops - Shop', 'Gaming Laptops'), false, 5000],
+  ['no product data, nothing to buy', 'https://news.test/p/my-long-essay', '<title>My Long Essay</title><h1>My Long Essay</h1>', false, 5000],
+  ['related products listed too (Zappos)', 'https://shop.test/p/womens-clifton-11/product/1', product('Clifton 10', { url: 'https://shop.test/p/womens-clifton-10/product/2', offers }) + product('Clifton 11 GTX', { offers: { ...offers, url: '/p/clifton-11-gtx/product/3' } }) + product('Clifton 11', { offers: { ...offers, url: 'https://shop.test/p/womens-clifton-11/product/1?ref=x' } }), 'Clifton 11'],
+  ['brand only in a link (Target)', 'https://shop.test/p/owala-20oz-travel-mug/-/A-1', og('20oz Travel Mug') + ADD + '<a data-test="shopAllBrandLink" href="/b/owala">Shop all Owala</a>', '20oz Travel Mug [Owala]'],
+  ["a book's link is its publisher (Target)", 'https://shop.test/p/magic-tree-house/-/A-2', og('Magic Tree House (Paperback)') + ADD + '<a data-test="shopAllBrandLink" href="/b/rh">Shop all Random House</a>', 'Magic Tree House (Paperback) []'],
+  ['a list of products', 'https://shop.test/p/shoes', product('Clifton 10', { url: '/p/a', offers }) + product('Clifton 11', { url: '/p/b', offers }), false],
+  ['product added late (Williams Sonoma)', 'https://shop.test/products/staub-cocotte/', late('Staub Round Dutch Oven', 6000), 'Staub Round Dutch Oven', 8500],
 ]
 const detect = readFileSync(resolve(root, 'extension/content/detect.js'), 'utf-8')
 const stub = `window.__sent = []; window.chrome = { runtime: { id: 'test', getManifest: () => ({}), onMessage: { addListener() {} },
@@ -49,10 +65,10 @@ const stub = `window.__sent = []; window.chrome = { runtime: { id: 'test', getMa
 const browser = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' })
 try {
   // Five pages at a time
-  const queue = SITES.map((s, i) => [i, s]), got = []
-  await Promise.all(Array.from({ length: 5 }, async () => {
+  const queue = SITES.map((s, i) => [i, s]).sort((a, b) => (b[1][4] || 0) - (a[1][4] || 0)), got = []
+  await Promise.all(Array.from({ length: 6 }, async () => {
     for (let next; (next = queue.shift());) {
-      const [i, [, url, html]] = next
+      const [i, [, url, html, want, wait = 3500]] = next
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', e => errors.push(e.message))
@@ -60,13 +76,14 @@ try {
       page.on('request', r => (r.isNavigationRequest() ? r.respond({ contentType: 'text/html', body: `<!doctype html><html><head>${html}</head><body></body></html>` }) : r.abort()))
       await page.goto(url)
       await page.evaluate(stub + detect)
-      await new Promise(r => setTimeout(r, 3500)) // the reader settles after 2.5s
+      await new Promise(r => setTimeout(r, wait)) // the reader settles after 2.5s
       const sent = await page.evaluate(() => window.__sent)
-      got[i] = { read: sent.some(m => m.action === 'checkProduct'), said: sent.length > 0, errors }
+      const last = sent.findLast(m => m.action === 'checkProduct')
+      got[i] = { read: last ? last.title + (/\]$/.test(want) ? ` [${last.brand || ''}]` : '') : false, said: sent.length > 0, errors }
       await page.close()
     }
   }))
-  SITES.forEach(([name, , , want], i) => check(got[i].said && !got[i].errors.length && got[i].read === want, `${want ? 'read   ' : 'skipped'} ${name}`, JSON.stringify(got[i])))
+  SITES.forEach(([name, , , want], i) => check(got[i].said && !got[i].errors.length && (typeof want === 'string' ? got[i].read === want : !!got[i].read === want), `${want ? 'read   ' : 'skipped'} ${name}`, JSON.stringify(got[i])))
 } finally { await browser.close() }
 
 // --- 2. titles ---
@@ -111,14 +128,19 @@ const TITLES = [
   ['Welch\'s Concord Grape Jelly', "Welch's", [], null, 'orange'],
   ['Pike Place Medium Roast Whole Bean', 'Starbucks', ['Grocery', 'Coffee'], null, 'orange'],
   ['Everyday Crewneck', 'Acme', TOPS, null, 'orange'],
+  ['JBL - Endurance Peak 4 - True Wireless Bluetooth Noise Cancelling Sport In-Ear Earbuds - 2025 - Black / Grey', 'JBL', ['Headphones'], null, 'green'],
+  ['Ultra Mini Classic Boot', 'UGG®', ['Home', 'Women', 'Shoes', 'Boots'], /^men/i, 'green'],
+  ['Clifton 11', 'HOKA', [], /^men/i, 'green', 'women womens'],
+  ['Barebells Nutrition Bars - Cookies & Cream - 7.76oz/4pk', 'Barebells', [], null, 'popup'],
+  ['Bon Appetit, Gourmet Danish, Variety Pack, 3 oz, 18-Count', 'Bon', [], null, 'quiet'],
   ['Shards of Earth (The Final Architecture Book 1)', 'Adrian Tchaikovsky', [], null, 'green'],
 ]
 const search = async (q) => withoutBlocked((await (await fetch(`${API}?limit=20&q=${encodeURIComponent(q)}`)).json()).results || [], blockStores)
 const outcome = (m) => (m.strong ? (m.kind === 'item' ? 'green' : 'orange') : m.matches.length ? 'popup' : 'quiet')
-const found = await Promise.all(TITLES.map(([title, brand, categories]) => findMatches({ site: 'amazon.com', title, brand, categories }, swapTypes, search)))
+const found = await Promise.all(TITLES.map(([title, brand, categories, , , who]) => findMatches({ site: 'amazon.com', title, brand, categories, who }, swapTypes, search)))
 TITLES.forEach(([title, , , wrong, want], i) => {
   const m = found[i], names = m.matches.map(r => r.title)
-  check(wrong ? !names.some(n => wrong.test(n)) : outcome(m) === want, title.slice(0, 60), `${outcome(m)}: ${names.join(' | ')}`)
+  check((!wrong || !names.some(n => wrong.test(n))) && (wrong && !/^(green)$/.test(want) || outcome(m) === want), title.slice(0, 60), `${outcome(m)}: ${names.join(' | ')}`)
 })
 console.log(bad ? `\n${bad} wrong` : '\nall as wanted')
 process.exitCode = bad ? 1 : 0

@@ -245,7 +245,7 @@ const SWAP_TYPES = [
   },
   {
     match: '\\b(chocolate|cocoa|candy bar)\\b',
-    exclude: '\\b(mold|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella|brownie|syrup|pudding|frosting|cake|ice cream|whey|shake|pretzel|labrador|notebook|journal|planner|brown)s?\\b',
+    exclude: '\\b(mold|oat|oatmeal|fountain|book|scented|candle|color|granola|protein|cereal|cookie|cracker|kind|spread|nutella|brownie|syrup|pudding|frosting|cake|ice cream|whey|shake|pretzel|labrador|notebook|journal|planner|brown)s?\\b',
     query: 'chocolate',
     keep: ['dark', 'milk', 'white', 'hot cocoa', 'cocoa', 'almond', 'sea salt', 'mint', 'caramel', 'organic', 'bar', 'baking'],
     // Cannabis and CBD edibles aren't a swap for a candy bar

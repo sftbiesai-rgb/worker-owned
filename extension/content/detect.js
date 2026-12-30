@@ -53,7 +53,8 @@
     let p
     if (names.size === 1) p = found.products.find(x => text(x.name))
     else if (groups.length === 1) p = groups[0]
-    else return null
+    else p = ownProduct(found.products)
+    if (!p) return null
     const offer = asArray(p.offers)[0] || asArray((found.products.find(x => x.offers) || {}).offers)[0] || {}
     const categories = []
     for (const c of found.crumbs) {
@@ -75,6 +76,16 @@
     }
   }
 
+  // Some product pages also list the related ones as Products (zappos.com):
+  // this page's own is the one with this page's address
+  function ownProduct(products) {
+    if (!isItemPage()) return null
+    const pathOf = (u) => { try { return new URL(u, location.href).pathname.replace(/\/$/, '') } catch { return null } }
+    const here = location.pathname.replace(/\/$/, '')
+    const own = products.filter(p => text(p.name) && [p.url, p['@id'], ...asArray(p.offers).map(o => o?.url)].some(u => typeof u === 'string' && u && pathOf(u) === here))
+    return new Set(own.map(p => text(p.name))).size === 1 ? own[0] : null
+  }
+
   // --- microdata ---
   function fromMicrodata() {
     const items = document.querySelectorAll('[itemtype*="schema.org/Product" i]')
@@ -91,6 +102,14 @@
   }
 
   // --- Open Graph ---
+  // Target names the brand only in a "Shop all Owala" link by the title. (For
+  // a book or a record that's the publisher, which would only mislead)
+  function brandLink(title) {
+    if (/\b(paperback|hardcover|board book|vinyl|lp|cd|dvd|blu-?ray)\b/i.test(title)) return ''
+    const el = document.querySelector('a[data-test="shopAllBrandLink"]')
+    return el ? ((el.textContent || '').trim().match(/^shop all (.{2,60})$/i)?.[1] || '') : ''
+  }
+
   function fromOpenGraph() {
     const meta = (p) => {
       const el = document.querySelector(`meta[property="${p}"], meta[name="${p}"]`)
@@ -105,10 +124,29 @@
     return {
       key: meta('product:retailer_item_id') || null,
       title,
-      brand: meta('product:brand') || meta('og:brand'),
+      brand: meta('product:brand') || meta('og:brand') || brandLink(title),
       price: meta('product:price:amount') || meta('og:price:amount') || null,
       categories: meta('product:category') ? [meta('product:category')] : [],
     }
+  }
+
+  // --- the page itself ---
+  // Some big stores publish no product data at all (wayfair.com, newegg.com).
+  // A product's kind of address, one main heading that the page's title
+  // repeats, and a button to buy it are enough to go by.
+  function fromHeading() {
+    if (document.readyState === 'loading' || !isItemPage()) return null
+    const heads = [...new Set([...document.querySelectorAll('h1')].map(h => h.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean))]
+    if (heads.length !== 1) return null
+    const words = (s) => String(s).toLowerCase().match(/[a-z0-9]{2,}/g) || []
+    const name = words(heads[0]), said = new Set(words(document.title))
+    if (name.length < 2 || name.filter(w => said.has(w)).length < name.length / 2 || !sells()) return null
+    const found = { products: [], crumbs: [] }
+    for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try { walk(JSON.parse(s.textContent), found) } catch { /* bad JSON on the page */ }
+    }
+    const categories = found.crumbs.flatMap(c => asArray(c.itemListElement)).map(el => text(el.name) || text(el.item)).filter(n => n && n !== heads[0])
+    return { key: null, title: heads[0], brand: '', price: null, categories }
   }
 
   function extract() {
@@ -118,7 +156,7 @@
     if (amazon && amazon.matches(location.hostname)) return tag(amazon.extract(), 'amazon')
     const site = (globalThis.__woSites || []).find(s => s.matches(location.hostname))
     if (site && /google\./.test(location.hostname)) return tag(site.extract(), 'site')
-    return tag(site && site.extract(), 'site') || tag(fromJsonLd(), 'jsonld') || tag(fromMicrodata(), 'microdata') || tag(fromOpenGraph(), 'opengraph')
+    return tag(site && site.extract(), 'site') || tag(fromJsonLd(), 'jsonld') || tag(fromMicrodata(), 'microdata') || tag(fromOpenGraph(), 'opengraph') || tag(fromHeading(), 'heading')
   }
 
   // Checkout, cart, order and account pages are never looked at (and never
@@ -150,6 +188,17 @@
   const ITEM_PATH = /\/(p|dp|ip|pd|products?|item|listing)\//i
   const isListing = () => LISTING_PATH.test(location.pathname) && !ITEM_PATH.test(location.pathname)
 
+  // An address only a single product has. Newegg's lists are at /p/pl, and
+  // searches say what was searched for.
+  const ITEM_PAGE = /\/(p|pdp|dp|ip|pd|products?|itm|item|listing)\/[^/]|\.product\./i
+  const isItemPage = () => ITEM_PAGE.test(location.pathname) && !/\/p\/pl\/?$/i.test(location.pathname) &&
+    !/[?&](q|d|query|keywords?|search\w*|ntt)=/i.test(location.search) && !isListing()
+
+  // Who it's for, when only the page's title or address says so ("Clifton 11"
+  // at /p/womens-hoka-clifton-11)
+  const WHO = /\b(men|mens|women|womens|kids|boys|girls|toddlers?)\b/g
+  const whoFor = () => [...new Set((document.title + ' ' + location.pathname).toLowerCase().replace(/['’]/g, '').match(WHO) || [])].sort().join(' ')
+
   // The page's product, or null
   function read() {
     if (isPersonal()) return null
@@ -167,7 +216,7 @@
 
   // SPA stores can keep a stale sku in the page while the title changes, so
   // the path and the details decide whether this is a new product.
-  const sigOf = (p) => [location.pathname, p.title, p.brand || '', ...(p.categories || [])].join('|')
+  const sigOf = (p) => [location.pathname, p.title, p.brand || '', whoFor(), ...(p.categories || [])].join('|')
 
   // Reads the page over and over while it loads and for a moment after, so
   // the search starts as soon as the product's name is there instead of when
@@ -175,6 +224,10 @@
   // or several products after all), the corrected answer is sent.
   const SETTLE = 2500 // keep reading this long after the page is parsed
   const SETTLE_AMAZON = 6000 // its product pages keep filling in for longer
+  // Some stores (williams-sonoma.com, potterybarn.com) add the product only
+  // once the rest has loaded: a product's address with none on it yet is
+  // looked at now and then for this long, with the badge already dark
+  const LATE = 15000
   let lastSent = null
   let lastTitle = null
   let lastPage = null
@@ -222,8 +275,17 @@
         lastSent = null
         tell({ action: 'clearProduct' }).catch(() => {})
       }
-      if (parsed && (now - settledFrom >= (amazonProduct() ? SETTLE_AMAZON : SETTLE) || (!product && (isPrivate() || isArticle())))) {
-        finish(true)
+      const settled = parsed && now - settledFrom >= (amazonProduct() ? SETTLE_AMAZON : SETTLE)
+      const giveUp = !product && (isPrivate() || isArticle())
+      // Nothing yet, or something that just appeared and isn't sent yet
+      if (settled && !giveUp && now - settledFrom < LATE && (product ? !lastSent : isItemPage())) {
+        if (reading) finish(true)
+        timer = setTimeout(step, 600)
+        return
+      }
+      if (settled || (parsed && giveUp)) {
+        finish(reading || !!lastSent)
+        if (!lastSent) logNoProduct()
         return selfCheck(id, opened, settledFrom)
       }
       timer = setTimeout(step, lastSent ? 400 : 120)
@@ -285,7 +347,7 @@
   function patience(product, parsed, movedFrom) {
     if (movedFrom && product.title === movedFrom) return 2000
     // The page's own summary often comes just before fuller product data
-    if (parsed) return product.source === 'opengraph' && !product.brand ? 500 : 0
+    if (parsed) return product.source === 'heading' ? 1500 : product.source === 'opengraph' && !product.brand ? 500 : 0
     // Amazon puts the brand right after the title
     if (!product.brand) return product.source === 'amazon' ? 1200 : 700
     if (product.source === 'amazon' || product.source === 'site') return 0
@@ -299,7 +361,6 @@
     // Always say so: the badge may be animating from the address alone
     if (report && !lastSent) {
       tell({ action: 'clearProduct' }).catch(() => {})
-      logNoProduct()
     }
   }
 
@@ -319,7 +380,7 @@
 
   // Product-looking URL but no product found: worth knowing when testing
   // (logged only by unpacked installs; see service-worker.js)
-  const PRODUCT_URL = /\/(dp|gp\/product|ip|p|product|products|item|listing)\//i
+  const PRODUCT_URL = /\/(dp|pdp|gp\/product|ip|p|pd|product|products|item|itm|listing)\//i
   function logNoProduct() {
     if (isPersonal()) return
     if (debug) console.log('[workerowned] ' + JSON.stringify({ outcome: 'no-product' }))
@@ -341,6 +402,7 @@
       brand: (product.brand || '').slice(0, 100),
       price: product.price ? String(product.price) : null,
       categories: (product.categories || []).slice(0, 8),
+      who: whoFor(),
       source: product.source || null,
     }).catch(() => {})
   }
