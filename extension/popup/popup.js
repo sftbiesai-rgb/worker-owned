@@ -154,7 +154,7 @@ let pageTabId = null // the tab this popup is about
 async function init() {
   const mode = await getMode()
   showMode(mode)
-  if (mode === 'off') return showState('state-off')
+  if (mode === 'off') return showOff()
   // Only local chosen: nothing to search yet
   const chosen = chosenSources((await chrome.storage.sync.get({ sources: DEFAULT_SOURCES })).sources)
   if (chosen.every(id => SOURCES[id].soon)) return showState('state-soon')
@@ -177,8 +177,14 @@ function follow(tab) {
   chrome.storage.session.onChanged.addListener((changes) => {
     const change = changes['tab_' + tab.id]
     if (change?.newValue) render(change.newValue)
-    else if (change) checkNow(tab)
+    // Switching to Off clears the page's result too
+    else if (change) getMode().then(mode => (mode === 'off' ? showOff() : checkNow(tab)))
   })
+}
+
+function showOff() {
+  checking++ // stop looking
+  showState('state-off')
 }
 
 // No result for this tab yet: the page is still loading, or it loaded before
@@ -189,12 +195,15 @@ async function checkNow(tab) {
   const id = ++checking
   showState('state-loading')
   const key = 'tab_' + tab.id
+  const listed = 'listed_' + tab.id
   const until = Date.now() + 15000
   let asked = false
   while (id === checking && Date.now() < until) {
-    const now = (await chrome.storage.session.get(key))[key]
+    const now = await chrome.storage.session.get([key, listed])
     if (id !== checking) return
-    if (now) return render(now)
+    if (now[key]) return render(now[key])
+    // This store is one of ours: nothing to look for
+    if (now[listed]) return showState('state-listed')
     if (!asked) {
       // No answer: the page hasn't loaded far enough to be asked
       const reply = await chrome.tabs.sendMessage(tab.id, { action: 'woCheckNow' }).catch(() => null)
@@ -243,7 +252,7 @@ async function showSources() {
       // Check this page again with the new choice
       showState('state-loading')
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-      if (tab) await chrome.storage.session.remove('tab_' + tab.id)
+      if (tab) await chrome.storage.session.remove(['tab_' + tab.id, 'listed_' + tab.id])
       init()
     })
     label.appendChild(input)

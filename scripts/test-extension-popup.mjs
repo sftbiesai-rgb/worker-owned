@@ -106,4 +106,4 @@ try {
   }
 } finally { await browser.close() }
 console.log(bad ? `\n${bad} wrong` : '\nall as wanted')
-process.exitCode = bad ? 1 : 0
+process.exit(bad ? 1 : 0) // or a leftover handle keeps it running

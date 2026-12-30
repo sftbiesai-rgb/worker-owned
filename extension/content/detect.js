@@ -66,7 +66,9 @@
     return {
       key: p.sku || p.productID || p.gtin13 || p.gtin12 || p.mpn || null,
       title: text(p.name),
-      brand: text(p.brand) || text(p.manufacturer),
+      // A book's "brand" is often its publisher (bookshop.org): who wrote it
+      // is what finds it
+      brand: (isType(p, 'book') && text(asArray(p.author)[0])) || text(p.brand) || text(p.manufacturer),
       price: offer.price || (offer.priceSpecification && offer.priceSpecification.price) || null,
       priced: Object.keys(offer).length > 0,
       categories,
@@ -309,10 +311,11 @@
   const isArticle = () => /^(article|profile|video)/i.test(document.querySelector('meta[property="og:type"]')?.content || '') && !sells()
 
   // Only pages that sell something: an Instagram post or a blog article can
-  // have the same kind of address.
+  // have the same kind of address. Sold out counts too: Target swaps "Add to
+  // cart" for "Notify me when available".
   const sells = () => /(^|\.)(amazon|walmart)\./.test(location.hostname) ||
     [...document.querySelectorAll('button, [role="button"], input[type="submit"], a')].some(b =>
-      /^\s*(add to (cart|bag|basket|trolley)|buy (it )?now)\b/i.test(b.value || b.getAttribute('aria-label') || b.textContent || ''))
+      /^\s*(add to (cart|bag|basket|trolley)|buy (it )?now|notify me when|sold out|out of stock|pre-?order)\b/i.test(b.value || b.getAttribute('aria-label') || b.textContent || ''))
 
   // Product-looking URL but no product found: worth knowing when testing
   // (logged only by unpacked installs; see service-worker.js)

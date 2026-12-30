@@ -79,10 +79,18 @@ function search(source, q) {
   const ck = source.id + '|' + q
   if (searchCache.has(ck)) return searchCache.get(ck)
   if (searchCache.size > 200) searchCache.clear()
-  const found = fetch(`${apiOf(source)}?q=${encodeURIComponent(q)}&limit=20`, { signal: AbortSignal.timeout(12000) }).then(async resp => {
+  const ask = () => fetch(`${apiOf(source)}?q=${encodeURIComponent(q)}&limit=20`, { signal: AbortSignal.timeout(12000) }).then(async resp => {
     if (!resp.ok) throw new Error('search ' + resp.status)
     return ((await resp.json()).results || []).slice(0, 20)
   })
+  // A blip in the connection fails right away: try twice more before giving
+  // up, or the icon stays dark on a page that has a match
+  const started = Date.now()
+  const again = (ms) => (e) => {
+    if (Date.now() - started > 5000) throw e
+    return new Promise(r => setTimeout(r, ms)).then(ask)
+  }
+  const found = ask().catch(again(500)).catch(again(1500))
   searchCache.set(ck, found)
   found.catch(() => searchCache.delete(ck))
   return found
@@ -202,7 +210,23 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync' || !changes.sources) return
   sources = chosenSources(changes.sources.newValue)
   syncMenus()
+  recheckTabs()
 })
+
+// The kinds changed (right-click menu, popup, another computer): the page in
+// front is checked again now, the others when the person goes back to them
+const stale = new Set()
+async function recheckTabs() {
+  for (const t of await chrome.tabs.query({}).catch(() => [])) {
+    if (t.active) recheck(t.id)
+    else stale.add(t.id)
+  }
+}
+function recheck(tabId) {
+  stale.delete(tabId)
+  chrome.tabs.sendMessage(tabId, { action: 'woCheckNow' }).catch(() => {})
+}
+chrome.tabs.onActivated.addListener(({ tabId }) => { if (stale.has(tabId)) recheck(tabId) })
 
 // --- per-tab state ---
 
@@ -260,7 +284,7 @@ function clearTab(tabId) {
   shown.delete(tabId)
   counted.delete(tabId)
   marks.delete(tabId)
-  chrome.storage.session.remove('tab_' + tabId)
+  chrome.storage.session.remove(['tab_' + tabId, 'listed_' + tabId])
   setBadge(tabId, { title: 'Worker Owned Alternatives' })
 }
 
@@ -313,8 +337,12 @@ async function handleProduct(tabId, product, pageUrl) {
   if (ids.includes('purpose') && isSkipped(product.site, { skipDomains: map.purposeSkipDomains })) ids = ids.filter(id => id !== 'purpose')
   if (!ids.length || (ids.length === 1 && SOURCES[ids[0]].soon)) {
     report(tabId, { outcome: 'skipped', title: product.title }, pageUrl)
-    return clearTab(tabId)
+    clearTab(tabId)
+    // So the popup can say why there's nothing here
+    if (!ids.length) chrome.storage.session.set({ ['listed_' + tabId]: true })
+    return
   }
+  chrome.storage.session.remove('listed_' + tabId)
 
   const started = Date.now()
   const tried = [] // every search this lookup made (test log)
@@ -573,8 +601,8 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   stopDots(tabId)
   newTurn(tabId)
   shown.delete(tabId)
-  for (const m of [counted, marks, pages, lastCheck]) m.delete(tabId)
-  chrome.storage.session.remove('tab_' + tabId)
+  for (const m of [counted, marks, pages, lastCheck, stale]) m.delete(tabId)
+  chrome.storage.session.remove(['tab_' + tabId, 'listed_' + tabId])
 })
 
 // Old per-product results pile up in local storage; prune once a day

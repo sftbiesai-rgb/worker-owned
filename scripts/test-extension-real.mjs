@@ -51,12 +51,13 @@ try {
     const from = Date.now()
     await page.goto(url)
     let got = '', at = null, last = null
-    // Done when the badge has been the same mark, or empty, for a second and a half
+    // Done when the badge is as wanted, or has settled: the other kind of shop
+    // can answer a few seconds later when its search was asleep
     while (Date.now() - from < 9000) {
       const b = await badge(url)
       const now = /[✓▲]/.test(b || '') ? b : b ? 'dots' : ''
       if (now !== last) { last = now; at = Date.now() }
-      if (now !== 'dots' && Date.now() - at > 1500 && Date.now() - from > 2500) break
+      if (now !== 'dots' && Date.now() - at > (want && now === want ? 700 : want ? 5000 : 2500)) break
       await new Promise(r => setTimeout(r, 60))
     }
     got = last
@@ -67,4 +68,4 @@ try {
   }
 } finally { await browser.close() }
 console.log(bad ? `\n${bad} wrong` : '\nall as wanted')
-process.exitCode = bad ? 1 : 0
+process.exit(bad ? 1 : 0) // or a leftover handle keeps it running
