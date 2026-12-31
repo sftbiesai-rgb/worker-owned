@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/k-d-keenan.bsky.social/post/3n5vlnpdeuc2o',
+    text: "if anyone's stuck on where to shop instead, workerowned.info is an amazon-like search of stuff sold or made by worker-owned shops",
+  },
+  {
     url: 'https://bsky.app/profile/tywebb-bcc.bsky.social/post/3n5wjtotxfc2u',
     text: "ha. which store is it? we keep a directory of worker-owned places and want to make sure it's in there",
   },
