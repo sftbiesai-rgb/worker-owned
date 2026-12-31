@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/tywebb-bcc.bsky.social/post/3n5wjtotxfc2u',
+    text: "ha. which store is it? we keep a directory of worker-owned places and want to make sure it's in there",
+  },
+  {
     url: 'https://bsky.app/profile/autonomynews.co/post/3n5vpzsndyk2l',
     text: "Almost there, let's go! Worker-owned news is worth paying for.",
   },
