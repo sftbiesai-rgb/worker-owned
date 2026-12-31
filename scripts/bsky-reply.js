@@ -22,6 +22,14 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/betsy-cazden.bsky.social/post/3n5xrypbhvc2p',
+    text: "for anyone who wants to try it, workerowned.info is an amazon-like search of stuff sold or made by worker-owned shops. links go straight to the shops, no login or fees",
+  },
+  {
+    url: 'https://bsky.app/profile/wallflowerwildco.bsky.social/post/3n5xsuvn3gc26',
+    text: "Artisans Cooperative might be worth a look too. it's a handmade marketplace owned by the makers",
+  },
+  {
     url: 'https://bsky.app/profile/k-d-keenan.bsky.social/post/3n5vlnpdeuc2o',
     text: "if anyone's stuck on where to shop instead, workerowned.info is an amazon-like search of stuff sold or made by worker-owned shops",
   },
