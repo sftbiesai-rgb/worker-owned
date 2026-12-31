@@ -22,6 +22,14 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/tywebb-bcc.bsky.social/post/3n5yeg3ju3s2o',
+    text: "nice, WinCo's already in there. thanks for checking!",
+  },
+  {
+    url: 'https://bsky.app/profile/aspwriter85.bsky.social/post/3n5yeoca34k23',
+    text: "Scheels has a lot of toddler and kids' clothes online, and it's employee-owned. sale shirts start under $20",
+  },
+  {
     url: 'https://bsky.app/profile/betsy-cazden.bsky.social/post/3n5xrypbhvc2p',
     text: "for anyone who wants to try it, workerowned.info is an amazon-like search of stuff sold or made by worker-owned shops. links go straight to the shops, no login or fees",
   },
