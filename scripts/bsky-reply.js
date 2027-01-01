@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/stranraer.bsky.social/post/3n5yng3pwys2k',
+    text: "i'd say the gift card doesn't count, amazon already has that money. for the stuff you can't find elsewhere, try workerowned.info. it's an amazon-like search of things sold or made by worker-owned shops",
+  },
+  {
     url: 'https://bsky.app/profile/kathyswords.bsky.social/post/3n5yge6hmck2y',
     text: "thank you! that would help a lot. if you can't find something or know a place we're missing, let us know",
   },
