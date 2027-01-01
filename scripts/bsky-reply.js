@@ -22,6 +22,10 @@ const API = 'https://bsky.social/xrpc';
 
 const REPLIES = [
   {
+    url: 'https://bsky.app/profile/kathyswords.bsky.social/post/3n5yge6hmck2y',
+    text: "thank you! that would help a lot. if you can't find something or know a place we're missing, let us know",
+  },
+  {
     url: 'https://bsky.app/profile/tywebb-bcc.bsky.social/post/3n5yeg3ju3s2o',
     text: "nice, WinCo's already in there. thanks for checking!",
   },
