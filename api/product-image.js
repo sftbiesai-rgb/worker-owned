@@ -26,7 +26,10 @@ export default async function handler(req, res) {
       headers: { 'User-Agent': 'Mozilla/5.0 (workerowned.info)' },
       signal: AbortSignal.timeout(6000),
     })
-    const src = r.ok ? (await r.json())?.product?.images?.[0]?.src : null
+    // Non-Shopify stores with /products/ URLs (Landry's) answer 200 with a web
+    // page instead of JSON: that means no fresh photo (404), not an error.
+    const isJson = /json/i.test(r.headers.get('content-type') || '')
+    const src = r.ok && isJson ? (await r.json())?.product?.images?.[0]?.src : null
     if (!src || !/^https:\/\//.test(src)) {
       res.setHeader('Cache-Control', 'public, s-maxage=3600')
       return res.status(404).end()
