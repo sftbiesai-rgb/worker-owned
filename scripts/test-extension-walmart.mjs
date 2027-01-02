@@ -5,6 +5,7 @@
 //   node scripts/test-extension-walmart.mjs [folder with another extension/ to test]
 
 import { readFileSync } from 'fs'
+import './lib/local-search.mjs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
 

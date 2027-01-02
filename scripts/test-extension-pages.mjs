@@ -2,11 +2,12 @@
 //  1. which pages the reader (content/detect.js) takes for a product: made-up
 //     pages at made-up addresses, in a headless Chrome, nothing loaded from
 //     the real sites
-//  2. titles that once got a wrong suggestion, against the live search
+//  2. titles that once got a wrong suggestion, against the search
 //
 //   node scripts/test-extension-pages.mjs
 
 import { readFileSync } from 'fs'
+import './lib/local-search.mjs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import puppeteer from 'puppeteer-core'
@@ -143,4 +144,4 @@ TITLES.forEach(([title, , , wrong, want], i) => {
   check((!wrong || !names.some(n => wrong.test(n))) && (wrong && !/^(green)$/.test(want) || outcome(m) === want), title.slice(0, 60), `${outcome(m)}: ${names.join(' | ')}`)
 })
 console.log(bad ? `\n${bad} wrong` : '\nall as wanted')
-process.exitCode = bad ? 1 : 0
+process.exit(bad ? 1 : 0) // or a leftover handle keeps it running

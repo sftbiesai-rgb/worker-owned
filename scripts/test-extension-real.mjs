@@ -7,6 +7,7 @@
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import puppeteer from 'puppeteer-core'
+import { useLocalSearch } from './lib/local-search.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // [title, brand, badge wanted: ✓ (worker), ▲ (purpose) or both, whichever has the
@@ -34,6 +35,7 @@ let bad = 0
 try {
   const target = await browser.waitForTarget(t => t.type() === 'service_worker' && t.url().endsWith('service-worker.js'), { timeout: 15000 })
   const sw = await target.worker()
+  await useLocalSearch(sw)
   // Keep the made-up pages out of a test log being collected on this computer
   await sw.evaluate(() => { const real = globalThis.fetch; globalThis.fetch = (u, o) => (String(u).includes('127.0.0.1') ? Promise.resolve(new Response()) : real(u, o)) })
   await sw.evaluate(() => chrome.storage.sync.set({ mode: 'on', sources: { worker: true, purpose: true, local: false } }))

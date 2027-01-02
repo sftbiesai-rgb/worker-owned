@@ -7,6 +7,7 @@
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import puppeteer from 'puppeteer-core'
+import { useLocalSearch } from './lib/local-search.mjs'
 import { LEVEL_COLOR } from '../extension/lib/match.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -35,6 +36,7 @@ let bad = 0
 try {
   const target = await browser.waitForTarget(t => t.type() === 'service_worker' && t.url().endsWith('service-worker.js'), { timeout: 15000 })
   const sw = await target.worker()
+  await useLocalSearch(sw)
   await sw.evaluate(() => {
     globalThis.slowPurpose = 0
     const real = globalThis.fetch

@@ -3,7 +3,7 @@
 //
 //   node scripts/test-extension-catalog.mjs
 
-import {readFileSync} from 'fs';import * as N from '../extension/lib/match.js';
+import './lib/local-search.mjs';import {readFileSync} from 'fs';import * as N from '../extension/lib/match.js';
 const m=JSON.parse(readFileSync(new URL('../public/data/category-map.json', import.meta.url)));let live=0,err=0;const w=[];const gate=async f=>{while(live>=14)await new Promise(r=>w.push(r));live++;try{return await f()}finally{live--;w.shift()?.()}};
 const api=s=>q=>gate(async()=>{for(let i=0;i<3;i++)try{const r=await fetch(`${s.site}/api/search?limit=20&q=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(12000)});if(r.ok)return N.withoutBlocked((await r.json()).results||[],m.blockStores)}catch{}err++;return[]});
 const Q='jacket boots backpack skillet tent lamp puzzle cream vitamin knife pants headphones guitar toy dress wallet pillow flour brush gloves bike water oil sunglasses towel necklace detergent hoodie leash cheese scarf cutting+board sunscreen spatula microphone cooler vase granola leggings helmet razor basket'.split(' ').map(x=>x.replace('+',' '));

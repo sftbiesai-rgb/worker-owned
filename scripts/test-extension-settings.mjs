@@ -8,6 +8,7 @@
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import puppeteer from 'puppeteer-core'
+import { useLocalSearch } from './lib/local-search.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const EXT = resolve(process.argv[2] || resolve(root, 'extension'))
@@ -34,6 +35,7 @@ async function start(mode, sources) {
   })
   const sw = await (await browser.waitForTarget(t => t.type() === 'service_worker' && t.url().endsWith('service-worker.js'), { timeout: 15000 })).worker()
   const set = (s) => sw.evaluate(s => chrome.storage.sync.set(s), s)
+  await useLocalSearch(sw)
   await sw.evaluate(() => {
     const icon = chrome.action.setIcon.bind(chrome.action)
     chrome.action.setIcon = (a) => { globalThis.gray = /off/.test(a.path[16]); return icon(a) }

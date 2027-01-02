@@ -1,5 +1,5 @@
 // Runs the extension's matcher against sample product titles from big stores
-// and the live workerowned.info search, and prints what the extension would do.
+// and the workerowned.info search, and prints what the extension would do.
 // Use it to tune STRONG/WEAK in extension/lib/match.js and the swap table in
 // scripts/build-extension-data.mjs.
 //
@@ -9,6 +9,7 @@
 //                                                    # summary + flagged blinks, full report to --out file
 
 import { readFileSync } from 'fs'
+import './lib/local-search.mjs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { findMatches, hasBrand, withoutBlocked } from '../extension/lib/match.js'

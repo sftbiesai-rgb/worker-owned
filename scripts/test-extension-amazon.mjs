@@ -1,10 +1,11 @@
 // Real Amazon titles and brands, as the extension read them on Dec 23 2026,
-// run through its matcher against the live search. Each one says what should
+// run through its matcher against the search. Each one says what should
 // happen, so a change that breaks one shows up right away.
 //
 //   node scripts/test-extension-amazon.mjs
 
 import { readFileSync } from 'fs'
+import './lib/local-search.mjs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { findMatches, withoutBlocked } from '../extension/lib/match.js'

@@ -4,6 +4,7 @@
 //   node scripts/test-extension-purpose.mjs
 
 import { readFileSync } from 'fs'
+import './lib/local-search.mjs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { findMatches, withoutBlocked, SOURCES } from '../extension/lib/match.js'
